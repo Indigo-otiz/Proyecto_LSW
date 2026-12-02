@@ -1,0 +1,251 @@
+{
+  "origin": "Firma estructural observada en Supabase Inversions_LSW (solo lectura, 2026-11-30): pg_attribute, pg_constraint y pg_indexes del esquema public.",
+  "tables": {
+    "catalog_values": {
+      "columns": [
+        "id uuid NOT NULL",
+        "sequence integer NOT NULL",
+        "active boolean NOT NULL DEFAULT true",
+        "description text NULL",
+        "image_url text NULL",
+        "catalog_id uuid NOT NULL",
+        "parent_id uuid NULL",
+        "code character varying(100) NOT NULL",
+        "value text NOT NULL",
+        "alias text NULL",
+        "deleted_at timestamp with time zone NULL"
+      ],
+      "constraints": [
+        "catalog_values_catalog_code_key UNIQUE (catalog_id, code)",
+        "catalog_values_catalog_id_fkey FOREIGN KEY (catalog_id) REFERENCES catalogs(id)",
+        "catalog_values_parent_id_fkey FOREIGN KEY (parent_id) REFERENCES catalog_values(id)",
+        "catalog_values_pkey PRIMARY KEY (id)"
+      ],
+      "indexes": [
+        "catalog_values_catalog_code_key CREATE UNIQUE INDEX catalog_values_catalog_code_key ON public.catalog_values USING btree (catalog_id, code)",
+        "catalog_values_pkey CREATE UNIQUE INDEX catalog_values_pkey ON public.catalog_values USING btree (id)",
+        "idx_catalog_values_catalog CREATE INDEX idx_catalog_values_catalog ON public.catalog_values USING btree (catalog_id)"
+      ]
+    },
+    "catalogs": {
+      "columns": [
+        "id uuid NOT NULL",
+        "sequence integer NOT NULL",
+        "active boolean NOT NULL DEFAULT true",
+        "description text NULL",
+        "image_url text NULL",
+        "key character varying(100) NOT NULL",
+        "label text NOT NULL",
+        "collection text NULL",
+        "section text NULL",
+        "route text NULL",
+        "created_at timestamp with time zone NOT NULL",
+        "updated_at timestamp with time zone NOT NULL",
+        "deleted_at timestamp with time zone NULL"
+      ],
+      "constraints": [
+        "catalogs_key_key UNIQUE (key)",
+        "catalogs_pkey PRIMARY KEY (id)"
+      ],
+      "indexes": [
+        "catalogs_key_key CREATE UNIQUE INDEX catalogs_key_key ON public.catalogs USING btree (key)",
+        "catalogs_pkey CREATE UNIQUE INDEX catalogs_pkey ON public.catalogs USING btree (id)"
+      ]
+    },
+    "f2a_broker_account_verifications": {
+      "columns": [
+        "broker_account_id uuid NOT NULL",
+        "record jsonb NOT NULL",
+        "verified_at timestamp with time zone NOT NULL DEFAULT now()"
+      ],
+      "constraints": [
+        "f2a_broker_account_verifications_broker_account_id_fkey FOREIGN KEY (broker_account_id) REFERENCES f2a_broker_accounts(id) ON DELETE CASCADE",
+        "f2a_broker_account_verifications_pkey PRIMARY KEY (broker_account_id)"
+      ],
+      "indexes": [
+        "f2a_broker_account_verifications_pkey CREATE UNIQUE INDEX f2a_broker_account_verifications_pkey ON public.f2a_broker_account_verifications USING btree (broker_account_id)"
+      ]
+    },
+    "f2a_broker_accounts": {
+      "columns": [
+        "id uuid NOT NULL DEFAULT gen_random_uuid()",
+        "user_id uuid NOT NULL",
+        "global_user_id uuid NULL",
+        "broker character varying(50) NOT NULL",
+        "account_number character varying(100) NOT NULL",
+        "environment character varying(20) NOT NULL DEFAULT 'PAPER'::character varying",
+        "alias character varying(100) NULL DEFAULT 'Cuenta Paper Principal'::character varying",
+        "total_cash_cents bigint NOT NULL DEFAULT 0",
+        "reserved_collateral_cents bigint NOT NULL DEFAULT 0",
+        "credentials_encrypted text NULL",
+        "execution_gate character varying(50) NOT NULL DEFAULT 'UNLOCKED'::character varying",
+        "is_active boolean NOT NULL DEFAULT true",
+        "options_level integer NULL",
+        "revision bigint NOT NULL DEFAULT 1",
+        "created_at timestamp with time zone NOT NULL DEFAULT now()",
+        "updated_at timestamp with time zone NOT NULL DEFAULT now()"
+      ],
+      "constraints": [
+        "f2a_broker_accounts_broker_check CHECK (((broker)::text = ANY ((ARRAY['ALPACA'::character varying, 'WEBULL'::character varying, 'IBKR'::character varying])::text[])))",
+        "f2a_broker_accounts_environment_check CHECK (((environment)::text = 'PAPER'::text))",
+        "f2a_broker_accounts_pkey PRIMARY KEY (id)",
+        "f2a_broker_accounts_reserved_collateral_cents_check CHECK ((reserved_collateral_cents >= 0))",
+        "f2a_broker_accounts_total_cash_cents_check CHECK ((total_cash_cents >= 0))",
+        "f2a_broker_accounts_user_id_fkey FOREIGN KEY (user_id) REFERENCES f2a_users(id) ON DELETE CASCADE",
+        "uq_f2a_broker_account_number UNIQUE (broker, account_number)"
+      ],
+      "indexes": [
+        "f2a_broker_accounts_pkey CREATE UNIQUE INDEX f2a_broker_accounts_pkey ON public.f2a_broker_accounts USING btree (id)",
+        "idx_f2a_broker_accounts_user CREATE INDEX idx_f2a_broker_accounts_user ON public.f2a_broker_accounts USING btree (user_id)",
+        "uq_f2a_broker_account_number CREATE UNIQUE INDEX uq_f2a_broker_account_number ON public.f2a_broker_accounts USING btree (broker, account_number)"
+      ]
+    },
+    "f2a_broker_credentials": {
+      "columns": [
+        "id uuid NOT NULL DEFAULT gen_random_uuid()",
+        "broker_account_id uuid NOT NULL",
+        "credential_version bigint NOT NULL DEFAULT 1",
+        "encrypted_payload text NOT NULL",
+        "key_id text NOT NULL",
+        "status text NOT NULL DEFAULT 'ACTIVE'::text",
+        "created_at timestamp with time zone NOT NULL DEFAULT now()",
+        "updated_at timestamp with time zone NOT NULL DEFAULT now()"
+      ],
+      "constraints": [
+        "f2a_broker_credentials_broker_account_id_fkey FOREIGN KEY (broker_account_id) REFERENCES f2a_broker_accounts(id) ON DELETE CASCADE",
+        "f2a_broker_credentials_pkey PRIMARY KEY (id)"
+      ],
+      "indexes": [
+        "f2a_broker_credentials_pkey CREATE UNIQUE INDEX f2a_broker_credentials_pkey ON public.f2a_broker_credentials USING btree (id)"
+      ]
+    },
+    "f2a_market_data_defaults": {
+      "columns": [
+        "capability character varying(50) NOT NULL",
+        "provider_id uuid NOT NULL",
+        "revision bigint NOT NULL DEFAULT 1"
+      ],
+      "constraints": [
+        "f2a_market_data_defaults_pkey PRIMARY KEY (capability)",
+        "f2a_market_data_defaults_provider_id_fkey FOREIGN KEY (provider_id) REFERENCES f2a_market_data_providers(id)"
+      ],
+      "indexes": [
+        "f2a_market_data_defaults_pkey CREATE UNIQUE INDEX f2a_market_data_defaults_pkey ON public.f2a_market_data_defaults USING btree (capability)"
+      ]
+    },
+    "f2a_market_data_providers": {
+      "columns": [
+        "id uuid NOT NULL DEFAULT gen_random_uuid()",
+        "code character varying(50) NOT NULL",
+        "display_name character varying(100) NOT NULL",
+        "enabled boolean NOT NULL DEFAULT true",
+        "adapter_key character varying(50) NOT NULL",
+        "capabilities jsonb NOT NULL",
+        "revision bigint NOT NULL DEFAULT 1",
+        "connection_config jsonb NULL DEFAULT '{}'::jsonb"
+      ],
+      "constraints": [
+        "f2a_market_data_providers_code_key UNIQUE (code)",
+        "f2a_market_data_providers_pkey PRIMARY KEY (id)"
+      ],
+      "indexes": [
+        "f2a_market_data_providers_code_key CREATE UNIQUE INDEX f2a_market_data_providers_code_key ON public.f2a_market_data_providers USING btree (code)",
+        "f2a_market_data_providers_pkey CREATE UNIQUE INDEX f2a_market_data_providers_pkey ON public.f2a_market_data_providers USING btree (id)"
+      ]
+    },
+    "f2a_order_intents": {
+      "columns": [
+        "id uuid NOT NULL DEFAULT gen_random_uuid()",
+        "client_order_id character varying(64) NOT NULL",
+        "account_id uuid NOT NULL",
+        "owner_ref character varying(255) NOT NULL",
+        "broker character varying(50) NOT NULL",
+        "strategy_type character varying(50) NOT NULL",
+        "symbol character varying(20) NOT NULL",
+        "option_symbol character varying(50) NOT NULL DEFAULT ''::character varying",
+        "order_action character varying(50) NOT NULL",
+        "contracts_count integer NOT NULL",
+        "strike_cents bigint NOT NULL",
+        "limit_price_cents bigint NULL",
+        "order_type character varying(20) NOT NULL DEFAULT 'LIMIT'::character varying",
+        "required_collateral_cents bigint NOT NULL DEFAULT 0",
+        "required_shares integer NOT NULL DEFAULT 0",
+        "status character varying(50) NOT NULL DEFAULT 'CREATED'::character varying",
+        "sync_status character varying(50) NOT NULL DEFAULT 'PENDING'::character varying",
+        "broker_order_id character varying(100) NULL",
+        "filled_quantity numeric(28,8) NULL DEFAULT 0",
+        "filled_avg_price_cents bigint NULL",
+        "last_error_message text NULL",
+        "request_snapshot jsonb NULL",
+        "request_hash text NULL",
+        "revision bigint NOT NULL DEFAULT 1",
+        "created_at timestamp with time zone NOT NULL DEFAULT now()",
+        "updated_at timestamp with time zone NOT NULL DEFAULT now()"
+      ],
+      "constraints": [
+        "f2a_order_intents_account_id_fkey FOREIGN KEY (account_id) REFERENCES f2a_broker_accounts(id) ON DELETE CASCADE",
+        "f2a_order_intents_broker_check CHECK (((broker)::text = ANY ((ARRAY['ALPACA'::character varying, 'WEBULL'::character varying, 'IBKR'::character varying])::text[])))",
+        "f2a_order_intents_client_order_id_key UNIQUE (client_order_id)",
+        "f2a_order_intents_contracts_count_check CHECK ((contracts_count > 0))",
+        "f2a_order_intents_order_action_check CHECK (((order_action)::text = ANY ((ARRAY['SELL_TO_OPEN'::character varying, 'BUY_TO_CLOSE'::character varying, 'BUY'::character varying, 'SELL'::character varying])::text[])))",
+        "f2a_order_intents_order_type_check CHECK (((order_type)::text = ANY ((ARRAY['LIMIT'::character varying, 'MARKET'::character varying])::text[])))",
+        "f2a_order_intents_pkey PRIMARY KEY (id)",
+        "f2a_order_intents_required_collateral_cents_check CHECK ((required_collateral_cents >= 0))",
+        "f2a_order_intents_required_shares_check CHECK ((required_shares >= 0))",
+        "f2a_order_intents_status_check CHECK (((status)::text = ANY ((ARRAY['CREATED'::character varying, 'SUBMITTED'::character varying, 'ACCEPTED'::character varying, 'FILLED'::character varying, 'UNKNOWN'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[])))",
+        "f2a_order_intents_strategy_type_check CHECK (((strategy_type)::text = ANY ((ARRAY['CASH_SECURED_PUT'::character varying, 'COVERED_CALL'::character varying, 'SPOT_STOCK'::character varying])::text[])))",
+        "f2a_order_intents_strike_cents_check CHECK ((strike_cents >= 0))"
+      ],
+      "indexes": [
+        "f2a_order_intents_client_order_id_key CREATE UNIQUE INDEX f2a_order_intents_client_order_id_key ON public.f2a_order_intents USING btree (client_order_id)",
+        "f2a_order_intents_pkey CREATE UNIQUE INDEX f2a_order_intents_pkey ON public.f2a_order_intents USING btree (id)",
+        "idx_f2a_order_intents_account CREATE INDEX idx_f2a_order_intents_account ON public.f2a_order_intents USING btree (account_id)",
+        "idx_f2a_order_intents_status CREATE INDEX idx_f2a_order_intents_status ON public.f2a_order_intents USING btree (status)"
+      ]
+    },
+    "f2a_sync_operations": {
+      "columns": [
+        "operation_id uuid NOT NULL DEFAULT gen_random_uuid()",
+        "operation_type text NOT NULL",
+        "global_user_id uuid NULL",
+        "idempotency_key text NOT NULL",
+        "entity_version bigint NULL DEFAULT 1",
+        "revision bigint NULL DEFAULT 1",
+        "local_state text NOT NULL DEFAULT 'COMPLETED'::text",
+        "peer_evidence jsonb NULL",
+        "created_at timestamp with time zone NOT NULL DEFAULT now()",
+        "updated_at timestamp with time zone NOT NULL DEFAULT now()"
+      ],
+      "constraints": [
+        "f2a_sync_operations_pkey PRIMARY KEY (operation_id)"
+      ],
+      "indexes": [
+        "f2a_sync_operations_pkey CREATE UNIQUE INDEX f2a_sync_operations_pkey ON public.f2a_sync_operations USING btree (operation_id)"
+      ]
+    },
+    "f2a_users": {
+      "columns": [
+        "id uuid NOT NULL DEFAULT gen_random_uuid()",
+        "global_user_id uuid NOT NULL",
+        "email character varying(255) NOT NULL",
+        "password_hash character varying(255) NOT NULL",
+        "role character varying(50) NOT NULL DEFAULT 'USER'::character varying",
+        "v2_admission_state text NULL DEFAULT 'ADMITTED'::text",
+        "identity_version bigint NULL DEFAULT 1",
+        "global_security_grant boolean NULL DEFAULT false",
+        "global_security_state text NULL",
+        "created_at timestamp with time zone NOT NULL DEFAULT now()",
+        "updated_at timestamp with time zone NOT NULL DEFAULT now()"
+      ],
+      "constraints": [
+        "f2a_users_email_key UNIQUE (email)",
+        "f2a_users_pkey PRIMARY KEY (id)"
+      ],
+      "indexes": [
+        "f2a_users_email_key CREATE UNIQUE INDEX f2a_users_email_key ON public.f2a_users USING btree (email)",
+        "f2a_users_pkey CREATE UNIQUE INDEX f2a_users_pkey ON public.f2a_users USING btree (id)",
+        "idx_f2a_users_global_user_id CREATE UNIQUE INDEX idx_f2a_users_global_user_id ON public.f2a_users USING btree (global_user_id)"
+      ]
+    }
+  }
+}

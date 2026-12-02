@@ -1,0 +1,9 @@
+import * as c from '@sixseven/contracts/common';
+export const id=(n:number)=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
+export const instant='2026-01-01T00:00:00.000Z';
+export const context=()=>({inputId:id(1),inputRef:{kind:'STRATEGY_COMPOSITION',id:id(2)},instrument:{underlyingSymbol:'SPY'},valuationAt:instant,currency:'USD',contractVersion:'1.0.0',calculationProvenance:{kind:'FIXTURE',fixtureId:'foundation-local'}});
+export const leg=(type:'CALL'|'PUT'='CALL',side:'LONG'|'SHORT'='LONG',quantity=1,multiplier=100)=>({legId:id(10+(type==='PUT'?2:0)+(side==='SHORT'?1:0)),contract:{contractId:id(type==='PUT'?21:20),underlyingSymbol:'SPY',optionType:type,exerciseStyle:'EUROPEAN',strike:type==='PUT'?80:120,expirationAt:'2027-01-01T00:00:00.000Z',multiplier,currency:'USD'},side,contractQuantity:quantity,entryPremiumPerUnit:c.available(2),openedAt:c.available(instant)});
+export const underlying=(quantity=100)=>({underlyingSymbol:'SPY',side:'LONG',quantity,currency:'USD',costBasisPerUnit:c.available(100),openedAt:c.available(instant)});
+export const funding=()=>({reservedCash:c.unavailable('NOT_PROVIDED'),eligibility:'NOT_ASSESSED'});
+export const draft=(extra:Record<string,unknown>={})=>({id:id(2),ownerRef:id(3),schemaVersion:1,revision:1,createdAt:instant,updatedAt:instant,state:'EDITABLE',intendedKind:c.unavailable('NOT_PROVIDED'),underlyingSymbol:c.unavailable('NOT_PROVIDED'),definitionVersion:c.unavailable('NOT_PROVIDED'),definitionRef:c.unavailable('NOT_PROVIDED'),currency:'USD',legs:[],underlyingPosition:c.unavailable('NOT_PROVIDED'),fundingContext:funding(),...extra});
+export const readyDraft=(kind:string,legs:ReturnType<typeof leg>[],stock:ReturnType<typeof underlying>|null=null)=>draft({intendedKind:c.available(kind),underlyingSymbol:c.available('SPY'),definitionVersion:c.available('1.0.0'),legs,underlyingPosition:stock?c.available(stock):c.unavailable('NOT_APPLICABLE')});

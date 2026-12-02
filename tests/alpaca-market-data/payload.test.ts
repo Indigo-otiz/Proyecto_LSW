@@ -1,0 +1,17 @@
+import {it,expect} from 'vitest';
+import {parseQuote} from '../../projects/rest-api/options_api/dist/adapters/brokers/alpaca/payload.js';
+import {query,context,nativeSymbol,at,adapter} from './support.js';
+it.each([null,[],{snapshots:null},{snapshots:[]},'not-object'])('AMD-03 JSON u objeto raíz malformado rejects %j',async raw=>{expect((await adapter(raw).port.getOptionChain(query(),context)).error?.reasonCode).toBe('INVALID_RESPONSE');});
+it.each([{bp:'1',ap:2},{bp:-1,ap:2},{bp:1,ap:2,t:'no-offset'},{bp:1,ap:2,t:42}])('AMD-03 Registro malformado y campo extra; AMD-07 Timestamp ausente futuro o inválido',async quote=>{const out=await adapter({snapshots:{[nativeSymbol]:{latestQuote:quote,extra:{ignored:true}}}}).port.getOptionChain(query(),context);expect(out.diagnostics?.rejections[0]?.reasonCode).toBe('INVALID_RESPONSE');});
+it('AMD-05 Un lado ausente, Ausencia completa y valor inválido, Cero observado; AMD-08 Precios invertidos y prima seleccionada',async()=>{
+ for(const quote of [{bp:0,ap:null},{bp:null,ap:2},{bp:3,ap:2}]){const out=await adapter({snapshots:{[nativeSymbol]:{latestQuote:quote}}}).port.getOptionChain(query(),context);if(out.status!=='SUCCESS')throw new Error('page failed');const row=out.data.contracts[0]!;expect(row.quote.marketTimestamp.reason?.code).toBe('NOT_PROVIDED');expect(row.quote.marketMetadata.freshness).toBe('UNKNOWN');if(quote.bp===0)expect(row.quote.bid.value).toBe(0);if(quote.bp===3){expect(row.quote.quality).toBe('INVALID');expect(row.quote.marketPremiumPerUnit.reason?.code).toBe('INVALID_DATA');}else expect(row.quote.marketPremiumPerUnit.reason?.code).toBe('NOT_PROVIDED');}
+ for(const snapshot of [{},{latestQuote:null},{latestQuote:{}},{latestQuote:{bp:null,ap:null}}]){const out=await adapter({snapshots:{[nativeSymbol]:snapshot}}).port.getOptionChain(query(),context);expect(out.diagnostics?.rejections[0]?.reasonCode).toBe('REQUIRED_DATA_MISSING');}
+ expect(()=>parseQuote({latestQuote:{bp:Infinity,ap:2}})).toThrow('INVALID_RESPONSE');
+});
+it('AMD-07 Fracción nanosegundo y offset; Página con quotes de distinto instante preserve source and do not fabricate freshness',async()=>{
+ const source='2026-01-01T01:00:00.123456789+01:00';const out=await adapter({snapshots:{[nativeSymbol]:{latestQuote:{bp:1,ap:2,t:source}}}}).port.getOptionChain(query(),context);if(out.status!=='SUCCESS')throw new Error('page failed');expect(out.data.contracts[0]?.quote.marketMetadata.sourceTimestamp).toBe(source);expect(out.data.contracts[0]?.quote.marketTimestamp.value).toBe('2026-01-01T00:00:00.123Z');expect(out.data.marketMetadata.marketTimestamp.availability).toBe('UNAVAILABLE');
+ const future=await adapter({snapshots:{[nativeSymbol]:{latestQuote:{bp:1,ap:2,t:'2026-01-02T00:00:00Z'}}}}).port.getOptionChain(query(),context);expect(future.data?.contracts[0]?.quote.marketMetadata.freshness).toBe('UNKNOWN');
+});
+it('AMD-03 projection ignores extras and rejects prototype-shaped native keys without pollution',async()=>{
+ const out=await adapter(JSON.parse('{"snapshots":{"__proto__":{"latestQuote":{"bp":1}},"'+nativeSymbol+'":{"latestQuote":{"bp":1,"ap":2,"t":"'+at+'"},"endpointVersion":"private","anything":{"ignored":true}}}}')).port.getOptionChain(query(),context);expect(out.diagnostics).toMatchObject({accepted:1,rejected:1});expect(JSON.stringify(out.data)).not.toContain('endpointVersion');expect({}).not.toHaveProperty('polluted');
+});

@@ -1,0 +1,443 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SIXSEVEN Options Foundation",
+    "version": "1.0.0",
+    "description": "Solo proceso local CONTRACT_ONLY. Sin evaluación ni integración real."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Estado del proceso",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Proceso atiende; no verifica BD/brokers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON mal formado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON descomprimido excede límite default 1 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "UP"
+              },
+              "scope": {
+                "type": "string",
+                "const": "PROCESS"
+              }
+            },
+            "required": [
+              "status",
+              "scope"
+            ],
+            "additionalProperties": false
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "contractVersion": {
+                "type": "string",
+                "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[\\w.-]+)?$"
+              },
+              "pagination": {
+                "type": "object",
+                "properties": {
+                  "pageSize": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  "nextCursor": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "availability": {
+                            "type": "string",
+                            "const": "AVAILABLE"
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2048
+                          },
+                          "reason": {
+                            "type": "null"
+                          }
+                        },
+                        "required": [
+                          "availability",
+                          "value",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "availability": {
+                            "type": "string",
+                            "const": "UNAVAILABLE"
+                          },
+                          "value": {
+                            "type": "null"
+                          },
+                          "reason": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "NOT_PROVIDED",
+                                  "NOT_APPLICABLE",
+                                  "NOT_IMPLEMENTED",
+                                  "UNSUPPORTED_MODEL",
+                                  "INVALID_INPUT",
+                                  "INVALID_DATA",
+                                  "STALE_DATA",
+                                  "NO_SOLUTION",
+                                  "NON_CONVERGENCE",
+                                  "DEPENDENCY_UNAVAILABLE"
+                                ]
+                              },
+                              "message": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "availability",
+                          "value",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "hasMore": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "pageSize",
+                  "nextCursor",
+                  "hasMore"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "requestId",
+              "timestamp",
+              "contractVersion"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "data",
+          "metadata",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "null"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "contractVersion": {
+                "type": "string",
+                "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[\\w.-]+)?$"
+              },
+              "pagination": {
+                "type": "object",
+                "properties": {
+                  "pageSize": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  "nextCursor": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "availability": {
+                            "type": "string",
+                            "const": "AVAILABLE"
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2048
+                          },
+                          "reason": {
+                            "type": "null"
+                          }
+                        },
+                        "required": [
+                          "availability",
+                          "value",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "availability": {
+                            "type": "string",
+                            "const": "UNAVAILABLE"
+                          },
+                          "value": {
+                            "type": "null"
+                          },
+                          "reason": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "NOT_PROVIDED",
+                                  "NOT_APPLICABLE",
+                                  "NOT_IMPLEMENTED",
+                                  "UNSUPPORTED_MODEL",
+                                  "INVALID_INPUT",
+                                  "INVALID_DATA",
+                                  "STALE_DATA",
+                                  "NO_SOLUTION",
+                                  "NON_CONVERGENCE",
+                                  "DEPENDENCY_UNAVAILABLE"
+                                ]
+                              },
+                              "message": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "availability",
+                          "value",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "hasMore": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "pageSize",
+                  "nextCursor",
+                  "hasMore"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "requestId",
+              "timestamp",
+              "contractVersion"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "MALFORMED_JSON",
+                  "VALIDATION_FAILED",
+                  "PAYLOAD_TOO_LARGE",
+                  "NOT_FOUND",
+                  "REVISION_CONFLICT",
+                  "AUTH_REQUIRED",
+                  "AUTH_INVALID",
+                  "FORBIDDEN",
+                  "RATE_LIMITED",
+                  "UNSUPPORTED_CAPABILITY",
+                  "DEPENDENCY_UNAVAILABLE",
+                  "PROVIDER_TIMEOUT",
+                  "PROVIDER_ERROR",
+                  "PERSISTENCE_FAILED",
+                  "INTERNAL_ERROR"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,63}$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        ]
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVALID_TYPE",
+                        "INVALID_VALUE",
+                        "UNRECOGNIZED_FIELD",
+                        "INVALID_STRUCTURE",
+                        "INVALID_UNIT"
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "const": "Campo inválido."
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data",
+          "metadata",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-integration-profile": "CONTRACT_ONLY",
+  "x-json-payload-max-bytes-default": 1048576,
+  "x-not-found": {
+    "status": 404,
+    "code": "NOT_FOUND"
+  }
+}

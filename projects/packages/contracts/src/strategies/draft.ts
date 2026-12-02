@@ -1,0 +1,6 @@
+import {z} from 'zod';
+import {UuidSchema,UtcInstantSchema,ContractVersionSchema,UnderlyingSymbolSchema,CurrencySchema,RevisionSchema,PositiveSafeIntegerSchema,availabilitySchema} from '../common/index.js';
+import {OptionLegSchema,UnderlyingPositionSchema,FundingContextSchema,StrategyKindSchema} from './positions.js';
+export const DefinitionReferenceSchema=z.strictObject({id:UuidSchema,version:ContractVersionSchema});
+export const AnalysisDraftSchema=z.strictObject({id:UuidSchema,ownerRef:UuidSchema,schemaVersion:PositiveSafeIntegerSchema,revision:RevisionSchema,createdAt:UtcInstantSchema,updatedAt:UtcInstantSchema,state:z.literal('EDITABLE'),intendedKind:availabilitySchema(StrategyKindSchema),underlyingSymbol:availabilitySchema(UnderlyingSymbolSchema),definitionVersion:availabilitySchema(ContractVersionSchema),definitionRef:availabilitySchema(DefinitionReferenceSchema),currency:CurrencySchema,legs:z.array(OptionLegSchema),underlyingPosition:availabilitySchema(UnderlyingPositionSchema),fundingContext:FundingContextSchema}).superRefine((x,ctx)=>{const ids=new Set<string>();x.legs.forEach((leg,index)=>{if(ids.has(leg.legId))ctx.addIssue({code:'custom',path:['legs',index,'legId'],message:'legId duplicado'});ids.add(leg.legId);});});
+export type AnalysisDraft=z.infer<typeof AnalysisDraftSchema>;

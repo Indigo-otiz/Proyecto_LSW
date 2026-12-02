@@ -1,0 +1,2701 @@
+{
+ "format": 1,
+ "routes": [
+  "DELETE /api/v2/auth/accounts/:accountId",
+  "DELETE /api/v2/auth/sessions/:id",
+  "GET /api/v1/health",
+  "GET /api/v2/accounts/:accountId/balances",
+  "GET /api/v2/accounts/:accountId/cash",
+  "GET /api/v2/accounts/:accountId/ledger",
+  "GET /api/v2/auth/accounts",
+  "GET /api/v2/auth/accounts/:accountId/analysis-evidence",
+  "GET /api/v2/auth/accounts/:accountId/verification",
+  "GET /api/v2/auth/sessions/:id",
+  "GET /api/v2/backtests/contracts",
+  "GET /api/v2/brokers/alpaca/account",
+  "GET /api/v2/brokers/ibkr/status",
+  "GET /api/v2/catalogs",
+  "GET /api/v2/catalogs/:key",
+  "GET /api/v2/cc/snapshots/:id",
+  "GET /api/v2/cc/snapshots/owner/:ownerRef",
+  "GET /api/v2/core-feeds/:symbol",
+  "GET /api/v2/csp/snapshots/:id",
+  "GET /api/v2/health",
+  "GET /api/v2/lifecycle/events",
+  "GET /api/v2/market-data/candles",
+  "GET /api/v2/market/capabilities",
+  "GET /api/v2/market/catalogs",
+  "GET /api/v2/market/catalogs/:key",
+  "GET /api/v2/market/chain/:underlying",
+  "GET /api/v2/market/core-feeds/:symbol",
+  "GET /api/v2/market/providers",
+  "GET /api/v2/market/quotes/:symbol",
+  "GET /api/v2/market/spot/:symbol",
+  "GET /api/v2/orders/",
+  "GET /api/v2/orders/csp/:id",
+  "GET /api/v2/orders/intents",
+  "GET /api/v2/orders/intents/:clientOrderId",
+  "GET /api/v2/orders/intents/by-id/:intentId",
+  "GET /api/v2/portfolio/ledger/:accountId",
+  "GET /api/v2/portfolio/positions/:accountId",
+  "GET /api/v2/portfolio/summary/:accountId",
+  "GET /api/v2/simulations/",
+  "GET /api/v2/simulations/:id",
+  "GET /api/v2/trading/summary/:accountId",
+  "POST /api/v2/auth/accounts",
+  "POST /api/v2/auth/accounts/:accountId/verify",
+  "POST /api/v2/auth/accounts/clear-defaults",
+  "POST /api/v2/auth/bilateral",
+  "POST /api/v2/auth/login",
+  "POST /api/v2/auth/register",
+  "POST /api/v2/auth/seed-demo-accounts",
+  "POST /api/v2/auth/verify",
+  "POST /api/v2/backtests/auto",
+  "POST /api/v2/backtests/run",
+  "POST /api/v2/brokers/alpaca/orders",
+  "POST /api/v2/brokers/alpaca/orders/:intentId/reconcile",
+  "POST /api/v2/brokers/ibkr/detect-account",
+  "POST /api/v2/brokers/ibkr/orders",
+  "POST /api/v2/brokers/ibkr/orders/:intentId/reconcile",
+  "POST /api/v2/brokers/webull/detect-account",
+  "POST /api/v2/brokers/webull/orders",
+  "POST /api/v2/brokers/webull/orders/:intentId/reconcile",
+  "POST /api/v2/cc/calculate",
+  "POST /api/v2/cc/snapshots",
+  "POST /api/v2/cores/evaluate/ia",
+  "POST /api/v2/cores/ia/ask",
+  "POST /api/v2/cores/ia/evaluate",
+  "POST /api/v2/csp/calculate",
+  "POST /api/v2/csp/snapshots",
+  "POST /api/v2/lifecycle/assign",
+  "POST /api/v2/lifecycle/evaluate",
+  "POST /api/v2/market/capabilities/active",
+  "POST /api/v2/market/providers/:code/credentials",
+  "POST /api/v2/orders/",
+  "POST /api/v2/orders/cc/detect-account",
+  "POST /api/v2/orders/cc/orders",
+  "POST /api/v2/orders/cc/orders/:intentId/reconcile",
+  "POST /api/v2/orders/csp/",
+  "POST /api/v2/orders/intents",
+  "POST /api/v2/orders/intents/:intentId/cancel",
+  "POST /api/v2/orders/intents/:intentId/confirm",
+  "POST /api/v2/orders/intents/:intentId/reconcile",
+  "POST /api/v2/orders/intents/:intentId/submit",
+  "POST /api/v2/portfolio/deposit",
+  "POST /api/v2/simulations/",
+  "POST /api/v2/simulations/calculate",
+  "POST /api/v2/trading/reconcile/:accountId"
+ ],
+ "exports": {
+  "projects/packages/contracts/dist/common/availability.js": [
+   "UnavailableReasonCodeSchema",
+   "UnavailableReasonSchema",
+   "availabilitySchema",
+   "available",
+   "unavailable"
+  ],
+  "projects/packages/contracts/dist/common/batch.js": [
+   "BatchActionSchema",
+   "BatchEnvelopeSchema",
+   "BatchSizeSchema",
+   "CorrelationKeySchema",
+   "ResourceKindSchema",
+   "batchRequestSchema",
+   "batchResultSchema",
+   "validateBatchCorrespondence"
+  ],
+  "projects/packages/contracts/dist/common/bounds.js": [
+   "AvailableBoundSchema",
+   "BoundSchema"
+  ],
+  "projects/packages/contracts/dist/common/context.js": [
+   "CalculationProvenanceSchema",
+   "ResultContextSchema",
+   "UnderlyingSymbolSchema",
+   "quantResultSchema"
+  ],
+  "projects/packages/contracts/dist/common/currency.js": [
+   "CurrencySchema",
+   "MoneySchema",
+   "NonNegativeMoneySchema",
+   "SUPPORTED_CURRENCIES"
+  ],
+  "projects/packages/contracts/dist/common/failures.js": [
+   "DomainFailureSchema",
+   "FailureCategorySchema"
+  ],
+  "projects/packages/contracts/dist/common/identity.js": [
+   "CONTRACT_VERSION",
+   "ContractVersionSchema",
+   "UtcInstantInputSchema",
+   "UtcInstantSchema",
+   "UuidSchema"
+  ],
+  "projects/packages/contracts/dist/common/index.js": [
+   "AvailableBoundSchema",
+   "BatchActionSchema",
+   "BatchEnvelopeSchema",
+   "BatchSizeSchema",
+   "BoundSchema",
+   "CONTRACT_VERSION",
+   "CalculationProvenanceSchema",
+   "ContractVersionSchema",
+   "CorrelationKeySchema",
+   "CurrencySchema",
+   "CursorSchema",
+   "DomainFailureSchema",
+   "FailureCategorySchema",
+   "FiniteNumberSchema",
+   "MoneySchema",
+   "NonNegativeMoneySchema",
+   "NonNegativeNumberSchema",
+   "NonNegativeSafeIntegerSchema",
+   "PageRequestSchema",
+   "PageSizeSchema",
+   "PaginationMetadataSchema",
+   "PositiveNumberSchema",
+   "PositiveSafeIntegerSchema",
+   "ResourceKindSchema",
+   "ResultContextSchema",
+   "RevisionSchema",
+   "SUPPORTED_CURRENCIES",
+   "SafeIntegerSchema",
+   "UnavailableReasonCodeSchema",
+   "UnavailableReasonSchema",
+   "UnderlyingSymbolSchema",
+   "UtcInstantInputSchema",
+   "UtcInstantSchema",
+   "UuidSchema",
+   "availabilitySchema",
+   "available",
+   "batchRequestSchema",
+   "batchResultSchema",
+   "pageResultSchema",
+   "quantResultSchema",
+   "unavailable",
+   "validateBatchCorrespondence"
+  ],
+  "projects/packages/contracts/dist/common/numbers.js": [
+   "FiniteNumberSchema",
+   "NonNegativeNumberSchema",
+   "NonNegativeSafeIntegerSchema",
+   "PositiveNumberSchema",
+   "PositiveSafeIntegerSchema",
+   "RevisionSchema",
+   "SafeIntegerSchema"
+  ],
+  "projects/packages/contracts/dist/common/pagination.js": [
+   "CursorSchema",
+   "PageRequestSchema",
+   "PageSizeSchema",
+   "PaginationMetadataSchema",
+   "pageResultSchema"
+  ],
+  "projects/packages/contracts/dist/f2a/bilateralAuth.js": [
+   "BilateralSessionSchema",
+   "CreateBilateralSessionInputSchema",
+   "VerifyBilateralSessionInputSchema"
+  ],
+  "projects/packages/contracts/dist/f2a/brokerAdapter.js": [
+   "BrokerAccountSnapshotSchema",
+   "BrokerCredentialsSchema",
+   "BrokerListedOrderSchema",
+   "BrokerOrderStatusResultSchema",
+   "BrokerOrderSubmissionResultSchema",
+   "BrokerPositionSchema",
+   "BrokerPreflightResultSchema",
+   "BrokerProvenanceSchema"
+  ],
+  "projects/packages/contracts/dist/f2a/collateral.js": [
+   "CoveredCallAdequacyCheckSchema",
+   "CoveredCallCoverageRequirementSchema",
+   "CspAdequacyCheckSchema",
+   "CspCollateralRequirementSchema"
+  ],
+  "projects/packages/contracts/dist/f2a/index.js": [
+   "BilateralSessionSchema",
+   "BrokerAccountSnapshotSchema",
+   "BrokerCredentialsSchema",
+   "BrokerListedOrderSchema",
+   "BrokerOrderIntentSchema",
+   "BrokerOrderStatusResultSchema",
+   "BrokerOrderSubmissionResultSchema",
+   "BrokerPositionSchema",
+   "BrokerPreflightResultSchema",
+   "BrokerProvenanceSchema",
+   "CashLedgerEntrySchema",
+   "CoveredCallAdequacyCheckSchema",
+   "CoveredCallAssignmentResultSchema",
+   "CoveredCallCoverageRequirementSchema",
+   "CoveredCallSimulationInputSchema",
+   "CoveredCallSimulationResultSchema",
+   "CreateBilateralSessionInputSchema",
+   "CreateOrderIntentInputSchema",
+   "CspAdequacyCheckSchema",
+   "CspAssignmentResultSchema",
+   "CspCollateralRequirementSchema",
+   "CspSimulationInputSchema",
+   "CspSimulationResultSchema",
+   "DecimalStringSchema",
+   "ExactMoneySchema",
+   "LedgerMovementTypeSchema",
+   "LedgerReferenceTypeSchema",
+   "MoneyCentsSchema",
+   "OptionStrategyPositionSchema",
+   "OrderActionSchema",
+   "OrderIntentStatusSchema",
+   "OrderStrategyTypeSchema",
+   "OrderTypeSchema",
+   "PositionStatusSchema",
+   "SignedExactMoneySchema",
+   "SignedMoneyCentsSchema",
+   "SimulationSnapshotSchema",
+   "StrategyTypeSchema",
+   "SupportedBrokerSchema",
+   "VerifyBilateralSessionInputSchema",
+   "centsToDecimalString",
+   "decimalStringToCents"
+  ],
+  "projects/packages/contracts/dist/f2a/ledger.js": [
+   "CashLedgerEntrySchema",
+   "LedgerMovementTypeSchema",
+   "LedgerReferenceTypeSchema"
+  ],
+  "projects/packages/contracts/dist/f2a/lifecycle.js": [
+   "CoveredCallAssignmentResultSchema",
+   "CspAssignmentResultSchema",
+   "OptionStrategyPositionSchema",
+   "PositionStatusSchema",
+   "StrategyTypeSchema"
+  ],
+  "projects/packages/contracts/dist/f2a/money.js": [
+   "DecimalStringSchema",
+   "ExactMoneySchema",
+   "MoneyCentsSchema",
+   "SignedExactMoneySchema",
+   "SignedMoneyCentsSchema",
+   "centsToDecimalString",
+   "decimalStringToCents"
+  ],
+  "projects/packages/contracts/dist/f2a/orderIntent.js": [
+   "BrokerOrderIntentSchema",
+   "CreateOrderIntentInputSchema",
+   "OrderActionSchema",
+   "OrderIntentStatusSchema",
+   "OrderStrategyTypeSchema",
+   "OrderTypeSchema",
+   "SupportedBrokerSchema"
+  ],
+  "projects/packages/contracts/dist/f2a/simulation.js": [
+   "CoveredCallSimulationInputSchema",
+   "CoveredCallSimulationResultSchema",
+   "CspSimulationInputSchema",
+   "CspSimulationResultSchema",
+   "SimulationSnapshotSchema"
+  ],
+  "projects/packages/contracts/dist/index.js": [
+   "AnalysisDraftModelSchema",
+   "AnalysisDraftSchema",
+   "AnalysisResultModelSchema",
+   "AnalyticalCoreIdSchema",
+   "ApiMetadataBaseSchema",
+   "ApiMetadataSchema",
+   "AvailableBoundSchema",
+   "BACKTEST_REASON_PRECEDENCE",
+   "BROKER_DESCRIPTORS",
+   "BacktestAutoRequestSchema",
+   "BacktestAutoResultSchema",
+   "BacktestAutoSummarySchema",
+   "BacktestAutoTradeSchema",
+   "BacktestConfluenceSchema",
+   "BacktestContractOptionSchema",
+   "BacktestContractRefSchema",
+   "BacktestContractsQuerySchema",
+   "BacktestContractsResponseSchema",
+   "BacktestDailyRowSchema",
+   "BacktestDateSchema",
+   "BacktestDiagnosticsSchema",
+   "BacktestExitReasonSchema",
+   "BacktestExpirationOptionSchema",
+   "BacktestIndicatorsPolicySchema",
+   "BacktestMarkerSchema",
+   "BacktestMarkerTypeSchema",
+   "BacktestOutcomeSchema",
+   "BacktestReasonCodeSchema",
+   "BacktestRequestSchema",
+   "BacktestResultSchema",
+   "BacktestStrategySchema",
+   "BacktestSummarySchema",
+   "BacktestTechnicalPolicySchema",
+   "BatchActionSchema",
+   "BatchEnvelopeSchema",
+   "BatchSizeSchema",
+   "BilateralSessionSchema",
+   "BinomialPricingAssumptionsSchema",
+   "BinomialPricingPayloadSchema",
+   "BinomialPricingRequestSchema",
+   "BinomialPricingResultSchema",
+   "BoundSchema",
+   "BrokerAccountSnapshotSchema",
+   "BrokerCredentialsSchema",
+   "BrokerDescriptorSchema",
+   "BrokerFailureDetailsSchema",
+   "BrokerFailureSchema",
+   "BrokerIdSchema",
+   "BrokerIssueCodeSchema",
+   "BrokerIssueSchema",
+   "BrokerListedOrderSchema",
+   "BrokerMarketProfileSchema",
+   "BrokerOrderIntentSchema",
+   "BrokerOrderStatusResultSchema",
+   "BrokerOrderSubmissionResultSchema",
+   "BrokerPositionSchema",
+   "BrokerPreflightResultSchema",
+   "BrokerProvenanceSchema",
+   "BrokerRateLimitSchema",
+   "BrokerReasonCodeSchema",
+   "CONTRACT_VERSION",
+   "CalculationProvenanceSchema",
+   "CandleSchema",
+   "CandlesRequestSchema",
+   "CandlesResponseSchema",
+   "CashLedgerEntrySchema",
+   "ChainQuerySchema",
+   "ContractVersionSchema",
+   "CoreEvaluationContextSchema",
+   "CoreEvidenceOutcomeSchema",
+   "CoreEvidenceSchema",
+   "CoreIdSchema",
+   "CoreResultDTOSchema",
+   "CoreSignalSchema",
+   "CoreStatusSchema",
+   "CoreStrategySchema",
+   "CorrelationKeySchema",
+   "CoveredCallAdequacyCheckSchema",
+   "CoveredCallAssignmentResultSchema",
+   "CoveredCallCoverageRequirementSchema",
+   "CoveredCallSimulationInputSchema",
+   "CoveredCallSimulationResultSchema",
+   "CreateBilateralSessionInputSchema",
+   "CreateOrderIntentInputSchema",
+   "CspAdequacyCheckSchema",
+   "CspAssignmentResultSchema",
+   "CspCollateralRequirementSchema",
+   "CspSimulationInputSchema",
+   "CspSimulationResultSchema",
+   "CurrencySchema",
+   "CursorSchema",
+   "DATABASE_DESCRIPTORS",
+   "DEFAULT_DELTA_BANDS",
+   "DEFAULT_DTE_BAND",
+   "DataStoreSchema",
+   "DatabaseConnectionStateSchema",
+   "DecimalStringSchema",
+   "DefinitionReferenceSchema",
+   "DomainFailureSchema",
+   "DraftEditableFieldsSchema",
+   "DraftIntentSchema",
+   "DraftPatchSchema",
+   "EntryPremiumPerUnitSchema",
+   "EuropeanMarkToMarketRequestSchema",
+   "EuropeanMarkToMarketScenarioPayloadSchema",
+   "EuropeanMarkToMarketScenarioResultSchema",
+   "EuropeanMarkToMarketScenarioSweepRequestSchema",
+   "EuropeanMarkToMarketScenarioSweepResultSchema",
+   "EuropeanMtmAxisSchema",
+   "ExactMoneySchema",
+   "ExerciseStyleSchema",
+   "ExpirationsSchema",
+   "ExpiryComponentSchema",
+   "ExpiryPayoffRequestSchema",
+   "ExpiryScenarioPayloadSchema",
+   "ExpiryScenarioResultSchema",
+   "ExpiryScenarioSweepRequestSchema",
+   "ExpiryScenarioSweepResultSchema",
+   "FailureCategorySchema",
+   "FiniteNumberSchema",
+   "FundingContextSchema",
+   "FutureBrokerProfileSchema",
+   "GREEK_UNITS",
+   "GreekNumberSchema",
+   "GreekUnitsSchema",
+   "GreeksPayloadSchema",
+   "GreeksResultSchema",
+   "HealthQuerySchema",
+   "IaConversationMessageSchema",
+   "IaConversationRequestSchema",
+   "IaConversationResponseSchema",
+   "IaCoreEvaluationRequestSchema",
+   "IdentityReferenceSchema",
+   "ImpliedVolatilityRequestSchema",
+   "ImpliedVolatilityResultSchema",
+   "IvDiagnosticsSchema",
+   "IvValuationSchema",
+   "LedgerMovementTypeSchema",
+   "LedgerReferenceTypeSchema",
+   "LegIntentSchema",
+   "LegPatchSchema",
+   "LocalConnectionDescriptorSchema",
+   "MAX_BINOMIAL_STEPS",
+   "MAX_GENERATED_SCENARIOS",
+   "MarketDataDescriptorSchema",
+   "MarketDataObservationSchema",
+   "MarketDataPageDiagnosticsSchema",
+   "MarketDataRejectionSchema",
+   "MarketDataRequestContextSchema",
+   "MarketExpirationDateSchema",
+   "MarketFeedSchema",
+   "MarketInstrumentDescriptorSchema",
+   "MarketMetadataSchema",
+   "MarketPremiumPerUnitSchema",
+   "MarketSnapshotSchema",
+   "MoneyCentsSchema",
+   "MoneySchema",
+   "MutationPreconditionSchema",
+   "NativeInstrumentReferenceSchema",
+   "NonNegativeMoneySchema",
+   "NonNegativeNumberSchema",
+   "NonNegativeSafeIntegerSchema",
+   "NormalizedOptionSchema",
+   "OccOptionTypeSchema",
+   "OperationFlowSchema",
+   "OperationStepSchema",
+   "OptionChainSchema",
+   "OptionContractSchema",
+   "OptionLegListSchema",
+   "OptionLegSchema",
+   "OptionQuoteSchema",
+   "OptionStrategyPositionSchema",
+   "OptionTypeSchema",
+   "OrderActionSchema",
+   "OrderIntentStatusSchema",
+   "OrderStrategyTypeSchema",
+   "OrderTypeSchema",
+   "OwnerScopeSchema",
+   "PERSISTENCE_OWNERSHIP",
+   "PageRequestSchema",
+   "PageSizeSchema",
+   "PaginationMetadataSchema",
+   "PersistenceFailureSchema",
+   "PersistenceSuccessStatusSchema",
+   "PnlPayloadSchema",
+   "PnlRequestSchema",
+   "PnlResultSchema",
+   "PositionGreeksResultSchema",
+   "PositionGreeksSchema",
+   "PositionSideSchema",
+   "PositionStatusSchema",
+   "PositiveNumberSchema",
+   "PositiveSafeIntegerSchema",
+   "PremiumPolicySchema",
+   "PriceSourceSchema",
+   "PricingAssumptionsSchema",
+   "PricingPayloadSchema",
+   "PricingRequestSchema",
+   "PricingResultSchema",
+   "ProcessHealthSchema",
+   "PublicErrorCodeSchema",
+   "PublicErrorSchema",
+   "QUANT_CONVENTIONS",
+   "QuotePriceProvenanceSchema",
+   "ReadIdentifierSchema",
+   "ReadOnlyMarketDataDescriptorSchema",
+   "ReadinessIssueSchema",
+   "ReadinessResultSchema",
+   "ReadyCompositionSchema",
+   "RecordMetadataShape",
+   "ReferencePreconditionSchema",
+   "ResourceKindSchema",
+   "ResultContextSchema",
+   "RevisionSchema",
+   "SECONDS_PER_ACT365_YEAR",
+   "STRATEGY_CATALOG",
+   "SUPPORTED_CURRENCIES",
+   "SafeIntegerSchema",
+   "ScenarioInputSchema",
+   "ScenarioPayloadSchema",
+   "ScenarioResultSchema",
+   "SignedExactMoneySchema",
+   "SignedMoneyCentsSchema",
+   "SimulationSnapshotSchema",
+   "SingleLegRequestSchema",
+   "SolverOptionsSchema",
+   "StrategyCompositionShape",
+   "StrategyDefinitionSchema",
+   "StrategyDescriptorSchema",
+   "StrategyKindSchema",
+   "StrategyMetricsSchema",
+   "StrategyPayloadSchema",
+   "StrategyResultSchema",
+   "StrategyTypeSchema",
+   "StrikesSchema",
+   "SupportedBrokerSchema",
+   "THETA_CONVENTION",
+   "TerminalSpotAxisSchema",
+   "TimeframeSchema",
+   "UNDERLYING_COMBO_KINDS",
+   "UnavailableReasonCodeSchema",
+   "UnavailableReasonSchema",
+   "UnderlyingComboRequestSchema",
+   "UnderlyingPositionSchema",
+   "UnderlyingQuoteSchema",
+   "UnderlyingSymbolSchema",
+   "UserConfigurationSchema",
+   "UtcInstantInputSchema",
+   "UtcInstantSchema",
+   "UuidSchema",
+   "ValidationDetailSchema",
+   "ValuationInputSchema",
+   "ValuationInputShape",
+   "ValuationModeSchema",
+   "VerifyBilateralSessionInputSchema",
+   "apiResponseSchema",
+   "availabilitySchema",
+   "available",
+   "batchRequestSchema",
+   "batchResultSchema",
+   "centsToDecimalString",
+   "compositionIssues",
+   "decimalStringToCents",
+   "failureResponse",
+   "finiteExpiryAmount",
+   "formatOccSymbol",
+   "mapExpiryAmount",
+   "normalizeAlpacaBar",
+   "normalizeExpiryZero",
+   "normalizeOptionChain",
+   "normalizeOptionContract",
+   "normalizeUnderlyingQuote",
+   "pageResultSchema",
+   "parseOccSymbol",
+   "persistenceOutcomeSchema",
+   "pickBacktestReason",
+   "quantResultSchema",
+   "scaleExpiryAmount",
+   "singleLegIssues",
+   "successResponse",
+   "sumExpiryAmounts",
+   "translateFailure",
+   "unavailable",
+   "validateBatchCorrespondence",
+   "validateStructuralReadiness"
+  ],
+  "projects/packages/contracts/dist/market-data/brokerPorts.js": [
+   "BROKER_DESCRIPTORS",
+   "BrokerDescriptorSchema",
+   "BrokerFailureDetailsSchema",
+   "BrokerFailureSchema",
+   "BrokerIssueCodeSchema",
+   "BrokerIssueSchema",
+   "BrokerRateLimitSchema",
+   "BrokerReasonCodeSchema",
+   "MarketDataDescriptorSchema",
+   "ReadOnlyMarketDataDescriptorSchema"
+  ],
+  "projects/packages/contracts/dist/market-data/chain.js": [
+   "ChainQuerySchema",
+   "ExpirationsSchema",
+   "OptionChainSchema",
+   "StrikesSchema"
+  ],
+  "projects/packages/contracts/dist/market-data/index.js": [
+   "BROKER_DESCRIPTORS",
+   "BrokerDescriptorSchema",
+   "BrokerFailureDetailsSchema",
+   "BrokerFailureSchema",
+   "BrokerIdSchema",
+   "BrokerIssueCodeSchema",
+   "BrokerIssueSchema",
+   "BrokerMarketProfileSchema",
+   "BrokerRateLimitSchema",
+   "BrokerReasonCodeSchema",
+   "ChainQuerySchema",
+   "ExpirationsSchema",
+   "FutureBrokerProfileSchema",
+   "MarketDataDescriptorSchema",
+   "MarketDataObservationSchema",
+   "MarketDataPageDiagnosticsSchema",
+   "MarketDataRejectionSchema",
+   "MarketDataRequestContextSchema",
+   "MarketExpirationDateSchema",
+   "MarketFeedSchema",
+   "MarketInstrumentDescriptorSchema",
+   "MarketMetadataSchema",
+   "NativeInstrumentReferenceSchema",
+   "NormalizedOptionSchema",
+   "OptionChainSchema",
+   "OptionQuoteSchema",
+   "ReadOnlyMarketDataDescriptorSchema",
+   "StrikesSchema",
+   "UnderlyingQuoteSchema",
+   "normalizeOptionChain",
+   "normalizeOptionContract",
+   "normalizeUnderlyingQuote"
+  ],
+  "projects/packages/contracts/dist/market-data/instrumentRegistry.js": [
+   "MarketExpirationDateSchema",
+   "MarketInstrumentDescriptorSchema"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/envelope.js": [
+   "PAYLOAD_FORMAT",
+   "PAYLOAD_VERSION",
+   "PROVIDER_PAYLOAD_FORMAT",
+   "PremiumSelectionSchema",
+   "buildMetadata",
+   "buildPremium",
+   "buildQuoteFields",
+   "openPayload",
+   "readQuote"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/issues.js": [
+   "IssueLog",
+   "internalFailure",
+   "validationFailure"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/normalizeOptionChain.js": [
+   "normalizeOptionChain"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/normalizeOptionContract.js": [
+   "normalizeOptionContract"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/normalizeUnderlyingQuote.js": [
+   "normalizeUnderlyingQuote"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/option.js": [
+   "OPTION_KEYS",
+   "readOption"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/reader.js": [
+   "field",
+   "instant",
+   "join",
+   "measure",
+   "parse",
+   "record"
+  ],
+  "projects/packages/contracts/dist/market-data/normalization/types.js": [],
+  "projects/packages/contracts/dist/market-data/normalization/units.js": [
+   "GREEKS_BASIS",
+   "THETA_DIRECTION",
+   "readGreeks",
+   "readIv"
+  ],
+  "projects/packages/contracts/dist/market-data/pageDiagnostics.js": [
+   "MarketDataPageDiagnosticsSchema",
+   "MarketDataRejectionSchema"
+  ],
+  "projects/packages/contracts/dist/market-data/provenance.js": [
+   "BrokerIdSchema",
+   "BrokerMarketProfileSchema",
+   "FutureBrokerProfileSchema",
+   "MarketFeedSchema",
+   "MarketMetadataSchema"
+  ],
+  "projects/packages/contracts/dist/market-data/providerFailures.js": [
+   "BrokerFailureDetailsSchema",
+   "BrokerFailureSchema",
+   "BrokerIssueCodeSchema",
+   "BrokerIssueSchema",
+   "BrokerRateLimitSchema",
+   "BrokerReasonCodeSchema"
+  ],
+  "projects/packages/contracts/dist/market-data/quotes.js": [
+   "BrokerIdSchema",
+   "FutureBrokerProfileSchema",
+   "NativeInstrumentReferenceSchema",
+   "NormalizedOptionSchema",
+   "OptionQuoteSchema",
+   "UnderlyingQuoteSchema"
+  ],
+  "projects/packages/contracts/dist/market-data/readContext.js": [
+   "MarketDataObservationSchema",
+   "MarketDataRequestContextSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/analysisResult.js": [
+   "AnalysisResultModelSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/connections.js": [
+   "DATABASE_DESCRIPTORS",
+   "DataStoreSchema",
+   "DatabaseConnectionStateSchema",
+   "LocalConnectionDescriptorSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/draftModel.js": [
+   "AnalysisDraftModelSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/index.js": [
+   "AnalysisDraftModelSchema",
+   "AnalysisResultModelSchema",
+   "DATABASE_DESCRIPTORS",
+   "DataStoreSchema",
+   "DatabaseConnectionStateSchema",
+   "IdentityReferenceSchema",
+   "LocalConnectionDescriptorSchema",
+   "MarketSnapshotSchema",
+   "MutationPreconditionSchema",
+   "OperationFlowSchema",
+   "OperationStepSchema",
+   "OwnerScopeSchema",
+   "PERSISTENCE_OWNERSHIP",
+   "PersistenceFailureSchema",
+   "PersistenceSuccessStatusSchema",
+   "ReadIdentifierSchema",
+   "RecordMetadataShape",
+   "ReferencePreconditionSchema",
+   "StrategyDefinitionSchema",
+   "UserConfigurationSchema",
+   "persistenceOutcomeSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/marketSnapshot.js": [
+   "MarketSnapshotSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/operationFlow.js": [
+   "OperationFlowSchema",
+   "OperationStepSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/outcomes.js": [
+   "PersistenceSuccessStatusSchema",
+   "persistenceOutcomeSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/preconditions.js": [
+   "MutationPreconditionSchema",
+   "OwnerScopeSchema",
+   "PersistenceFailureSchema",
+   "ReadIdentifierSchema",
+   "ReferencePreconditionSchema"
+  ],
+  "projects/packages/contracts/dist/persistence/relational.js": [
+   "IdentityReferenceSchema",
+   "PERSISTENCE_OWNERSHIP",
+   "RecordMetadataShape",
+   "StrategyDefinitionSchema",
+   "UserConfigurationSchema"
+  ],
+  "projects/packages/contracts/dist/quant/binomialPricing.js": [
+   "BinomialPricingAssumptionsSchema",
+   "BinomialPricingPayloadSchema",
+   "BinomialPricingRequestSchema",
+   "BinomialPricingResultSchema",
+   "MAX_BINOMIAL_STEPS"
+  ],
+  "projects/packages/contracts/dist/quant/europeanMarkToMarketScenarioResult.js": [
+   "EuropeanMarkToMarketScenarioPayloadSchema",
+   "EuropeanMarkToMarketScenarioResultSchema"
+  ],
+  "projects/packages/contracts/dist/quant/expiryArithmetic.js": [
+   "finiteExpiryAmount",
+   "mapExpiryAmount",
+   "normalizeExpiryZero",
+   "scaleExpiryAmount",
+   "sumExpiryAmounts"
+  ],
+  "projects/packages/contracts/dist/quant/expiryScenarioResult.js": [
+   "ExpiryComponentSchema",
+   "ExpiryScenarioPayloadSchema",
+   "ExpiryScenarioResultSchema"
+  ],
+  "projects/packages/contracts/dist/quant/greeks.js": [
+   "GREEK_UNITS",
+   "GreekNumberSchema",
+   "GreekUnitsSchema",
+   "GreeksPayloadSchema",
+   "GreeksResultSchema",
+   "PositionGreeksResultSchema",
+   "PositionGreeksSchema"
+  ],
+  "projects/packages/contracts/dist/quant/index.js": [
+   "BinomialPricingAssumptionsSchema",
+   "BinomialPricingPayloadSchema",
+   "BinomialPricingRequestSchema",
+   "BinomialPricingResultSchema",
+   "EntryPremiumPerUnitSchema",
+   "EuropeanMarkToMarketScenarioPayloadSchema",
+   "EuropeanMarkToMarketScenarioResultSchema",
+   "EuropeanMarkToMarketScenarioSweepResultSchema",
+   "EuropeanMtmAxisSchema",
+   "ExerciseStyleSchema",
+   "ExpiryComponentSchema",
+   "ExpiryScenarioPayloadSchema",
+   "ExpiryScenarioResultSchema",
+   "ExpiryScenarioSweepResultSchema",
+   "GREEK_UNITS",
+   "GreekNumberSchema",
+   "GreekUnitsSchema",
+   "GreeksPayloadSchema",
+   "GreeksResultSchema",
+   "ImpliedVolatilityRequestSchema",
+   "ImpliedVolatilityResultSchema",
+   "IvDiagnosticsSchema",
+   "IvValuationSchema",
+   "MAX_BINOMIAL_STEPS",
+   "MAX_GENERATED_SCENARIOS",
+   "MarketPremiumPerUnitSchema",
+   "OptionContractSchema",
+   "OptionTypeSchema",
+   "PnlPayloadSchema",
+   "PnlResultSchema",
+   "PositionGreeksResultSchema",
+   "PositionGreeksSchema",
+   "PositionSideSchema",
+   "PricingAssumptionsSchema",
+   "PricingPayloadSchema",
+   "PricingRequestSchema",
+   "PricingResultSchema",
+   "QUANT_CONVENTIONS",
+   "QuotePriceProvenanceSchema",
+   "SECONDS_PER_ACT365_YEAR",
+   "ScenarioInputSchema",
+   "ScenarioPayloadSchema",
+   "ScenarioResultSchema",
+   "SolverOptionsSchema",
+   "THETA_CONVENTION",
+   "TerminalSpotAxisSchema",
+   "ValuationInputSchema",
+   "ValuationInputShape",
+   "ValuationModeSchema",
+   "finiteExpiryAmount",
+   "mapExpiryAmount",
+   "normalizeExpiryZero",
+   "scaleExpiryAmount",
+   "sumExpiryAmounts"
+  ],
+  "projects/packages/contracts/dist/quant/ivRequest.js": [
+   "ImpliedVolatilityRequestSchema",
+   "IvValuationSchema",
+   "SolverOptionsSchema"
+  ],
+  "projects/packages/contracts/dist/quant/ivResult.js": [
+   "ImpliedVolatilityResultSchema",
+   "IvDiagnosticsSchema"
+  ],
+  "projects/packages/contracts/dist/quant/option.js": [
+   "ExerciseStyleSchema",
+   "OptionContractSchema",
+   "OptionTypeSchema",
+   "PositionSideSchema"
+  ],
+  "projects/packages/contracts/dist/quant/pnlResult.js": [
+   "PnlPayloadSchema",
+   "PnlResultSchema",
+   "ValuationModeSchema"
+  ],
+  "projects/packages/contracts/dist/quant/premiums.js": [
+   "EntryPremiumPerUnitSchema",
+   "MarketPremiumPerUnitSchema",
+   "QuotePriceProvenanceSchema"
+  ],
+  "projects/packages/contracts/dist/quant/pricing.js": [
+   "PricingAssumptionsSchema",
+   "PricingPayloadSchema",
+   "PricingRequestSchema",
+   "PricingResultSchema"
+  ],
+  "projects/packages/contracts/dist/quant/scenario.js": [
+   "ScenarioInputSchema",
+   "ScenarioPayloadSchema",
+   "ScenarioResultSchema"
+  ],
+  "projects/packages/contracts/dist/quant/scenarioSweepAxes.js": [
+   "EuropeanMtmAxisSchema",
+   "MAX_GENERATED_SCENARIOS",
+   "TerminalSpotAxisSchema",
+   "sweepCardinality",
+   "sweepPreflight"
+  ],
+  "projects/packages/contracts/dist/quant/scenarioSweepResult.js": [
+   "EuropeanMarkToMarketScenarioSweepResultSchema",
+   "ExpiryScenarioSweepResultSchema"
+  ],
+  "projects/packages/contracts/dist/quant/thetaConvention.js": [
+   "THETA_CONVENTION"
+  ],
+  "projects/packages/contracts/dist/quant/valuation.js": [
+   "QUANT_CONVENTIONS",
+   "SECONDS_PER_ACT365_YEAR",
+   "ValuationInputSchema",
+   "ValuationInputShape"
+  ],
+  "projects/packages/contracts/dist/rest/envelope.js": [
+   "ApiMetadataBaseSchema",
+   "ApiMetadataSchema",
+   "apiResponseSchema",
+   "failureResponse",
+   "successResponse"
+  ],
+  "projects/packages/contracts/dist/rest/errors.js": [
+   "PublicErrorCodeSchema",
+   "PublicErrorSchema",
+   "ValidationDetailSchema",
+   "translateFailure"
+  ],
+  "projects/packages/contracts/dist/rest/health.js": [
+   "HealthQuerySchema",
+   "ProcessHealthSchema"
+  ],
+  "projects/packages/contracts/dist/rest/index.js": [
+   "ApiMetadataBaseSchema",
+   "ApiMetadataSchema",
+   "HealthQuerySchema",
+   "ProcessHealthSchema",
+   "PublicErrorCodeSchema",
+   "PublicErrorSchema",
+   "ValidationDetailSchema",
+   "apiResponseSchema",
+   "failureResponse",
+   "successResponse",
+   "translateFailure"
+  ],
+  "projects/packages/contracts/dist/strategies/catalog.js": [
+   "STRATEGY_CATALOG",
+   "StrategyDescriptorSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/compositionStructure.js": [
+   "compositionIssues"
+  ],
+  "projects/packages/contracts/dist/strategies/draft.js": [
+   "AnalysisDraftSchema",
+   "DefinitionReferenceSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/draftIntents.js": [
+   "DraftEditableFieldsSchema",
+   "DraftIntentSchema",
+   "DraftPatchSchema",
+   "LegIntentSchema",
+   "LegPatchSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/europeanMarkToMarketRequest.js": [
+   "EuropeanMarkToMarketRequestSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/expiryPayoffRequest.js": [
+   "ExpiryPayoffRequestSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/index.js": [
+   "AnalysisDraftSchema",
+   "DefinitionReferenceSchema",
+   "DraftEditableFieldsSchema",
+   "DraftIntentSchema",
+   "DraftPatchSchema",
+   "EuropeanMarkToMarketRequestSchema",
+   "EuropeanMarkToMarketScenarioSweepRequestSchema",
+   "ExpiryPayoffRequestSchema",
+   "ExpiryScenarioSweepRequestSchema",
+   "FundingContextSchema",
+   "LegIntentSchema",
+   "LegPatchSchema",
+   "OptionLegListSchema",
+   "OptionLegSchema",
+   "PnlRequestSchema",
+   "ReadinessIssueSchema",
+   "ReadinessResultSchema",
+   "ReadyCompositionSchema",
+   "STRATEGY_CATALOG",
+   "SingleLegRequestSchema",
+   "StrategyCompositionShape",
+   "StrategyDescriptorSchema",
+   "StrategyKindSchema",
+   "StrategyMetricsSchema",
+   "StrategyPayloadSchema",
+   "StrategyResultSchema",
+   "UNDERLYING_COMBO_KINDS",
+   "UnderlyingComboRequestSchema",
+   "UnderlyingPositionSchema",
+   "compositionIssues",
+   "singleLegIssues",
+   "validateStructuralReadiness"
+  ],
+  "projects/packages/contracts/dist/strategies/pnlRequest.js": [
+   "PnlRequestSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/positions.js": [
+   "FundingContextSchema",
+   "OptionLegListSchema",
+   "OptionLegSchema",
+   "StrategyCompositionShape",
+   "StrategyKindSchema",
+   "UnderlyingPositionSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/readiness.js": [
+   "ReadinessResultSchema",
+   "ReadyCompositionSchema",
+   "validateStructuralReadiness"
+  ],
+  "projects/packages/contracts/dist/strategies/scenarioSweepRequest.js": [
+   "EuropeanMarkToMarketScenarioSweepRequestSchema",
+   "ExpiryScenarioSweepRequestSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/singleLegRequest.js": [
+   "SingleLegRequestSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/singleLegStructure.js": [
+   "ReadinessIssueSchema",
+   "singleLegIssues"
+  ],
+  "projects/packages/contracts/dist/strategies/strategyResult.js": [
+   "StrategyMetricsSchema",
+   "StrategyPayloadSchema",
+   "StrategyResultSchema"
+  ],
+  "projects/packages/contracts/dist/strategies/underlyingComboRequest.js": [
+   "UNDERLYING_COMBO_KINDS",
+   "UnderlyingComboRequestSchema"
+  ],
+  "projects/packages/contracts/dist/v2/backtest.js": [
+   "BACKTEST_REASON_PRECEDENCE",
+   "BacktestAutoRequestSchema",
+   "BacktestAutoResultSchema",
+   "BacktestAutoSummarySchema",
+   "BacktestAutoTradeSchema",
+   "BacktestConfluenceSchema",
+   "BacktestContractOptionSchema",
+   "BacktestContractRefSchema",
+   "BacktestContractsQuerySchema",
+   "BacktestContractsResponseSchema",
+   "BacktestDailyRowSchema",
+   "BacktestDateSchema",
+   "BacktestDiagnosticsSchema",
+   "BacktestExitReasonSchema",
+   "BacktestExpirationOptionSchema",
+   "BacktestIndicatorsPolicySchema",
+   "BacktestMarkerSchema",
+   "BacktestMarkerTypeSchema",
+   "BacktestOutcomeSchema",
+   "BacktestReasonCodeSchema",
+   "BacktestRequestSchema",
+   "BacktestResultSchema",
+   "BacktestStrategySchema",
+   "BacktestSummarySchema",
+   "BacktestTechnicalPolicySchema",
+   "DEFAULT_DELTA_BANDS",
+   "DEFAULT_DTE_BAND",
+   "PremiumPolicySchema",
+   "PriceSourceSchema",
+   "pickBacktestReason"
+  ],
+  "projects/packages/contracts/dist/v2/candles.js": [
+   "CandleSchema",
+   "CandlesRequestSchema",
+   "CandlesResponseSchema",
+   "TimeframeSchema",
+   "normalizeAlpacaBar"
+  ],
+  "projects/packages/contracts/dist/v2/cores.js": [
+   "AnalyticalCoreIdSchema",
+   "CoreEvaluationContextSchema",
+   "CoreEvidenceOutcomeSchema",
+   "CoreEvidenceSchema",
+   "CoreIdSchema",
+   "CoreResultDTOSchema",
+   "CoreSignalSchema",
+   "CoreStatusSchema",
+   "CoreStrategySchema",
+   "IaConversationMessageSchema",
+   "IaConversationRequestSchema",
+   "IaConversationResponseSchema",
+   "IaCoreEvaluationRequestSchema"
+  ],
+  "projects/packages/contracts/dist/v2/index.js": [
+   "AnalyticalCoreIdSchema",
+   "BACKTEST_REASON_PRECEDENCE",
+   "BacktestAutoRequestSchema",
+   "BacktestAutoResultSchema",
+   "BacktestAutoSummarySchema",
+   "BacktestAutoTradeSchema",
+   "BacktestConfluenceSchema",
+   "BacktestContractOptionSchema",
+   "BacktestContractRefSchema",
+   "BacktestContractsQuerySchema",
+   "BacktestContractsResponseSchema",
+   "BacktestDailyRowSchema",
+   "BacktestDateSchema",
+   "BacktestDiagnosticsSchema",
+   "BacktestExitReasonSchema",
+   "BacktestExpirationOptionSchema",
+   "BacktestIndicatorsPolicySchema",
+   "BacktestMarkerSchema",
+   "BacktestMarkerTypeSchema",
+   "BacktestOutcomeSchema",
+   "BacktestReasonCodeSchema",
+   "BacktestRequestSchema",
+   "BacktestResultSchema",
+   "BacktestStrategySchema",
+   "BacktestSummarySchema",
+   "BacktestTechnicalPolicySchema",
+   "CandleSchema",
+   "CandlesRequestSchema",
+   "CandlesResponseSchema",
+   "CoreEvaluationContextSchema",
+   "CoreEvidenceOutcomeSchema",
+   "CoreEvidenceSchema",
+   "CoreIdSchema",
+   "CoreResultDTOSchema",
+   "CoreSignalSchema",
+   "CoreStatusSchema",
+   "CoreStrategySchema",
+   "DEFAULT_DELTA_BANDS",
+   "DEFAULT_DTE_BAND",
+   "IaConversationMessageSchema",
+   "IaConversationRequestSchema",
+   "IaConversationResponseSchema",
+   "IaCoreEvaluationRequestSchema",
+   "OccOptionTypeSchema",
+   "PremiumPolicySchema",
+   "PriceSourceSchema",
+   "TimeframeSchema",
+   "formatOccSymbol",
+   "normalizeAlpacaBar",
+   "parseOccSymbol",
+   "pickBacktestReason"
+  ],
+  "projects/packages/contracts/dist/v2/occ.js": [
+   "OccOptionTypeSchema",
+   "formatOccSymbol",
+   "parseOccSymbol"
+  ],
+  "projects/packages/quant-core/dist/backtesting/automatic.js": [
+   "AUTOMATIC_PARTIAL_POLICY_LIMITATION",
+   "AUTOMATIC_STRATEGY_RULES",
+   "CORE_HISTORY_SESSIONS",
+   "HISTORICAL_CORES",
+   "requiredWarmupSessions",
+   "runAutomaticBacktest"
+  ],
+  "projects/packages/quant-core/dist/backtesting/calendar.js": [
+   "addDays",
+   "dayEpochSeconds",
+   "dayNumber",
+   "daysBetween",
+   "isThirdFriday",
+   "sessionAsOf",
+   "thirdFriday",
+   "thirdFridaysBetween"
+  ],
+  "projects/packages/quant-core/dist/backtesting/coverage.js": [
+   "checkUnderlyingCoverage",
+   "isMonthlyExpiration",
+   "reachesDate"
+  ],
+  "projects/packages/quant-core/dist/backtesting/entryContracts.js": [
+   "listEntryContracts"
+  ],
+  "projects/packages/quant-core/dist/backtesting/identity.js": [
+   "deterministicUuid",
+   "fnv1a128"
+  ],
+  "projects/packages/quant-core/dist/backtesting/index.js": [
+   "checkUnderlyingCoverage",
+   "isMonthlyExpiration",
+   "listEntryContracts",
+   "requiredWarmupSessions",
+   "runAutomaticBacktest",
+   "simulateHistoricalPosition"
+  ],
+  "projects/packages/quant-core/dist/backtesting/market.js": [
+   "EXISTENCE_SESSIONS",
+   "MAX_GAP_DAYS",
+   "Market",
+   "gridStep",
+   "inBand",
+   "isOtm",
+   "onSyntheticGrid",
+   "optionTypeFor",
+   "syntheticStrikes"
+  ],
+  "projects/packages/quant-core/dist/backtesting/position.js": [
+   "BASE_LIMITATIONS",
+   "ENTRY_HORIZON_DAYS",
+   "HIGH_VOLATILITY",
+   "emptyDiagnostics",
+   "entryView",
+   "flagLimitations",
+   "runPosition",
+   "simulateHistoricalPosition",
+   "toCandles",
+   "viewHasHistory"
+  ],
+  "projects/packages/quant-core/dist/backtesting/pricing.js": [
+   "estimateDelta",
+   "estimatePremium",
+   "impliedVolatility",
+   "intrinsicValue"
+  ],
+  "projects/packages/quant-core/dist/backtesting/volatility.js": [
+   "realizedVolatility"
+  ],
+  "projects/packages/quant-core/dist/cores/confluence.js": [
+   "calculateConfluenceScore"
+  ],
+  "projects/packages/quant-core/dist/cores/coreRegistry.js": [
+   "CoreRegistry",
+   "coreRegistry"
+  ],
+  "projects/packages/quant-core/dist/cores/fundamental/evaluator.js": [
+   "FUNDAMENTAL_VERSION",
+   "evaluateFundamental"
+  ],
+  "projects/packages/quant-core/dist/cores/fundamental/index.js": [
+   "FundamentalInputError",
+   "evaluateFundamental",
+   "fundamentalCore",
+   "validateFundamentalPolicy"
+  ],
+  "projects/packages/quant-core/dist/cores/fundamental/input.js": [
+   "FundamentalIdentitySchema",
+   "FundamentalInputError",
+   "validateFundamentalInput",
+   "validateFundamentalPolicy"
+  ],
+  "projects/packages/quant-core/dist/cores/fundamental/rules.js": [
+   "CC_DEBT_EXCEPTION_SCORE_CAP",
+   "CC_LIQUIDITY_EXCEPTION_SCORE",
+   "FAIL_SCORE_CEILING",
+   "evaluateFundamentalRules",
+   "liquidityRule",
+   "policyRequired",
+   "profitabilityRule",
+   "solvencyRule"
+  ],
+  "projects/packages/quant-core/dist/cores/iaFallback.js": [
+   "synthesizeDeterministicIaFallback"
+  ],
+  "projects/packages/quant-core/dist/cores/index.js": [
+   "ACADEMIC_POLICY_C05",
+   "ACADEMIC_POLICY_C05_ID",
+   "ACADEMIC_POLICY_C05_VERSION",
+   "CC_TREND_POLICY",
+   "CoreRegistry",
+   "INDICADORES_DEFAULT_PARAMETERS",
+   "USER_MODIFIED_POLICY_SUFFIX",
+   "calculateConfluenceScore",
+   "classifyCcTrend",
+   "coreRegistry",
+   "dominantIndicadoresHistoryParameter",
+   "fundamentalCore",
+   "indicadoresPlugin",
+   "institucionalCore",
+   "monteCarloPlugin",
+   "noticiasPlugin",
+   "observeCcTrend",
+   "observeCcTrendFromHistory",
+   "observeCspSupport",
+   "observeFundamentalEligibility",
+   "requiredIndicadoresBars",
+   "strategyPropiaCore",
+   "synthesizeDeterministicIaFallback",
+   "technicalCore",
+   "validateFundamentalPolicy",
+   "validateIndicadoresParameters",
+   "validateInstitutionalPolicy"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/adx.js": [
+   "calculateAdx",
+   "calculateAdx14",
+   "calculateAdx14FromInput",
+   "calculateDx"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/bollinger.js": [
+   "calculateBollinger",
+   "calculateBollinger20",
+   "calculateBollinger20FromInput"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/confluence.js": [
+   "INDICADORES_POLICY",
+   "INDICADORES_POLICY_USER_MODIFIED",
+   "classifyIndicators",
+   "consolidateIndicators"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/directionalMovement.js": [
+   "calculateDirectionalMovement",
+   "calculateDirectionalMovement14",
+   "calculateDirectionalMovement14FromInput"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/evaluator.js": [
+   "INDICADORES_VERSION",
+   "evaluateIndicadores"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/index.js": [
+   "INDICADORES_DEFAULT_PARAMETERS",
+   "INDICADORES_MAX_BARS",
+   "INDICADORES_PARAMETER_KEYS",
+   "INDICADORES_POLICY",
+   "INDICADORES_POLICY_USER_MODIFIED",
+   "INDICADORES_VERSION",
+   "IndicadoresInputError",
+   "calculateAdx",
+   "calculateAdx14",
+   "calculateAdx14FromInput",
+   "calculateBollinger",
+   "calculateBollinger20",
+   "calculateBollinger20FromInput",
+   "calculateDirectionalMovement",
+   "calculateDirectionalMovement14",
+   "calculateDirectionalMovement14FromInput",
+   "calculateDx",
+   "calculateEma",
+   "calculateEmaTrend",
+   "calculateEmas",
+   "calculateMacd",
+   "calculateMacdFromInput",
+   "calculateRsi",
+   "calculateRsi14",
+   "calculateRsi14FromInput",
+   "calculateSma",
+   "changedIndicadoresParameters",
+   "classifyIndicators",
+   "consolidateIndicators",
+   "detectMacdCross",
+   "dominantIndicadoresHistoryParameter",
+   "evaluateIndicadores",
+   "indicadoresPlugin",
+   "parseIndicadoresInput",
+   "requiredIndicadoresBars",
+   "resolveIndicadoresParameters",
+   "selectClosedCandles",
+   "validateIndicadoresParameters"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/input.js": [
+   "IndicadoresInputError",
+   "parseIndicadoresInput",
+   "selectClosedCandles"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/macd.js": [
+   "calculateMacd",
+   "calculateMacdFromInput",
+   "detectMacdCross"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/movingAverages.js": [
+   "calculateEma",
+   "calculateEmaTrend",
+   "calculateEmas",
+   "calculateSma"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/parameters.js": [
+   "INDICADORES_DEFAULT_PARAMETERS",
+   "INDICADORES_MAX_BARS",
+   "INDICADORES_PARAMETER_KEYS",
+   "changedIndicadoresParameters",
+   "dominantIndicadoresHistoryParameter",
+   "requiredIndicadoresBars",
+   "resolveIndicadoresParameters",
+   "validateIndicadoresParameters"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/plugin.js": [
+   "indicadoresPlugin"
+  ],
+  "projects/packages/quant-core/dist/cores/indicadores/rsi.js": [
+   "calculateRsi",
+   "calculateRsi14",
+   "calculateRsi14FromInput"
+  ],
+  "projects/packages/quant-core/dist/cores/institucional/evaluator.js": [
+   "INSTITUCIONAL_VERSION",
+   "evaluateInstitucional"
+  ],
+  "projects/packages/quant-core/dist/cores/institucional/index.js": [
+   "InstitutionalInputError",
+   "evaluateInstitucional",
+   "institucionalCore",
+   "validateInstitutionalPolicy"
+  ],
+  "projects/packages/quant-core/dist/cores/institucional/input.js": [
+   "ExpirationDateSchema",
+   "INS04_SESSIONS",
+   "InstitutionalIdentitySchema",
+   "InstitutionalInputError",
+   "MIN_STRIKES",
+   "marketCloseOf",
+   "marketDateOf",
+   "marketOpenOf",
+   "parseOcc",
+   "referenceSessionOf",
+   "validateInstitutionalInput",
+   "validateInstitutionalPolicy"
+  ],
+  "projects/packages/quant-core/dist/cores/institucional/maxPain.js": [
+   "cashLossAt",
+   "computeMaxPain"
+  ],
+  "projects/packages/quant-core/dist/cores/institucional/rules.js": [
+   "FAIL_SCORE_CEILING",
+   "computePcr",
+   "pcrOpenInterestRule",
+   "pcrVolumeRule",
+   "policyRequired",
+   "positioningRule",
+   "unusualVolumeRule"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/evaluator.js": [
+   "MONTE_CARLO_VERSION",
+   "evaluateMonteCarlo",
+   "evaluateMonteCarloDetailed"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/index.js": [
+   "MONTE_CARLO_ALGORITHM",
+   "MONTE_CARLO_VERSION",
+   "MonteCarloInputError",
+   "evaluateMonteCarlo",
+   "evaluateMonteCarloDetailed",
+   "monteCarloPlugin"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/input.js": [
+   "DAY_MS",
+   "MAX_HORIZON_DAYS",
+   "MonteCarloInputError",
+   "YEAR_MS",
+   "parseIdentity",
+   "validateMonteCarloInput"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/numeric.js": [
+   "MonteCarloNumericError",
+   "finite"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/payoff.js": [
+   "createPayoff"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/plugin.js": [
+   "monteCarloPlugin"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/random.js": [
+   "MONTE_CARLO_ALGORITHM",
+   "createNormalGenerator",
+   "createUniformGenerator"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/simulation.js": [
+   "MONTE_CARLO_PATHS",
+   "simulateTerminalPrices"
+  ],
+  "projects/packages/quant-core/dist/cores/monteCarlo/statistics.js": [
+   "percentiles",
+   "summarizeDistribution"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/earnings.js": [
+   "EARNINGS_WARNING_DAYS",
+   "assessEarnings"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/evaluator.js": [
+   "MAX_LINKED_NEWS",
+   "NEWS_LINK_METRIC_PREFIX",
+   "NOTICIAS_VERSION",
+   "evaluateNoticias"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/index.js": [
+   "CC_ASSIGNMENT_WARNING_THRESHOLD",
+   "CLAUSE_RULES",
+   "CSP_ASSIGNMENT_WARNING_THRESHOLD",
+   "EARNINGS_WARNING_DAYS",
+   "NEGATIVE_TERMS",
+   "NEGATORS",
+   "NEUTRAL_TERMS",
+   "NOTICIAS_LEXICON_VERSION",
+   "NOTICIAS_POLICY",
+   "NOTICIAS_VERSION",
+   "NoticiasInputError",
+   "POSITIVE_TERMS",
+   "SENTIMENT_PASS_THRESHOLD",
+   "SOURCE_PRIORITY",
+   "aggregateSentiment",
+   "assessEarnings",
+   "canonicalUrl",
+   "completeness",
+   "decide",
+   "dedupeKey",
+   "evaluateNoticias",
+   "joinContractions",
+   "matchTerms",
+   "normalizeSentiment",
+   "normalizeText",
+   "noticiasPlugin",
+   "parseCalendarDate",
+   "parseNoticiasInput",
+   "recencyWeight",
+   "scoreArticle",
+   "sourceKindOf",
+   "splitClauses",
+   "stem",
+   "tokenize",
+   "unifyArticles",
+   "unifyEligibleArticles",
+   "utcDateOf"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/input.js": [
+   "ERROR_CODE_PATTERN",
+   "MAX_ARTICLES",
+   "MAX_LOOKBACK_HOURS",
+   "MAX_SOURCES",
+   "MAX_TEXT_LENGTH",
+   "NoticiasInputError",
+   "PROVIDER_PATTERN",
+   "parseCalendarDate",
+   "parseNoticiasInput",
+   "sourceKindOf",
+   "utcDateOf"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/lexicon.js": [
+   "CLAUSE_NEUTRALIZERS",
+   "CLAUSE_RULES",
+   "CONCESSIVE_MARKERS",
+   "NEGATION_CANCELLERS",
+   "NEGATION_FILLERS",
+   "NEGATION_WINDOW",
+   "NEGATIVE_TERMS",
+   "NEGATORS",
+   "NEUTRAL_TERMS",
+   "NOTICIAS_LEXICON_VERSION",
+   "POSITIVE_TERMS",
+   "RULE_DISTANCE",
+   "RULE_SEGMENT_BREAKERS",
+   "STRONG_MOVES",
+   "joinContractions",
+   "matchTerms",
+   "splitClauses",
+   "stem",
+   "tokenize"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/plugin.js": [
+   "noticiasPlugin"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/policy.js": [
+   "CC_ASSIGNMENT_WARNING_THRESHOLD",
+   "CSP_ASSIGNMENT_WARNING_THRESHOLD",
+   "FULL_CONFIDENCE_ARTICLES",
+   "NOTICIAS_POLICY",
+   "SENTIMENT_PASS_THRESHOLD",
+   "completeness",
+   "decide"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/sentiment.js": [
+   "HALF_LIFE_HOURS",
+   "HEADLINE_WEIGHT",
+   "SENTIMENT_DECIMALS",
+   "SUMMARY_WEIGHT",
+   "aggregateSentiment",
+   "normalizeSentiment",
+   "recencyWeight",
+   "scoreArticle"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/text.js": [
+   "normalizeText"
+  ],
+  "projects/packages/quant-core/dist/cores/noticias/unify.js": [
+   "SOURCE_PRIORITY",
+   "canonicalUrl",
+   "dedupeKey",
+   "normalizeText",
+   "unifyArticles",
+   "unifyEligibleArticles"
+  ],
+  "projects/packages/quant-core/dist/cores/observations/index.js": [
+   "CC_TREND_POLICY",
+   "classifyCcTrend",
+   "observeCcTrend",
+   "observeCcTrendFromHistory",
+   "observeCspSupport",
+   "observeFundamentalEligibility"
+  ],
+  "projects/packages/quant-core/dist/cores/observations/strategyObservations.js": [
+   "CC_TREND_POLICY",
+   "classifyCcTrend",
+   "observeCcTrend",
+   "observeCcTrendFromHistory",
+   "observeCspSupport",
+   "observeFundamentalEligibility"
+  ],
+  "projects/packages/quant-core/dist/cores/policies/academicC05.js": [
+   "ACADEMIC_POLICY_C05",
+   "ACADEMIC_POLICY_C05_ID",
+   "ACADEMIC_POLICY_C05_VERSION",
+   "USER_MODIFIED_POLICY_SUFFIX",
+   "USER_MODIFIED_POLICY_THRESHOLD"
+  ],
+  "projects/packages/quant-core/dist/cores/strategyPropia/evaluator.js": [
+   "STRATEGY_PROPIA_VERSION",
+   "evaluateStrategyPropia"
+  ],
+  "projects/packages/quant-core/dist/cores/strategyPropia/index.js": [
+   "evaluateStrategyPropia",
+   "strategyPropiaCore"
+  ],
+  "projects/packages/quant-core/dist/cores/strategyPropia/input.js": [
+   "EvaluationIdentitySchema",
+   "ExpirationDateSchema",
+   "calculateDte",
+   "validateStrategyInput"
+  ],
+  "projects/packages/quant-core/dist/cores/strategyPropia/rules.js": [
+   "calculatePremiumMetrics",
+   "evaluateStrategyRules"
+  ],
+  "projects/packages/quant-core/dist/cores/tecnico/evaluator.js": [
+   "TECHNICAL_VERSION",
+   "analyzeTechnical",
+   "evaluateTechnical"
+  ],
+  "projects/packages/quant-core/dist/cores/tecnico/index.js": [
+   "TECHNICAL_VERSION",
+   "TechnicalInputError",
+   "analyzeTechnical",
+   "evaluateTechnical",
+   "technicalCore"
+  ],
+  "projects/packages/quant-core/dist/cores/tecnico/input.js": [
+   "TechnicalInputError",
+   "validateTechnicalInput"
+  ],
+  "projects/packages/quant-core/dist/cores/tecnico/levels.js": [
+   "TechnicalCalculationError",
+   "buildLevels",
+   "finite"
+  ],
+  "projects/packages/quant-core/dist/cores/tecnico/pivots.js": [
+   "detectPivots"
+  ],
+  "projects/packages/quant-core/dist/cores/tecnico/rules.js": [
+   "describeChannel",
+   "evaluateTechnicalRule",
+   "selectLevels"
+  ],
+  "projects/packages/quant-core/dist/cores/types.js": [],
+  "projects/packages/quant-core/dist/expiry/components.js": [
+   "optionComponent",
+   "underlyingComponent"
+  ],
+  "projects/packages/quant-core/dist/expiry/evaluateExpiryPayoffScenarios.js": [
+   "evaluateExpiryPayoffScenarios"
+  ],
+  "projects/packages/quant-core/dist/expiry/numericPolicy.js": [
+   "finiteAmount",
+   "mapAmount",
+   "scaleAmount",
+   "sumAmounts"
+  ],
+  "projects/packages/quant-core/dist/expiry/results.js": [
+   "scenarioResult"
+  ],
+  "projects/packages/quant-core/dist/f2a/collateralCalculators.js": [
+   "calculateCspCollateral",
+   "calculateOptionPremiumGrossCents",
+   "validateCspCashAdequacy"
+  ],
+  "projects/packages/quant-core/dist/f2a/costBasisCalculators.js": [
+   "calculateCoveredCallAssignmentResult",
+   "calculateCspAssignmentResult"
+  ],
+  "projects/packages/quant-core/dist/f2a/coverageCalculators.js": [
+   "calculateCoveredCallRequiredShares",
+   "validateCoveredCallCoverage"
+  ],
+  "projects/packages/quant-core/dist/f2a/index.js": [
+   "calculateCoveredCallAssignmentResult",
+   "calculateCoveredCallRequiredShares",
+   "calculateCoveredCallSimulationMetrics",
+   "calculateCspAssignmentResult",
+   "calculateCspCollateral",
+   "calculateCspSimulationMetrics",
+   "calculateOptionPremiumGrossCents",
+   "validateCoveredCallCoverage",
+   "validateCspCashAdequacy"
+  ],
+  "projects/packages/quant-core/dist/f2a/simulationCalculators.js": [
+   "calculateCoveredCallSimulationMetrics",
+   "calculateCspSimulationMetrics"
+  ],
+  "projects/packages/quant-core/dist/greeks/blackScholesGreeks.js": [
+   "regularGreeks"
+  ],
+  "projects/packages/quant-core/dist/greeks/boundaries.js": [
+   "classifyLogMoneyness",
+   "expiryGreeks",
+   "forwardClassification",
+   "zeroVolatilityGreeks"
+  ],
+  "projects/packages/quant-core/dist/greeks/calculateEuropeanOptionGreeks.js": [
+   "calculateEuropeanOptionGreeks"
+  ],
+  "projects/packages/quant-core/dist/greeks/moneyness.js": [
+   "forwardLogMoneyness",
+   "stableLogRatio"
+  ],
+  "projects/packages/quant-core/dist/greeks/numericPolicy.js": [
+   "normalizeGreeks",
+   "normalizeMetric",
+   "signedLogSum"
+  ],
+  "projects/packages/quant-core/dist/greeks/results.js": [
+   "greeksProvenance",
+   "greeksResult",
+   "inapplicableGreek",
+   "metricNames",
+   "rangeGreek",
+   "rangeGreeksResult",
+   "unsupportedGreeks"
+  ],
+  "projects/packages/quant-core/dist/greeks/theta.js": [
+   "deterministicTheta",
+   "forwardTieTheta",
+   "forwardTieThetaEnclosure",
+   "regularTheta",
+   "regularThetaEnclosure"
+  ],
+  "projects/packages/quant-core/dist/greeks/thetaArithmetic.js": [
+   "MAX_THETA_PRECISION",
+   "THETA_PRECISIONS",
+   "ThetaArithmetic",
+   "jointTheta"
+  ],
+  "projects/packages/quant-core/dist/index.js": [
+   "ACADEMIC_POLICY_C05",
+   "ACADEMIC_POLICY_C05_ID",
+   "ACADEMIC_POLICY_C05_VERSION",
+   "CoreRegistry",
+   "INDICADORES_DEFAULT_PARAMETERS",
+   "MAX_GENERATED_SCENARIOS",
+   "QUANT_CORE_CAPABILITIES",
+   "USER_MODIFIED_POLICY_SUFFIX",
+   "calculateConfluenceScore",
+   "calculateEuropeanImpliedVolatility",
+   "calculateEuropeanOptionGreeks",
+   "checkUnderlyingCoverage",
+   "coreRegistry",
+   "dominantIndicadoresHistoryParameter",
+   "evaluateEuropeanMarkToMarketScenarioSweep",
+   "evaluateEuropeanMarkToMarketScenarios",
+   "evaluateExpiryPayoffScenarios",
+   "evaluateExpiryScenarioSweep",
+   "evaluateSingleLegStrategy",
+   "evaluateUnderlyingComboStrategy",
+   "fundamentalCore",
+   "indicadoresPlugin",
+   "institucionalCore",
+   "isMonthlyExpiration",
+   "listEntryContracts",
+   "monteCarloPlugin",
+   "noticiasPlugin",
+   "observeCcTrend",
+   "observeCspSupport",
+   "observeFundamentalEligibility",
+   "priceEuropeanOption",
+   "priceOptionBinomialCrr",
+   "requiredIndicadoresBars",
+   "requiredWarmupSessions",
+   "runAutomaticBacktest",
+   "simulateHistoricalPosition",
+   "strategyPropiaCore",
+   "technicalCore",
+   "validateFundamentalPolicy",
+   "validateIndicadoresParameters",
+   "validateInstitutionalPolicy"
+  ],
+  "projects/packages/quant-core/dist/iv/calculateEuropeanImpliedVolatility.js": [
+   "calculateEuropeanImpliedVolatility"
+  ],
+  "projects/packages/quant-core/dist/math/normalCdf.js": [
+   "normalCdf",
+   "normalLogCdf"
+  ],
+  "projects/packages/quant-core/dist/math/normalPdf.js": [
+   "normalLogPdf",
+   "normalPdf"
+  ],
+  "projects/packages/quant-core/dist/pricing/binomial/branches.js": [
+   "discountedValuesBinomial",
+   "expiryBinomialPrice",
+   "zeroVolatilityBinomialPrice"
+  ],
+  "projects/packages/quant-core/dist/pricing/binomial/kernel.js": [
+   "backwardInductionAmerican",
+   "backwardInductionEuropean",
+   "crrParams"
+  ],
+  "projects/packages/quant-core/dist/pricing/binomial/numericPolicy.js": [
+   "normalizeBinomialPrice"
+  ],
+  "projects/packages/quant-core/dist/pricing/binomial/priceOptionBinomialCrr.js": [
+   "priceOptionBinomialCrr"
+  ],
+  "projects/packages/quant-core/dist/pricing/binomial/results.js": [
+   "algorithmProvenance",
+   "availableBinomialResult",
+   "pricingResultBinomial",
+   "rangeBinomialResult",
+   "unsupportedBinomialPricing"
+  ],
+  "projects/packages/quant-core/dist/pricing/binomial/validation.js": [
+   "validateBinomialRequest"
+  ],
+  "projects/packages/quant-core/dist/pricing/blackScholes.js": [
+   "discountedValues",
+   "expiryPrice",
+   "generalCallPrice",
+   "generalPutPrice",
+   "standardTerms",
+   "zeroVolatilityPrice"
+  ],
+  "projects/packages/quant-core/dist/pricing/numericPolicy.js": [
+   "normalizePrice"
+  ],
+  "projects/packages/quant-core/dist/pricing/priceEuropeanOption.js": [
+   "priceEuropeanOption"
+  ],
+  "projects/packages/quant-core/dist/pricing/results.js": [
+   "algorithmProvenance",
+   "availablePricingResult",
+   "pricingResult",
+   "rangeMessage",
+   "rangePricingResult",
+   "unsupportedPricing"
+  ],
+  "projects/packages/quant-core/dist/pricing/validation.js": [
+   "validatePricingRequest"
+  ],
+  "projects/packages/quant-core/dist/scenarios/markToMarket/components.js": [
+   "finiteMetric",
+   "optionComponent",
+   "underlyingComponent"
+  ],
+  "projects/packages/quant-core/dist/scenarios/markToMarket/evaluateEuropeanMarkToMarketScenarios.js": [
+   "evaluateEuropeanMarkToMarketScenarios"
+  ],
+  "projects/packages/quant-core/dist/scenarios/markToMarket/results.js": [
+   "scenarioResult"
+  ],
+  "projects/packages/quant-core/dist/scenarios/markToMarket/validation.js": [
+   "validateRequest"
+  ],
+  "projects/packages/quant-core/dist/scenarios/sweeps/evaluateEuropeanMarkToMarketScenarioSweep.js": [
+   "evaluateEuropeanMarkToMarketScenarioSweep"
+  ],
+  "projects/packages/quant-core/dist/scenarios/sweeps/evaluateExpiryScenarioSweep.js": [
+   "evaluateExpiryScenarioSweep"
+  ],
+  "projects/packages/quant-core/dist/scenarios/sweeps/generation.js": [
+   "generateScenarios"
+  ],
+  "projects/packages/quant-core/dist/scenarios/sweeps/results.js": [
+   "sweepResult"
+  ],
+  "projects/packages/quant-core/dist/scenarios/sweeps/validation.js": [
+   "prepareExpiry",
+   "prepareMtm"
+  ],
+  "projects/packages/quant-core/dist/strategies/singleLeg/evaluateSingleLegStrategy.js": [
+   "evaluateSingleLegStrategy"
+  ],
+  "projects/packages/quant-core/dist/strategies/singleLeg/metrics.js": [
+   "calculateSingleLegMetrics"
+  ],
+  "projects/packages/quant-core/dist/strategies/singleLeg/results.js": [
+   "buildSingleLegStrategyResult"
+  ],
+  "projects/packages/quant-core/dist/strategies/singleLeg/scenarios.js": [
+   "evaluateSingleLegScenarios"
+  ],
+  "projects/packages/quant-core/dist/strategies/singleLeg/validation.js": [
+   "validateSingleLegRequest"
+  ],
+  "projects/packages/quant-core/dist/strategies/underlyingCombo/evaluateUnderlyingComboStrategy.js": [
+   "evaluateUnderlyingComboStrategy"
+  ],
+  "projects/packages/quant-core/dist/strategies/underlyingCombo/metrics.js": [
+   "computeMetrics"
+  ],
+  "projects/packages/quant-core/dist/strategies/underlyingCombo/results.js": [
+   "buildResult",
+   "coverageWarnings"
+  ],
+  "projects/packages/quant-core/dist/strategies/underlyingCombo/scenarios.js": [
+   "evaluateScenarios"
+  ],
+  "projects/packages/quant-core/dist/strategies/underlyingCombo/validation.js": [
+   "validateRequest"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca.js": [
+   "ALPACA_DESCRIPTOR",
+   "createAlpacaMarketDataAdapter"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/alpacaPaperAdapter.js": [
+   "AlpacaPaperBrokerAdapter",
+   "AlpacaReadError"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/credentials.js": [
+   "AlpacaCredentials"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/cursor.js": [
+   "decodeCursor",
+   "encodeCursor",
+   "verifiedCursorEnvelope"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/egress.js": [
+   "protectPublicOutcome"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/httpTransport.js": [
+   "HttpFault",
+   "createAlpacaHttpTransport",
+   "failure"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/mapper.js": [
+   "expirationDate",
+   "feedMetadata",
+   "mapChain",
+   "mapContract",
+   "mapStock",
+   "resolveInstrument"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/payload.js": [
+   "nativeSymbolValid",
+   "object",
+   "parsePage",
+   "parseQuote",
+   "parseStock"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/alpaca/providerToken.js": [
+   "isProviderToken"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/ibkr.js": [
+   "IBKR_DESCRIPTOR"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/ibkr/ibkrGatewayAdapter.js": [
+   "GatewayConfigError",
+   "IbkrGatewayBrokerAdapter"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/ibkr/ibkrTwsBrokerAdapter.js": [
+   "IbkrTwsBrokerAdapter",
+   "TwsConfigError"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/ibkr/ibkrUnifiedBrokerAdapter.js": [
+   "IbkrChannelRequiredError",
+   "IbkrUnifiedBrokerAdapter"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/ibkr/trading/pythonWorkerTransport.js": [
+   "PythonIbkrReadTransport",
+   "ibkrReadFailure",
+   "withSerialAccess"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/index.js": [
+   "AlpacaPaperBrokerAdapter",
+   "IbkrGatewayBrokerAdapter",
+   "IbkrTwsBrokerAdapter",
+   "IbkrUnifiedBrokerAdapter",
+   "WebullPaperBrokerAdapter"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/transmissionPolicy.js": [
+   "BlockedDestinationError",
+   "PAPER_HOSTS",
+   "assertPaperDestination",
+   "classifySubmission",
+   "isProvablyNotSent",
+   "readJson"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/webull.js": [
+   "WEBULL_DESCRIPTOR"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/webull/signer.js": [
+   "API_VERSION",
+   "SIGNATURE_ALGORITHM",
+   "SIGNATURE_VERSION",
+   "signWebullRequest"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/webull/webullPaperAdapter.js": [
+   "MissingCredentialsError",
+   "WebullPaperBrokerAdapter",
+   "sanitizeWebullClientOrderId"
+  ],
+  "projects/rest-api/options_api/dist/adapters/brokers/webull/webullSandboxService.js": [
+   "WEBULL_SANDBOX_HOST",
+   "WebullMarketDataError",
+   "WebullSandboxService"
+  ],
+  "projects/rest-api/options_api/dist/adapters/market/alpaca/index.js": [
+   "AlpacaHttpError",
+   "AlpacaOHLCVAdapter",
+   "isUsMarketOpen"
+  ],
+  "projects/rest-api/options_api/dist/adapters/market/alpaca/ohlcvAdapter.js": [
+   "AlpacaHttpError",
+   "AlpacaOHLCVAdapter",
+   "isUsMarketOpen"
+  ],
+  "projects/rest-api/options_api/dist/app.js": [
+   "createApp"
+  ],
+  "projects/rest-api/options_api/dist/bootstrapV2.js": [
+   "createDefaultV2Router"
+  ],
+  "projects/rest-api/options_api/dist/composition/composeJournalPorts.js": [
+   "composeJournalPorts"
+  ],
+  "projects/rest-api/options_api/dist/config/appConfig.js": [
+   "BASE_ENVIRONMENT_KEYS",
+   "BaseEnvironmentSchema",
+   "ConfigurationError",
+   "DEFAULT_JSON_PAYLOAD_MAX_BYTES",
+   "deepFreeze",
+   "envInteger",
+   "parseBaseConfiguration"
+  ],
+  "projects/rest-api/options_api/dist/config/configuration.js": [
+   "AlpacaPublicSettingsSchema",
+   "ENVIRONMENT_KEYS",
+   "EnvironmentSchema",
+   "PRIVATE_RESERVED_KEYS",
+   "getAlpacaCredentials",
+   "getRuntimeSettings",
+   "parseConfiguration"
+  ],
+  "projects/rest-api/options_api/dist/config/envLoader.js": [
+   "API_ENV_PATH",
+   "createEnvironmentLoader",
+   "getDesignatedSecContact",
+   "getGeminiApiKey",
+   "getGeminiModel",
+   "getGeminiTimeoutMs",
+   "getOrderJournalMode",
+   "isOrderTransmissionEnabled",
+   "loadEnvironment"
+  ],
+  "projects/rest-api/options_api/dist/config/lifecycle.js": [
+   "shutdown"
+  ],
+  "projects/rest-api/options_api/dist/config/logger.js": [
+   "SafeLogEventSchema",
+   "createSafeLogger"
+  ],
+  "projects/rest-api/options_api/dist/config/persistenceProfile.js": [
+   "FLAG_NAMES",
+   "PROFILE_FLAGS",
+   "deriveLegacySupabaseRestUrl",
+   "invalidPersistenceVariables",
+   "localPostgrestOrigin",
+   "resolveSupabaseRestBaseUrl",
+   "resolveSupabaseRestUrl",
+   "supabaseUrlKind"
+  ],
+  "projects/rest-api/options_api/dist/config/runtimeSettings.js": [
+   "EMPTY_RUNTIME_SETTINGS",
+   "RUNTIME_SETTING_KEYS",
+   "RuntimeSettings"
+  ],
+  "projects/rest-api/options_api/dist/controllers/backtestController.js": [
+   "BacktestController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/accountAnalysisEvidenceController.js": [
+   "AccountAnalysisEvidenceController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/accountVerificationController.js": [
+   "AccountVerificationController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/alpacaBrokerController.js": [
+   "AlpacaBrokerController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/bilateralAuthController.js": [
+   "BilateralAuthController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/cashController.js": [
+   "CashController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/ccPortfolioController.js": [
+   "CcPortfolioController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/coreFeedController.js": [
+   "CoreFeedController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/cspMarketController.js": [
+   "CspMarketController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/iaCoreController.js": [
+   "IaCoreController",
+   "iaCoreController",
+   "validateCoreCoherence"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/optionLifecycleController.js": [
+   "OptionLifecycleController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/orderIntentController.js": [
+   "OrderIntentController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/simulationController.js": [
+   "SimulationController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/tradingReconciliationController.js": [
+   "TradingReconciliationController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/f2a/webullBrokerController.js": [
+   "WebullBrokerController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/healthController.js": [
+   "createHealthController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/marketDataController.js": [
+   "MarketDataController"
+  ],
+  "projects/rest-api/options_api/dist/controllers/multibrokerExecutionController.js": [
+   "MultibrokerExecutionController"
+  ],
+  "projects/rest-api/options_api/dist/database/mongodb/port.js": [
+   "MONGODB_DESCRIPTOR"
+  ],
+  "projects/rest-api/options_api/dist/database/supabase/port.js": [
+   "SUPABASE_DESCRIPTOR"
+  ],
+  "projects/rest-api/options_api/dist/fills/common.js": [
+   "StoredFills",
+   "contract",
+   "createFillIntentLookup",
+   "fillIdOf",
+   "fillKeyOf",
+   "fillPayloadHashOf",
+   "text",
+   "validateFillRecord",
+   "validateObservation"
+  ],
+  "projects/rest-api/options_api/dist/fills/fillRouter.js": [
+   "createFillRouter"
+  ],
+  "projects/rest-api/options_api/dist/fills/inMemoryFills.js": [
+   "InMemoryFills",
+   "createInMemoryFillStore"
+  ],
+  "projects/rest-api/options_api/dist/fills/index.js": [
+   "InMemoryFills",
+   "MongoFills",
+   "PostgresFills",
+   "createFillIntentLookup",
+   "createFillRouter",
+   "createInMemoryFillStore",
+   "fillIdOf",
+   "fillKeyOf",
+   "fillPayloadHashOf"
+  ],
+  "projects/rest-api/options_api/dist/fills/mongoFills.js": [
+   "MongoFills"
+  ],
+  "projects/rest-api/options_api/dist/fills/postgresFills.js": [
+   "PostgresFills"
+  ],
+  "projects/rest-api/options_api/dist/fills/types.js": [],
+  "projects/rest-api/options_api/dist/journal/common.js": [
+   "DEFAULT_PAGE_LIMIT",
+   "MAX_PAGE_LIMIT",
+   "MAX_UNRESOLVED",
+   "NON_TERMINAL_STATUSES",
+   "TERMINAL_STATUSES",
+   "assertDurablePort",
+   "assertScope",
+   "decodeCursor",
+   "encodeCursor",
+   "isTerminalStatus",
+   "isUnresolvedStatus",
+   "isoOf",
+   "requestHashOf",
+   "validateIntent",
+   "validatePage",
+   "validateTransition",
+   "withDeadline"
+  ],
+  "projects/rest-api/options_api/dist/journal/errors.js": [
+   "JournalError",
+   "isJournalError"
+  ],
+  "projects/rest-api/options_api/dist/journal/inMemoryOrderJournal.js": [
+   "InMemoryOrderJournal",
+   "createInMemoryStore"
+  ],
+  "projects/rest-api/options_api/dist/journal/index.js": [
+   "DATASTORES",
+   "DEFAULT_PAGE_LIMIT",
+   "DEFAULT_READY_TTL_MS",
+   "InMemoryOrderJournal",
+   "JournalError",
+   "MAX_PAGE_LIMIT",
+   "MAX_UNRESOLVED",
+   "MongoOrderJournal",
+   "NON_TERMINAL_STATUSES",
+   "ORDER_JOURNAL_MODE_ENV",
+   "PostgresOrderJournal",
+   "TERMINAL_STATUSES",
+   "assertDurablePort",
+   "assertScope",
+   "createInMemoryStore",
+   "createJournalOrderIntentRepository",
+   "createOrderJournalRouter",
+   "decodeCursor",
+   "encodeCursor",
+   "isJournalError",
+   "isTerminalStatus",
+   "isUnresolvedStatus",
+   "isoOf",
+   "parseJournalMode",
+   "requestHashOf",
+   "resolveOrderIntentRepository",
+   "validateIntent",
+   "validatePage",
+   "validateTransition",
+   "withDeadline"
+  ],
+  "projects/rest-api/options_api/dist/journal/mongoOrderJournal.js": [
+   "MongoOrderJournal"
+  ],
+  "projects/rest-api/options_api/dist/journal/orderIntentRepositoryAdapter.js": [
+   "createJournalOrderIntentRepository",
+   "resolveOrderIntentRepository"
+  ],
+  "projects/rest-api/options_api/dist/journal/orderJournalRouter.js": [
+   "DEFAULT_READY_TTL_MS",
+   "ORDER_JOURNAL_MODE_ENV",
+   "createOrderJournalRouter",
+   "parseJournalMode"
+  ],
+  "projects/rest-api/options_api/dist/journal/postgresOrderJournal.js": [
+   "PostgresOrderJournal"
+  ],
+  "projects/rest-api/options_api/dist/journal/types.js": [
+   "DATASTORES"
+  ],
+  "projects/rest-api/options_api/dist/ledger/common.js": [
+   "assertDurableLedger",
+   "assertScope",
+   "classifyAfterWrite",
+   "createJournalIntentLookup",
+   "createLedgerFillLookup",
+   "decideAppend",
+   "isUuid",
+   "keyOf",
+   "payloadHashOf",
+   "toEntry",
+   "validateInput",
+   "validateKey",
+   "validateList",
+   "validateRelated",
+   "verifyProvenance"
+  ],
+  "projects/rest-api/options_api/dist/ledger/inMemoryLedger.js": [
+   "InMemoryLedger",
+   "createInMemoryLedgerStore"
+  ],
+  "projects/rest-api/options_api/dist/ledger/index.js": [
+   "DEFAULT_LIST_LIMIT",
+   "InMemoryLedger",
+   "LEDGER_MOVEMENT_TYPES",
+   "LEDGER_REFERENCE_TYPES",
+   "MAX_LIST_LIMIT",
+   "MongoLedger",
+   "PROVISIONAL_MOVEMENT_TYPES",
+   "PostgresLedger",
+   "SUPPORTED_REFERENCE_TYPES",
+   "assertDurableLedger",
+   "createInMemoryLedgerStore",
+   "createJournalIntentLookup",
+   "createLedgerFillLookup",
+   "createLedgerRouter",
+   "payloadHashOf"
+  ],
+  "projects/rest-api/options_api/dist/ledger/ledgerRouter.js": [
+   "createLedgerRouter"
+  ],
+  "projects/rest-api/options_api/dist/ledger/mongoLedger.js": [
+   "MongoLedger"
+  ],
+  "projects/rest-api/options_api/dist/ledger/postgresLedger.js": [
+   "PostgresLedger"
+  ],
+  "projects/rest-api/options_api/dist/ledger/types.js": [
+   "DEFAULT_LIST_LIMIT",
+   "LEDGER_MOVEMENT_TYPES",
+   "LEDGER_REFERENCE_TYPES",
+   "MAX_LIST_LIMIT",
+   "PROVISIONAL_MOVEMENT_TYPES",
+   "SUPPORTED_REFERENCE_TYPES"
+  ],
+  "projects/rest-api/options_api/dist/middleware/errorHandler.js": [
+   "createErrorHandler"
+  ],
+  "projects/rest-api/options_api/dist/middleware/jsonParser.js": [
+   "createJsonParser"
+  ],
+  "projects/rest-api/options_api/dist/middleware/notFound.js": [
+   "createNotFound",
+   "responseMetadata"
+  ],
+  "projects/rest-api/options_api/dist/middleware/requestContext.js": [
+   "createRequestContext"
+  ],
+  "projects/rest-api/options_api/dist/middleware/validateRequest.js": [
+   "validateRequest"
+  ],
+  "projects/rest-api/options_api/dist/models/analysisResult.js": [
+   "AnalysisDraftModelSchema",
+   "AnalysisResultModelSchema",
+   "DATABASE_DESCRIPTORS",
+   "DataStoreSchema",
+   "DatabaseConnectionStateSchema",
+   "IdentityReferenceSchema",
+   "LocalConnectionDescriptorSchema",
+   "MarketSnapshotSchema",
+   "MutationPreconditionSchema",
+   "OperationFlowSchema",
+   "OperationStepSchema",
+   "OwnerScopeSchema",
+   "PERSISTENCE_OWNERSHIP",
+   "PersistenceFailureSchema",
+   "PersistenceSuccessStatusSchema",
+   "ReadIdentifierSchema",
+   "RecordMetadataShape",
+   "ReferencePreconditionSchema",
+   "StrategyDefinitionSchema",
+   "UserConfigurationSchema",
+   "persistenceOutcomeSchema"
+  ],
+  "projects/rest-api/options_api/dist/models/draftModel.js": [
+   "AnalysisDraftModelSchema",
+   "AnalysisResultModelSchema",
+   "DATABASE_DESCRIPTORS",
+   "DataStoreSchema",
+   "DatabaseConnectionStateSchema",
+   "IdentityReferenceSchema",
+   "LocalConnectionDescriptorSchema",
+   "MarketSnapshotSchema",
+   "MutationPreconditionSchema",
+   "OperationFlowSchema",
+   "OperationStepSchema",
+   "OwnerScopeSchema",
+   "PERSISTENCE_OWNERSHIP",
+   "PersistenceFailureSchema",
+   "PersistenceSuccessStatusSchema",
+   "ReadIdentifierSchema",
+   "RecordMetadataShape",
+   "ReferencePreconditionSchema",
+   "StrategyDefinitionSchema",
+   "UserConfigurationSchema",
+   "persistenceOutcomeSchema"
+  ],
+  "projects/rest-api/options_api/dist/models/marketSnapshot.js": [
+   "AnalysisDraftModelSchema",
+   "AnalysisResultModelSchema",
+   "DATABASE_DESCRIPTORS",
+   "DataStoreSchema",
+   "DatabaseConnectionStateSchema",
+   "IdentityReferenceSchema",
+   "LocalConnectionDescriptorSchema",
+   "MarketSnapshotSchema",
+   "MutationPreconditionSchema",
+   "OperationFlowSchema",
+   "OperationStepSchema",
+   "OwnerScopeSchema",
+   "PERSISTENCE_OWNERSHIP",
+   "PersistenceFailureSchema",
+   "PersistenceSuccessStatusSchema",
+   "ReadIdentifierSchema",
+   "RecordMetadataShape",
+   "ReferencePreconditionSchema",
+   "StrategyDefinitionSchema",
+   "UserConfigurationSchema",
+   "persistenceOutcomeSchema"
+  ],
+  "projects/rest-api/options_api/dist/models/relational.js": [
+   "AnalysisDraftModelSchema",
+   "AnalysisResultModelSchema",
+   "DATABASE_DESCRIPTORS",
+   "DataStoreSchema",
+   "DatabaseConnectionStateSchema",
+   "IdentityReferenceSchema",
+   "LocalConnectionDescriptorSchema",
+   "MarketSnapshotSchema",
+   "MutationPreconditionSchema",
+   "OperationFlowSchema",
+   "OperationStepSchema",
+   "OwnerScopeSchema",
+   "PERSISTENCE_OWNERSHIP",
+   "PersistenceFailureSchema",
+   "PersistenceSuccessStatusSchema",
+   "ReadIdentifierSchema",
+   "RecordMetadataShape",
+   "ReferencePreconditionSchema",
+   "StrategyDefinitionSchema",
+   "UserConfigurationSchema",
+   "persistenceOutcomeSchema"
+  ],
+  "projects/rest-api/options_api/dist/persistence/dualDatabaseManager.js": [
+   "CAPABILITY_LABELS",
+   "DEMO_ACCOUNT_PREFIX",
+   "DEMO_PROVENANCE",
+   "DualDatabaseManager",
+   "demoAccountNumbersFor",
+   "isDemoAccountNumber",
+   "isReservedAccountNumber",
+   "tagDemo"
+  ],
+  "projects/rest-api/options_api/dist/persistence/marketCredentialsRepository.js": [
+   "MarketCredentialsRepository",
+   "configureMarketCredentialsRepository",
+   "getMarketCredentialsRepository"
+  ],
+  "projects/rest-api/options_api/dist/persistence/safeErrors.js": [
+   "PUBLIC_PERSISTENCE_ERROR",
+   "UNKNOWN_ERROR_DIAGNOSTIC",
+   "safeDiagnostic",
+   "sanitizeThrownErrors"
+  ],
+  "projects/rest-api/options_api/dist/repositories/f2a/inMemoryF2aRepository.js": [
+   "InMemoryF2ARepository"
+  ],
+  "projects/rest-api/options_api/dist/repositories/f2a/ports.js": [],
+  "projects/rest-api/options_api/dist/repositories/legPort.js": [],
+  "projects/rest-api/options_api/dist/repositories/ports.js": [],
+  "projects/rest-api/options_api/dist/routes/f2a/alpacaBrokerRouter.js": [
+   "createAlpacaBrokerRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/authRouter.js": [
+   "createAuthRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/cashRoutes.js": [
+   "createCashRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/ccRouter.js": [
+   "createCcRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/cspOrderRouter.js": [
+   "createCspOrderRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/cspRouter.js": [
+   "createCspRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/ibkrBrokerRouter.js": [
+   "createIbkrBrokerRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/lifecycleRouter.js": [
+   "createLifecycleRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/marketRouter.js": [
+   "createMarketRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/orderIntentRoutes.js": [
+   "createOrderIntentRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/portfolioRouter.js": [
+   "createPortfolioRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/simulationRoutes.js": [
+   "createSimulationRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/tradingRouter.js": [
+   "createTradingRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/f2a/webullBrokerRouter.js": [
+   "createWebullBrokerRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/healthRoutes.js": [
+   "createHealthRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/v2/backtestRoutes.js": [
+   "createBacktestRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/v2/index.js": [
+   "createIaRateLimiter",
+   "createV2Router"
+  ],
+  "projects/rest-api/options_api/dist/routes/v2/marketDataRoutes.js": [
+   "createMarketDataRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/v2/multibrokerExecutionRoutes.js": [
+   "createMultibrokerExecutionRouter"
+  ],
+  "projects/rest-api/options_api/dist/routes/v2/transmissionGate.js": [
+   "createTransmissionGate"
+  ],
+  "projects/rest-api/options_api/dist/security/accessToken.js": [
+   "DATASTORES",
+   "effectiveDatastore",
+   "isDatastore",
+   "issueAccessToken",
+   "issueAccessTokenV2",
+   "resolveRequestedDatastore",
+   "verifyAccessToken",
+   "verifyOperationalSession"
+  ],
+  "projects/rest-api/options_api/dist/security/callerGuard.js": [
+   "createCallerGuard"
+  ],
+  "projects/rest-api/options_api/dist/security/confirmationToken.js": [
+   "issueConfirmationToken",
+   "verifyConfirmationToken"
+  ],
+  "projects/rest-api/options_api/dist/security/credentialVault.js": [
+   "VaultError",
+   "createCredentialVault"
+  ],
+  "projects/rest-api/options_api/dist/services/ai/geminiClient.js": [
+   "GeminiClient",
+   "GeminiClientError"
+  ],
+  "projects/rest-api/options_api/dist/services/backtest/backtestService.js": [
+   "BacktestBusyError",
+   "BacktestService",
+   "BacktestValidationError",
+   "lastClosedSessionDate"
+  ],
+  "projects/rest-api/options_api/dist/services/brokers/accountVerificationService.js": [
+   "AccountVerificationService",
+   "classifyVerificationError"
+  ],
+  "projects/rest-api/options_api/dist/services/brokers/alpacaAnalysisEvidence.js": [
+   "AlpacaAnalysisEvidenceService",
+   "AnalysisEvidenceError"
+  ],
+  "projects/rest-api/options_api/dist/services/brokers/brokerReadService.js": [
+   "BrokerReadService",
+   "BrokerReadUnavailableError"
+  ],
+  "projects/rest-api/options_api/dist/services/brokers/index.js": [
+   "MultibrokerExecutionService"
+  ],
+  "projects/rest-api/options_api/dist/services/brokers/multibrokerExecutionService.js": [
+   "MultibrokerExecutionService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/alphaVantageAdapter.js": [
+   "AlphaVantageAdapter"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/bilateralAuthService.js": [
+   "BilateralAuthService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/cashRules.js": [
+   "cashCentsFromStored",
+   "isCollateralApprovedForTransmission"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/cashService.js": [
+   "CashService",
+   "cashCentsFromStored",
+   "isCollateralApprovedForTransmission"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/ccPortfolioService.js": [
+   "CcPortfolioService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/chainMapping.js": [
+   "finite",
+   "isoInstant",
+   "mapAlpacaSnapshot",
+   "mapWebullContract",
+   "mapYahooContract",
+   "observedBidAsk",
+   "pairStrikes",
+   "pairWithUnpaired"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/coreFeeds.js": [
+   "CoreFeedService",
+   "marketDay"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/cspMarketService.js": [
+   "CHAIN_MAX_PAGES",
+   "CHAIN_PAGE_SIZE",
+   "CspMarketService",
+   "MarketUnavailableError",
+   "getYahooCrumb",
+   "selectSpot"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/expirations.js": [
+   "compactExpiration",
+   "daysToExpiration",
+   "defaultExpiration",
+   "isIsoDate",
+   "thirdFriday",
+   "upcomingExpirations"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/feedProviderResolver.js": [
+   "createCatalogFeedResolver"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/finnhubAdapter.js": [
+   "FinnhubAdapter"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/fmpAdapter.js": [
+   "FmpAdapter"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/fredAdapter.js": [
+   "FredAdapter"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/iaContextBuilder.js": [
+   "buildConversationContext"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/iaConversationService.js": [
+   "CONVERSATION_DISCLAIMER",
+   "askIaConversation"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/iaCoreService.js": [
+   "BASE_IA_SYSTEM_PROMPT",
+   "IA_CORE_VERSION",
+   "buildDeterministicIaCoreFallback",
+   "buildPromptContext",
+   "evaluateIaCore",
+   "filterAuthorizedEvidence",
+   "isAuthorizedMetric",
+   "parseAiDecision",
+   "scrubSensitiveData"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/isolated/failClosedCashPort.js": [
+   "FinancialEffectsDisabledError",
+   "createFailClosedCashPort"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/isolated/isolatedOrderIntentService.js": [
+   "IsolatedOrderIntentService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/isolated/isolatedOrdersRoot.js": [
+   "createIsolatedLegacyBlock",
+   "createIsolatedOrdersRouter",
+   "toClientIntent"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/optionLifecycleService.js": [
+   "OptionLifecycleService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/orderExecutionService.js": [
+   "AccountLockedUnknownOrderError",
+   "BrokerAdapterNotFoundError",
+   "CollateralNotVerifiedError",
+   "CoveredSharesNotVerifiedError",
+   "InvalidOrderStateTransitionError",
+   "JournalUnavailableError",
+   "OrderExecutionService",
+   "OrderIntentNotFoundError",
+   "OrderOutcomeUncertainError",
+   "TransmissionClosedError"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/orderIntentCore.js": [
+   "AccountNotFoundError",
+   "ClientOrderIdConflictError",
+   "InsufficientFundsError",
+   "OrderIntentCore"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/orderIntentService.js": [
+   "AccountNotFoundError",
+   "ClientOrderIdConflictError",
+   "InsufficientFundsError",
+   "OrderIntentCore",
+   "OrderIntentService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/providerQuota.js": [
+   "DEFAULT_QUOTA_BLOCK_MS",
+   "PROCESS_QUOTA",
+   "ProviderQuotaError",
+   "QuotaRegistry",
+   "isAlpacaHost",
+   "quotaKey"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/secEdgarAdapter.js": [
+   "SEC_SHARED_RATE_LIMITER",
+   "SHORT_TERM_DEBT_CONCEPTS",
+   "SecEdgarAdapter",
+   "SecTokenBucketRateLimiter",
+   "checkPresentedBalanceSheetDebt"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/sharedPersistencePort.js": [
+   "UNCONFIGURED_SHARED_PERSISTENCE"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/simulationService.js": [
+   "SimulationService"
+  ],
+  "projects/rest-api/options_api/dist/services/healthService.js": [
+   "createHealthService"
+  ],
+  "projects/rest-api/options_api/dist/services/market/alpacaCandleService.js": [
+   "AlpacaCandleService",
+   "MARKET_DATA_UNAVAILABLE",
+   "MarketDataRateLimitError",
+   "MarketDataUnavailableError"
+  ]
+ }
+}

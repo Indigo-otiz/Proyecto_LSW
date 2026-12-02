@@ -1,0 +1,1124 @@
+[
+  {
+    "requirement": "AMD-01",
+    "scenario": "Inventario de responsabilidades",
+    "tasks": [
+      "1.5",
+      "2.3",
+      "4.1",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-01",
+    "scenario": "Host o método no permitido",
+    "tasks": [
+      "1.5",
+      "2.3",
+      "4.1",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-01",
+    "scenario": "Aislamiento del versionado en la frontera Alpaca",
+    "tasks": [
+      "1.5",
+      "2.3",
+      "4.1",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-02",
+    "scenario": "Subyacente y cadena",
+    "tasks": [
+      "2.3",
+      "4.1",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-02",
+    "scenario": "Contrato individual",
+    "tasks": [
+      "2.3",
+      "4.1",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-02",
+    "scenario": "Capacidad no soportada",
+    "tasks": [
+      "2.3",
+      "4.1",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-03",
+    "scenario": "JSON u objeto raíz malformado",
+    "tasks": [
+      "3.1",
+      "3.2",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-03",
+    "scenario": "Registro malformado y campo extra",
+    "tasks": [
+      "3.1",
+      "3.2",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-04",
+    "scenario": "Descriptor completo y raíz ajustada",
+    "tasks": [
+      "3.3",
+      "4.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-04",
+    "scenario": "Símbolo o identidad desconocidos",
+    "tasks": [
+      "3.3",
+      "4.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-04",
+    "scenario": "Símbolo inválido",
+    "tasks": [
+      "3.3",
+      "4.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/identity-regression.test.ts"
+    ],
+    "assertions": [
+      {
+        "file": "tests/alpaca-market-data/identity-regression.test.ts",
+        "prefix": "W-01/AMD-04 invalid request or registered native casing is INVALID_SYMBOL before HTTP",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/identity-regression.test.ts",
+        "prefix": "W-01/AMD-04 malformed remote payload and remote identity mismatch stay INVALID_RESPONSE",
+        "expectedCount": 1
+      }
+    ]
+  },
+  {
+    "requirement": "AMD-04",
+    "scenario": "Query o registro incoherentes",
+    "tasks": [
+      "3.3",
+      "4.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-05",
+    "scenario": "Un lado ausente",
+    "tasks": [
+      "3.1",
+      "3.2",
+      "3.4",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-05",
+    "scenario": "Ausencia completa y valor inválido",
+    "tasks": [
+      "3.1",
+      "3.2",
+      "3.4",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-05",
+    "scenario": "Snapshot con métricas adicionales",
+    "tasks": [
+      "3.1",
+      "3.2",
+      "3.4",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-05",
+    "scenario": "Cero observado",
+    "tasks": [
+      "3.1",
+      "3.2",
+      "3.4",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts",
+      "tests/alpaca-market-data/signed-zero.test.ts",
+      "tests/alpaca-market-data/structural-secrets.test.ts"
+    ],
+    "assertions": [
+      {"file":"tests/alpaca-market-data/signed-zero.test.ts","prefix":"C3-01/AMD-05 ","expectedCount":17},
+      {"file":"tests/alpaca-market-data/structural-secrets.test.ts","prefix":"W4-01/AMD-05 ","expectedCount":27}
+    ]
+  },
+  {
+    "requirement": "AMD-06",
+    "scenario": "Indicative frente a OPRA",
+    "tasks": [
+      "1.2",
+      "2.1",
+      "2.5",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-06",
+    "scenario": "Acceso prohibido sin causa fiable",
+    "tasks": [
+      "1.2",
+      "2.1",
+      "2.5",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-06",
+    "scenario": "Feed no soportado",
+    "tasks": [
+      "1.2",
+      "2.1",
+      "2.5",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-07",
+    "scenario": "Fracción nanosegundo y offset",
+    "tasks": [
+      "1.2",
+      "3.2",
+      "3.4",
+      "4.3"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-07",
+    "scenario": "Timestamp ausente, futuro o inválido",
+    "tasks": [
+      "1.2",
+      "3.2",
+      "3.4",
+      "4.3"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-07",
+    "scenario": "Página con quotes de distinto instante",
+    "tasks": [
+      "1.2",
+      "3.2",
+      "3.4",
+      "4.3"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/payload.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-08",
+    "scenario": "Precios invertidos y prima seleccionada",
+    "tasks": [
+      "1.4",
+      "3.4",
+      "4.3"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts",
+      "tests/market-normalization/provider-format.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-08",
+    "scenario": "Fallo de normalización",
+    "tasks": [
+      "1.4",
+      "3.4",
+      "4.3"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts",
+      "tests/market-normalization/provider-format.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-09",
+    "scenario": "Continuación manual",
+    "tasks": [
+      "4.2",
+      "4.3",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/pagination.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-09",
+    "scenario": "Límite excedido o individual paginado",
+    "tasks": [
+      "4.2",
+      "4.3",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/pagination.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-09",
+    "scenario": "Solicitud superior al límite interno de 100",
+    "tasks": [
+      "4.2",
+      "4.3",
+      "4.4",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/pagination.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-10",
+    "scenario": "Cursor de otra consulta",
+    "tasks": [
+      "3.3",
+      "4.2",
+      "4.3",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/pagination.test.ts",
+      "tests/alpaca-market-data/cursor-integrity.test.ts",
+      "tests/alpaca-market-data/credential-derivation.test.ts"
+    ],
+    "assertions": [
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-02/AMD-10 cursor empty/one/2049/malformed/legacy is INVALID_PAGINATION pre-HTTP",
+        "expectedCount": 5
+      },
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-02/AMD-10 exactly2048 valid signed cursor accepted; invalid request families remain separate",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-04/AMD-10 query symbol/feed/expiration/pageSize/capability changed -> pre-HTTP rejection",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-04/AMD-10 tampering token/scope/tag/version/extra capability or encoded byte is rejected",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-04/AMD-10 credential rotation rejects cursor; transport settings alone do not change page scope",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-04/AMD-10 independent HMAC oracle binds capability and domain; public recomputable digest is insufficient",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-04/AMD-10 distinct UTF16 credential material cannot alias cursor integrity keys",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/credential-derivation.test.ts",
+        "prefix": "W2-02/AMD-10 ",
+        "expectedCount": 15
+      }
+    ]
+  },
+  {
+    "requirement": "AMD-10",
+    "scenario": "Token remoto inválido",
+    "tasks": [
+      "3.3",
+      "4.2",
+      "4.3",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/pagination.test.ts",
+      "tests/alpaca-market-data/cursor-integrity.test.ts"
+    ],
+    "assertions": [
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-03/AMD-10 malformed UTF16 refused on receive and before transport",
+        "expectedCount": 4
+      }
+    ]
+  },
+  {
+    "requirement": "AMD-10",
+    "scenario": "Filtro de expiración",
+    "tasks": [
+      "3.3",
+      "4.2",
+      "4.3",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/pagination.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-10",
+    "scenario": "Reenvío literal y opaco del token",
+    "tasks": [
+      "3.3",
+      "4.2",
+      "4.3",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/pagination.test.ts",
+      "tests/alpaca-market-data/cursor-integrity.test.ts"
+    ],
+    "assertions": [
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-03/AMD-10 literal opaque UTF8 token survives URL query",
+        "expectedCount": 11
+      },
+      {
+        "file": "tests/alpaca-market-data/cursor-integrity.test.ts",
+        "prefix": "W-04/AMD-10 original cursor works across equivalent instances and is deterministic without exposing scope/secrets",
+        "expectedCount": 1
+      }
+    ]
+  },
+  {
+    "requirement": "AMD-11",
+    "scenario": "Página parcial y todos rechazados",
+    "tasks": [
+      "3.3",
+      "4.3",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-11",
+    "scenario": "Cadena vacía frente a contrato sin observación",
+    "tasks": [
+      "3.3",
+      "4.3",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-12",
+    "scenario": "Ausencia de configuración",
+    "tasks": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.5",
+      "4.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-12",
+    "scenario": "Error de autenticación",
+    "tasks": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.5",
+      "4.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts",
+      "tests/alpaca-market-data/trusted-egress.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-13",
+    "scenario": "Status clasificados",
+    "tasks": [
+      "2.4",
+      "2.5",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-13",
+    "scenario": "Transporte o éxito sin contenido usable",
+    "tasks": [
+      "2.4",
+      "2.5",
+      "4.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-14",
+    "scenario": "Timeout y preabort",
+    "tasks": [
+      "2.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-14",
+    "scenario": "Validación termina después del deadline",
+    "tasks": [
+      "2.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-14",
+    "scenario": "Cuerpo excesivo",
+    "tasks": [
+      "2.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-15",
+    "scenario": "429 con headers y sin ellos",
+    "tasks": [
+      "2.5",
+      "4.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-15",
+    "scenario": "Fecha de retry",
+    "tasks": [
+      "2.5",
+      "4.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/http.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-16",
+    "scenario": "Mensaje o payload malicioso",
+    "tasks": [
+      "2.2",
+      "2.6",
+      "3.1",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts",
+      "tests/alpaca-market-data/egress-regression.test.ts",
+      "tests/alpaca-market-data/construction-regression.test.ts",
+      "tests/alpaca-market-data/trusted-egress.test.ts",
+      "tests/alpaca-market-data/signed-zero.test.ts",
+      "tests/alpaca-market-data/structural-secrets.test.ts"
+    ],
+    "assertions": [
+      {
+        "file": "tests/alpaca-market-data/egress-regression.test.ts",
+        "prefix": "C-01/AMD-16 configured API key in request symbol/query fails before HTTP and cannot reach cursor",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/egress-regression.test.ts",
+        "prefix": "C-01/AMD-16 configured secret in caller context is rejected with no secret-bearing error",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/egress-regression.test.ts",
+        "prefix": "C-01/AMD-16 failures from registry/capture getters cannot bypass guarded egress",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/egress-regression.test.ts",
+        "prefix": "C-01/AMD-16 egress covers escaped strings and fails closed for nonserializable values while preserving trusted fallback",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/egress-regression.test.ts",
+        "prefix": "C-01/AMD-16 normal output is unchanged, keys/known prefixes do not leak and arbitrary key-like strings are not guessed",
+        "expectedCount": 1
+      },
+      {
+        "file": "tests/alpaca-market-data/egress-regression.test.ts",
+        "prefix": "C-01/AMD-16 secret in capture",
+        "expectedCount": 3
+      },
+      {
+        "file": "tests/alpaca-market-data/egress-regression.test.ts",
+        "prefix": "C-01/AMD-16 egress protects complete serializable",
+        "expectedCount": 8
+      },
+      {
+        "file": "tests/alpaca-market-data/construction-regression.test.ts",
+        "prefix": "C2-01/AMD-16 ",
+        "expectedCount": 18
+      },
+      {
+        "file": "tests/alpaca-market-data/trusted-egress.test.ts",
+        "prefix": "W2-01/AMD-16 ",
+        "expectedCount": 40
+      },
+      {
+        "file":"tests/alpaca-market-data/signed-zero.test.ts",
+        "prefix":"C3-01/AMD-16 ",
+        "expectedCount":13
+      },
+      {
+        "file":"tests/alpaca-market-data/structural-secrets.test.ts",
+        "prefix":"W4-01/AMD-16 ",
+        "expectedCount":37
+      }
+    ]
+  },
+  {
+    "requirement": "AMD-16",
+    "scenario": "Versionado seguro",
+    "tasks": [
+      "2.2",
+      "2.6",
+      "3.1",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-17",
+    "scenario": "Suite sin credenciales",
+    "tasks": [
+      "2.6",
+      "3.1",
+      "4.5",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts",
+      "tests/alpaca-market-data/build-evidence.test.ts",
+      "tests/alpaca-market-data/evidence-confinement.test.ts"
+    ],
+    "assertions": [
+      {
+        "file": "tests/alpaca-market-data/build-evidence.test.ts",
+        "prefix": "S2-01 ",
+        "expectedCount": 2
+      },
+      {
+        "file":"tests/alpaca-market-data/evidence-confinement.test.ts",
+        "prefix":"W3-01/AMD-17 ",
+        "expectedCount":13
+      }
+    ]
+  },
+  {
+    "requirement": "AMD-17",
+    "scenario": "Protocolo de smoke futuro",
+    "tasks": [
+      "2.6",
+      "3.1",
+      "4.5",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts",
+      "tests/alpaca-market-data/security.test.ts"
+    ]
+  },
+  {
+    "requirement": "AMD-18",
+    "scenario": "Descriptor de instancia configurada",
+    "tasks": [
+      "1.3",
+      "4.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/adapter.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-01",
+    "scenario": "Equivalencia local",
+    "tasks": [
+      "1.1",
+      "1.5",
+      "2.3",
+      "4.1",
+      "4.4",
+      "5.1",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts",
+      "tests/exports.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-01",
+    "scenario": "Contexto adicional y compatibilidad",
+    "tasks": [
+      "1.1",
+      "1.5",
+      "2.3",
+      "4.1",
+      "4.4",
+      "5.1",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts",
+      "tests/exports.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-01",
+    "scenario": "Aislamiento del versionado en contratos públicos",
+    "tasks": [
+      "1.1",
+      "1.5",
+      "2.3",
+      "4.1",
+      "4.4",
+      "5.1",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts",
+      "tests/exports.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-03",
+    "scenario": "Vigencia desconocida o vencida",
+    "tasks": [
+      "1.2",
+      "3.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-03",
+    "scenario": "Perfil y metadata de lectura",
+    "tasks": [
+      "1.2",
+      "3.4"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-04",
+    "scenario": "Respuesta compatible de doble",
+    "tasks": [
+      "1.3",
+      "4.1",
+      "5.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-04",
+    "scenario": "Descriptor operativo local",
+    "tasks": [
+      "1.3",
+      "4.1",
+      "5.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-05",
+    "scenario": "Inventario de puertos",
+    "tasks": [
+      "2.1",
+      "4.1",
+      "5.1"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts",
+      "tests/market.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-06",
+    "scenario": "Registro incompleto",
+    "tasks": [
+      "1.1",
+      "3.3"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-07",
+    "scenario": "Página enteramente rechazada",
+    "tasks": [
+      "1.1",
+      "4.3"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts"
+    ]
+  },
+  {
+    "requirement": "MD-08",
+    "scenario": "Detalle de proveedor rechazado",
+    "tasks": [
+      "1.3",
+      "2.5"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/contracts.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-01",
+    "scenario": "Payload soportado",
+    "tasks": [
+      "1.4",
+      "3.4"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/market-normalization/format.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-01",
+    "scenario": "Formato o versión no soportados",
+    "tasks": [
+      "1.4",
+      "3.4"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/market-normalization/format.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-01",
+    "scenario": "Envelope neutral soportado",
+    "tasks": [
+      "1.4",
+      "3.4"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/market-normalization/format.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-07",
+    "scenario": "Procedencia no soportada",
+    "tasks": [
+      "1.2",
+      "1.4",
+      "3.4"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/market-normalization/format.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-07",
+    "scenario": "Instantes con offset",
+    "tasks": [
+      "1.2",
+      "1.4",
+      "3.4"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/market-normalization/format.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-07",
+    "scenario": "Proveedor y feed coherentes",
+    "tasks": [
+      "1.2",
+      "1.4",
+      "3.4"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/market-normalization/format.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-07",
+    "scenario": "Timestamp fuente preservado",
+    "tasks": [
+      "1.2",
+      "1.4",
+      "3.4"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/market-normalization/format.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-12",
+    "scenario": "Superficie pública única",
+    "tasks": [
+      "1.4",
+      "1.5",
+      "5.1"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/exports.test.ts",
+      "tests/market-normalization/docs.test.ts"
+    ]
+  },
+  {
+    "requirement": "MN-12",
+    "scenario": "Schemas compartidos intactos",
+    "tasks": [
+      "1.4",
+      "1.5",
+      "5.1"
+    ],
+    "tests": [
+      "tests/market-normalization/provider-format.test.ts",
+      "tests/exports.test.ts",
+      "tests/market-normalization/docs.test.ts"
+    ]
+  },
+  {
+    "requirement": "CFG-02",
+    "scenario": "Configuración mínima",
+    "tasks": [
+      "2.1",
+      "2.6"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/configuration.test.ts"
+    ]
+  },
+  {
+    "requirement": "CFG-02",
+    "scenario": "Activación exclusiva de lectura",
+    "tasks": [
+      "2.1",
+      "2.6"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/configuration.test.ts"
+    ]
+  },
+  {
+    "requirement": "CFG-02",
+    "scenario": "Configuración habilitada incompleta",
+    "tasks": [
+      "2.1",
+      "2.6"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/configuration.test.ts"
+    ]
+  },
+  {
+    "requirement": "CFG-03",
+    "scenario": "Activación no admitida",
+    "tasks": [
+      "2.1",
+      "2.6",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/configuration.test.ts"
+    ]
+  },
+  {
+    "requirement": "CFG-03",
+    "scenario": "Cuenta no confundida con feed",
+    "tasks": [
+      "2.1",
+      "2.6",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/configuration.test.ts"
+    ]
+  },
+  {
+    "requirement": "CFG-03",
+    "scenario": "Rechazo de feeds inválidos desde configuración",
+    "tasks": [
+      "2.1",
+      "2.6",
+      "5.2"
+    ],
+    "tests": [
+      "tests/alpaca-market-data/configuration.test.ts"
+    ]
+  }
+]

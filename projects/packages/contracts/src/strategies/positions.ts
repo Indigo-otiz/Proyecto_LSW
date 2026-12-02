@@ -1,0 +1,12 @@
+import { z } from 'zod';
+import { UuidSchema, UtcInstantSchema, ContractVersionSchema, UnderlyingSymbolSchema, CurrencySchema, PositiveSafeIntegerSchema, PositiveNumberSchema, NonNegativeNumberSchema, NonNegativeMoneySchema, availabilitySchema } from '../common/index.js';
+import { OptionContractSchema, PositionSideSchema, EntryPremiumPerUnitSchema } from '../quant/index.js';
+export const StrategyKindSchema=z.enum(['LONG_CALL','LONG_PUT','SHORT_CALL','SHORT_PUT','COVERED_CALL','CASH_SECURED_PUT','PROTECTIVE_PUT','COLLAR']);
+export const OptionLegSchema=z.strictObject({legId:UuidSchema,contract:OptionContractSchema,side:PositionSideSchema,contractQuantity:PositiveSafeIntegerSchema,entryPremiumPerUnit:EntryPremiumPerUnitSchema,openedAt:availabilitySchema(UtcInstantSchema)});
+export const OptionLegListSchema=z.array(OptionLegSchema).superRefine((legs,ctx)=>{const ids=new Set<string>();legs.forEach((leg,index)=>{if(ids.has(leg.legId))ctx.addIssue({code:'custom',path:[index,'legId'],message:'legId duplicado'});ids.add(leg.legId);});});
+export const UnderlyingPositionSchema=z.strictObject({underlyingSymbol:UnderlyingSymbolSchema,side:PositionSideSchema,quantity:PositiveNumberSchema,currency:CurrencySchema,costBasisPerUnit:availabilitySchema(NonNegativeNumberSchema),openedAt:availabilitySchema(UtcInstantSchema)});
+export const FundingContextSchema=z.strictObject({reservedCash:availabilitySchema(NonNegativeMoneySchema),eligibility:z.literal('NOT_ASSESSED')});
+export const StrategyCompositionShape=z.strictObject({compositionId:UuidSchema,kind:StrategyKindSchema,definitionVersion:ContractVersionSchema,underlyingSymbol:UnderlyingSymbolSchema,currency:CurrencySchema,legs:OptionLegListSchema,underlyingPosition:availabilitySchema(UnderlyingPositionSchema)});
+export type OptionLeg=z.infer<typeof OptionLegSchema>;
+export type StrategyComposition=z.infer<typeof StrategyCompositionShape>;
+export type FundingContext=z.infer<typeof FundingContextSchema>;

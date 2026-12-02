@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "files": {
+    "database/postgres/001_initial.sql": "1f7a463982d4cceb77552247ba703a935b974e0280403cf057129b42ac8de424",
+    "database/postgres/structure.json": "8534e3923a14669699fb26651469efd7153a1bf0026c526c92fef36752fbbcd3",
+    "database/mongo/001_initial.json": "03a49e378ef9b5ad17819cf96101f0a06220aceb761980bda3e2f56a61032f98",
+    "database/seeds/catalogs.json": "6e8bef13761e24b789ed177730ca22818f3c48d8a38e0abb62e9833c90455742",
+    "database/seeds/postgres.json": "e87e600cec0b8c206ad6c8e643040991970686c51fb4cf14fac2415a39fbdbc3",
+    "database/seeds/mongo.json": "0a07d9d6acf83ea372d988334423c0d20e4b08659047e85d748eaf69b73ba6ba"
+  }
+}

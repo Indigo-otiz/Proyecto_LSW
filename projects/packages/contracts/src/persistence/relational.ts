@@ -1,0 +1,12 @@
+import {z} from 'zod';
+import {UuidSchema,UtcInstantSchema,PositiveSafeIntegerSchema,RevisionSchema,ContractVersionSchema,CurrencySchema,availabilitySchema,NonNegativeNumberSchema,FiniteNumberSchema} from '../common/index.js';
+import {StrategyKindSchema,DefinitionReferenceSchema} from '../strategies/index.js';
+import {BrokerIdSchema} from '../market-data/index.js';
+export const RecordMetadataShape={id:UuidSchema,ownerRef:UuidSchema,schemaVersion:PositiveSafeIntegerSchema,revision:RevisionSchema,createdAt:UtcInstantSchema,updatedAt:UtcInstantSchema};
+export const IdentityReferenceSchema=z.strictObject({...RecordMetadataShape,externalIdentityRef:UuidSchema,status:z.enum(['ACTIVE','ARCHIVED'])});
+export const StrategyDefinitionSchema=z.strictObject({...RecordMetadataShape,kind:StrategyKindSchema,definitionVersion:ContractVersionSchema,label:z.string().min(1),allowedParameters:z.array(z.enum(['valuationAt','volatilityAnnual','riskFreeRateAnnual','dividendYieldAnnual','contractQuantity','contractMultiplier'])),status:z.enum(['ACTIVE','ARCHIVED'])});
+export const UserConfigurationSchema=z.strictObject({...RecordMetadataShape,defaultCurrency:CurrencySchema,preferredStrategy:availabilitySchema(DefinitionReferenceSchema),preferredBroker:availabilitySchema(BrokerIdSchema),defaultVolatilityAnnual:availabilitySchema(NonNegativeNumberSchema),defaultRiskFreeRateAnnual:availabilitySchema(FiniteNumberSchema),defaultDividendYieldAnnual:availabilitySchema(NonNegativeNumberSchema)});
+export const PERSISTENCE_OWNERSHIP=Object.freeze({IdentityReference:'SUPABASE',StrategyDefinition:'SUPABASE',UserConfiguration:'SUPABASE',AnalysisDraft:'MONGODB',MarketSnapshot:'MONGODB',AnalysisResult:'MONGODB'} as const);
+export type IdentityReference=z.infer<typeof IdentityReferenceSchema>;
+export type StrategyDefinition=z.infer<typeof StrategyDefinitionSchema>;
+export type UserConfiguration=z.infer<typeof UserConfigurationSchema>;

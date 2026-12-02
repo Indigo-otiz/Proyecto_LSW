@@ -1,0 +1,139 @@
+# CI de la entrega. Valida únicamente el producto contenido en este repositorio; no usa credenciales ni llama a modelos de IA.
+# Las bases de datos de las pruebas son contenedores efímeros locales con datos sintéticos (127.0.0.1).
+name: SIXSEVEN CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sixseven-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  producto:
+    name: Producto (instalación, compilación y pruebas)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Preparar Node.js 24 y caché de npm
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Instalar dependencias sin scripts externos
+        run: npm ci --ignore-scripts
+
+      # Compila todos los workspaces y guarda la procedencia local que exigen las pruebas de Alpaca.
+      - name: Compilar y generar evidencia de Alpaca
+        run: node scripts/build-alpaca-evidence.mjs
+
+      - name: Comprobar tipos
+        run: npm run typecheck
+
+      - name: Pruebas del repositorio (incluye la validación documental)
+        run: npm test
+
+      - name: Pruebas de la interfaz
+        run: npm run test:ui
+
+      - name: E2E de los tres modos (JSDOM)
+        run: npm run test:e2e-modos
+
+      - name: Límites arquitectónicos
+        run: npm run check:architecture
+
+      - name: Contrato de despliegue (Render)
+        run: npm run check:render-contract
+
+      - name: Superficie de rutas y exports (S1)
+        run: node scripts/surface/runtime-surface.mjs --check
+
+  bases:
+    name: Bases de datos (instalador, persistencia, journal, ledger y fills)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Preparar Node.js 24 y caché de npm
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Instalar dependencias sin scripts externos
+        run: npm ci --ignore-scripts
+
+      - name: Compilar y generar evidencia de Alpaca
+        run: node scripts/build-alpaca-evidence.mjs
+
+      - name: Instalador (PostgreSQL, PostgREST y MongoDB efímeros, controles negativos)
+        run: bash tests/database/run-local.sh --reporter=json --outputFile.json=resultados-instalador.json
+
+      - name: Scripts directos de preparación (equivalencia con el instalador y controles negativos)
+        run: bash tests/database/run-direct-local.sh
+
+      - name: Journal, ledger y fills (PostgreSQL y MongoDB efímeros)
+        run: bash scripts/verify-order-journal-local.sh --reporter=json --outputFile.json=resultados-journal.json
+
+      - name: Persistencia real y aceptación con el instalador definitivo
+        run: bash scripts/verify-persistence-real.sh --reporter=json --outputFile.json=resultados-persistencia.json
+
+      # Una prueba omitida no cuenta como superada: cada informe debe tener ejecuciones y ninguna omisión ni fallo.
+      - name: Exigir que no haya pruebas omitidas ni fallidas
+        run: |
+          node -e "
+          const fs = require('node:fs');
+          let bad = 0;
+          for (const f of ['resultados-instalador.json', 'resultados-journal.json', 'resultados-persistencia.json']) {
+            const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+            const skipped = r.numPendingTests + r.numTodoTests;
+            console.log(f, 'total', r.numTotalTests, 'superadas', r.numPassedTests, 'falladas', r.numFailedTests, 'omitidas', skipped);
+            if (r.numTotalTests === 0 || r.numPassedTests === 0 || r.numFailedTests > 0 || skipped > 0 || !r.success) bad++;
+          }
+          process.exit(bad ? 1 : 0);
+          "
+
+  macos:
+    name: macOS (informativo)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Preparar Node.js 24 y caché de npm
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Instalar dependencias sin scripts externos
+        run: npm ci --ignore-scripts
+
+      - name: Compilar y generar evidencia de Alpaca
+        run: node scripts/build-alpaca-evidence.mjs
+
+      - name: Comprobar tipos
+        run: npm run typecheck
+
+      - name: Orquestador de desarrollo y documentación
+        run: npx vitest run tests/dev tests/docs

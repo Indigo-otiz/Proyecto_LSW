@@ -1,0 +1,193 @@
+import type { Request, Response } from 'express';
+import { CspSimulationInputSchema } from '@sixseven/contracts';
+import { z } from 'zod';
+import type { CspMarketService } from '../../services/f2a/cspMarketService.js';
+import { DualDatabaseManager } from '../../persistence/dualDatabaseManager.js';
+
+const CreateCspSnapshotBodySchema = z.strictObject({
+  ownerRef: z.string().min(1),
+  input: CspSimulationInputSchema,
+  note: z.string().optional(),
+});
+
+export class CspMarketController {
+  constructor(private readonly service: CspMarketService) {}
+
+  calculateCsp = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const parsed = CspSimulationInputSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          status: 'error',
+          error: { code: 'INVALID_INPUT', issues: parsed.error.issues },
+        });
+        return;
+      }
+
+      const metrics = this.service.calculateCsp(parsed.data);
+      res.status(200).json({ status: 'success', data: metrics });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  createSnapshot = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const parsed = CreateCspSnapshotBodySchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          status: 'error',
+          error: { code: 'INVALID_INPUT', issues: parsed.error.issues },
+        });
+        return;
+      }
+
+      const snapshot = await this.service.saveSnapshot(
+        parsed.data.ownerRef,
+        parsed.data.input,
+        parsed.data.note
+      );
+      res.status(201).json({ status: 'success', data: snapshot });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getSnapshot = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const id = String(req.params.id);
+      const snapshot = await this.service.getSnapshotById(id);
+      if (!snapshot) {
+        res.status(404).json({
+          status: 'error',
+          error: { code: 'SNAPSHOT_NOT_FOUND', message: `Snapshot ${id} no encontrado` },
+        });
+        return;
+      }
+      res.status(200).json({ status: 'success', data: snapshot });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getOptionChain = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const underlying = String(req.params.underlying ?? 'AAPL').toUpperCase();
+      const spotCents = req.query.spotCents ? parseInt(String(req.query.spotCents), 10) : undefined;
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      let provider = (req.headers['x-market-provider'] as string) || (req.query.provider as string);
+      if (!provider) {
+        const caps = await DualDatabaseManager.getInstance().getMarketCapabilities(datastore);
+        const optCap = caps.find((c) => c.capability === 'OPTION_CHAIN');
+        provider = optCap?.activeProviderCode || 'ALPACA';
+      }
+      const preferLive = req.query.live === 'true' || (process.env.NODE_ENV !== 'test' && req.query.live !== 'false');
+      const credsObj: { apiKey?: string; secretKey?: string } = {};
+      if (provider === 'ALPACA') {
+        const k = (req.headers['apca-api-key-id'] as string) || (req.headers['x-alpaca-key'] as string);
+        const s = (req.headers['apca-api-secret-key'] as string) || (req.headers['x-alpaca-secret'] as string);
+        if (k) credsObj.apiKey = k;
+        if (s) credsObj.secretKey = s;
+      } else if (provider === 'WEBULL') {
+        const k = (req.headers['x-app-key'] as string) || (req.headers['x-webull-key'] as string);
+        const s = (req.headers['x-app-secret'] as string) || (req.headers['x-webull-secret'] as string);
+        if (k) credsObj.apiKey = k;
+        if (s) credsObj.secretKey = s;
+      }
+      const outcome = await this.service.getOptionChain(underlying, spotCents, preferLive, provider, datastore, credsObj);
+      res.status(200).json({ status: 'success', data: outcome.strikes, source: outcome.source });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getQuote = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const symbol = String(req.params.symbol ?? 'AAPL').toUpperCase();
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      let provider = (req.headers['x-market-provider'] as string) || (req.query.provider as string);
+      if (!provider) {
+        const caps = await DualDatabaseManager.getInstance().getMarketCapabilities(datastore);
+        const qCap = caps.find((c) => c.capability === 'QUOTE');
+        provider = qCap?.activeProviderCode || 'ALPACA';
+      }
+      const preferLive = req.query.live === 'true' || (process.env.NODE_ENV !== 'test' && req.query.live !== 'false');
+      const credsObj: { apiKey?: string; secretKey?: string } = {};
+      if (provider === 'ALPACA') {
+        const k = (req.headers['apca-api-key-id'] as string) || (req.headers['x-alpaca-key'] as string);
+        const s = (req.headers['apca-api-secret-key'] as string) || (req.headers['x-alpaca-secret'] as string);
+        if (k) credsObj.apiKey = k;
+        if (s) credsObj.secretKey = s;
+      } else if (provider === 'WEBULL') {
+        const k = (req.headers['x-app-key'] as string) || (req.headers['x-webull-key'] as string);
+        const s = (req.headers['x-app-secret'] as string) || (req.headers['x-webull-secret'] as string);
+        if (k) credsObj.apiKey = k;
+        if (s) credsObj.secretKey = s;
+      }
+      const quote = await this.service.getSpotQuote(symbol, preferLive, provider, datastore, credsObj);
+      res.status(200).json({ status: 'success', data: quote });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getMarketDataProviders = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      const providers = await DualDatabaseManager.getInstance().getMarketDataProviders(datastore);
+      res.status(200).json({ status: 'success', data: providers });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getMarketCapabilities = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      const capabilities = await DualDatabaseManager.getInstance().getMarketCapabilities(datastore);
+      res.status(200).json({ status: 'success', data: capabilities });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  setActiveCapabilityProvider = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { capability, providerCode } = req.body;
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      if (!capability || !providerCode) {
+        res.status(400).json({ status: 'error', error: { message: 'capability y providerCode son requeridos' } });
+        return;
+      }
+      const result = await DualDatabaseManager.getInstance().setActiveMarketProvider(capability, providerCode, datastore);
+      if (!result.success) {
+        res.status(400).json({ status: 'error', error: { message: result.message } });
+        return;
+      }
+      res.status(200).json({ status: 'success', data: result });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getCatalogs = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      const key = req.params.key as string | undefined;
+      const manager = DualDatabaseManager.getInstance();
+      if (key) {
+        const cat = await manager.getCatalogByKey(key, datastore);
+        if (!cat) {
+          res.status(404).json({ status: 'error', error: { message: `Catálogo '${key}' no encontrado` } });
+          return;
+        }
+        res.status(200).json({ status: 'success', data: cat });
+      } else {
+        const list = await manager.getAllCatalogs(datastore);
+        res.status(200).json({ status: 'success', data: list });
+      }
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+}

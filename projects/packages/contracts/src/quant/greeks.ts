@@ -1,0 +1,11 @@
+import { z } from 'zod';
+import { quantResultSchema, availabilitySchema, FiniteNumberSchema, UuidSchema, PositiveSafeIntegerSchema } from '../common/index.js';
+import { PositionSideSchema } from './option.js';
+export const GreekNumberSchema=availabilitySchema(FiniteNumberSchema);
+export const GreekUnitsSchema=z.strictObject({delta:z.literal('PER_UNIT_SPOT'),gamma:z.literal('PER_CURRENCY'),thetaPerDay:z.literal('CURRENCY_PER_CALENDAR_DAY'),vegaPerPercentagePoint:z.literal('CURRENCY_PER_0_01_IV'),rhoPerPercentagePoint:z.literal('CURRENCY_PER_0_01_RATE')});
+export const GREEK_UNITS={delta:'PER_UNIT_SPOT',gamma:'PER_CURRENCY',thetaPerDay:'CURRENCY_PER_CALENDAR_DAY',vegaPerPercentagePoint:'CURRENCY_PER_0_01_IV',rhoPerPercentagePoint:'CURRENCY_PER_0_01_RATE'} as const;
+export const GreeksPayloadSchema=z.strictObject({delta:GreekNumberSchema,gamma:GreekNumberSchema,thetaPerDay:GreekNumberSchema,vegaPerPercentagePoint:GreekNumberSchema,rhoPerPercentagePoint:GreekNumberSchema,units:GreekUnitsSchema});
+export const GreeksResultSchema=quantResultSchema(GreeksPayloadSchema);
+export const PositionGreeksSchema=z.strictObject({legId:UuidSchema,side:PositionSideSchema,contractQuantity:PositiveSafeIntegerSchema,contractMultiplier:PositiveSafeIntegerSchema,unitGreeks:GreeksPayloadSchema,exposureGreeks:GreeksPayloadSchema});
+export type GreeksResult=z.infer<typeof GreeksResultSchema>;
+export const PositionGreeksResultSchema=quantResultSchema(PositionGreeksSchema);

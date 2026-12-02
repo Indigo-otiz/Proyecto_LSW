@@ -1,0 +1,39 @@
+{
+  "name": "sixseven-options-foundation",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": { "node": ">=24.0.0 <25", "npm": ">=11.0.0 <12" },
+  "workspaces": [
+    "projects/packages/contracts",
+    "projects/packages/quant-core",
+    "projects/rest-api/options_api",
+    "projects/frontend/options-ui"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "build:api": "npm run build --workspace=@sixseven/contracts --workspace=@sixseven/quant-core --workspace=@sixseven/options-api",
+    "build:ui": "npm run build --workspace=@sixseven/contracts --workspace=@sixseven/quant-core --workspace=@sixseven/options-ui",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "vitest run",
+    "test:ui": "npm test --workspace=@sixseven/options-ui",
+    "test:e2e-modos": "vitest run --config projects/frontend/options-ui/vite.config.ts tests/e2e/demo/modes.test.tsx",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "check:render-contract": "node scripts/check-render-contract.mjs",
+    "demo:sintetico": "node scripts/demo-sintetico.mjs",
+    "db:plan": "node scripts/database/cli.mjs plan",
+    "db:install": "node scripts/database/cli.mjs install",
+    "db:resume": "node scripts/database/cli.mjs resume",
+    "db:verify": "node scripts/database/cli.mjs verify",
+    "db:status": "node scripts/database/cli.mjs status",
+    "start": "npm run start --workspace=@sixseven/options-api",
+    "dev": "node scripts/dev.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": ">=5.6 <6",
+    "vitest": "^4.0.0"
+  }
+}

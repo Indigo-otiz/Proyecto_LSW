@@ -1,0 +1,33 @@
+* text=auto
+
+# Código, documentación y configuración compartidos con LF.
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+*.example text eol=lf
+*.http text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+
+# v2-bui-pantalla-acceso (ACX-03): recursos aprobados con bytes exactos y SHA-256 fijados; sin normalizar finales de línea.
+projects/frontend/options-ui/src/components/auth/approved/** -text
+docs/ux/login-approved/** -text
+
+# database/direct: la suma SHA-256 de los scripts exige LF exacto en cualquier plataforma.
+database/direct/SHA256SUMS.txt text eol=lf

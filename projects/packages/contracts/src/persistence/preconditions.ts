@@ -1,0 +1,11 @@
+import {z} from 'zod';
+import {UuidSchema,RevisionSchema,ContractVersionSchema,availabilitySchema} from '../common/index.js';
+export const OwnerScopeSchema=z.strictObject({ownerRef:UuidSchema});
+export const ReadIdentifierSchema=z.strictObject({id:UuidSchema,ownerScope:OwnerScopeSchema});
+export const ReferencePreconditionSchema=z.strictObject({store:z.enum(['SUPABASE','MONGODB']),id:UuidSchema,version:availabilitySchema(ContractVersionSchema)});
+export const MutationPreconditionSchema=z.strictObject({ownerScope:OwnerScopeSchema,expectedRevision:RevisionSchema,references:z.array(ReferencePreconditionSchema)});
+export const PersistenceFailureSchema=z.strictObject({category:z.literal('PERSISTENCE'),reasonCode:z.enum(['NOT_FOUND','REFERENCE_NOT_FOUND','REVISION_CONFLICT','PERSISTENCE_UNAVAILABLE','WRITE_FAILED']),internalMessage:z.string().optional(),details:z.unknown().optional()});
+export type OwnerScope=z.infer<typeof OwnerScopeSchema>;
+export type ReadIdentifier=z.infer<typeof ReadIdentifierSchema>;
+export type MutationPrecondition=z.infer<typeof MutationPreconditionSchema>;
+export type PersistenceFailure=z.infer<typeof PersistenceFailureSchema>;

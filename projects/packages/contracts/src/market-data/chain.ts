@@ -1,0 +1,10 @@
+import {z} from 'zod';
+import {UuidSchema,UnderlyingSymbolSchema,UtcInstantSchema,CurrencySchema,ContractVersionSchema,PositiveSafeIntegerSchema,availabilitySchema,PositiveNumberSchema} from '../common/index.js';
+import {NormalizedOptionSchema,BrokerIdSchema} from './quotes.js';
+import {MarketMetadataSchema,BrokerMarketProfileSchema} from './provenance.js';
+export const ChainQuerySchema=z.strictObject({underlyingSymbol:UnderlyingSymbolSchema,expirationAt:availabilitySchema(UtcInstantSchema),cursor:availabilitySchema(z.string().min(1).max(2048)),pageSize:PositiveSafeIntegerSchema.max(100),brokerId:BrokerIdSchema,profile:BrokerMarketProfileSchema});
+export const OptionChainSchema=z.strictObject({snapshotId:UuidSchema,underlyingSymbol:UnderlyingSymbolSchema,currency:CurrencySchema,contractVersion:ContractVersionSchema,marketMetadata:MarketMetadataSchema,contracts:z.array(NormalizedOptionSchema),filtersApplied:z.strictObject({expirationAt:availabilitySchema(UtcInstantSchema)}),nextCursor:availabilitySchema(z.string().min(1))}).superRefine((x,ctx)=>{for(const [i,row]of x.contracts.entries())if(row.contract.underlyingSymbol!==x.underlyingSymbol||row.contract.currency!==x.currency)ctx.addIssue({code:'custom',path:['contracts',i],message:'Instrumento/moneda inconsistente'});});
+export const ExpirationsSchema=z.strictObject({underlyingSymbol:UnderlyingSymbolSchema,expirations:z.array(UtcInstantSchema),contractVersion:ContractVersionSchema});
+export const StrikesSchema=z.strictObject({underlyingSymbol:UnderlyingSymbolSchema,expirationAt:UtcInstantSchema,strikes:z.array(PositiveNumberSchema),currency:CurrencySchema,contractVersion:ContractVersionSchema});
+export type OptionChain=z.infer<typeof OptionChainSchema>;
+export type ChainQuery=z.infer<typeof ChainQuerySchema>;

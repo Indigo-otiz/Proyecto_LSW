@@ -1,0 +1,147 @@
+{
+  "basis": "main c7e7ef2b: Foundation, F0/F1/F2, V2 R02/R05/R06/R07/R09/R10/R11, C00/C01/C09a",
+  "workspaces": [
+    "projects/packages/contracts",
+    "projects/packages/quant-core",
+    "projects/rest-api/options_api",
+    "projects/frontend/options-ui"
+  ],
+  "manifests": {
+    ".": {
+      "dependencies": {},
+      "devDependencies": {
+        "@types/node": "^24.0.0",
+        "@types/react": "^19.0.0",
+        "@types/react-dom": "^19.0.0",
+        "typescript": ">=5.6 <6",
+        "vitest": "^4.0.0"
+      }
+    },
+    "projects/packages/contracts": {
+      "dependencies": {
+        "zod": "^4.0.0"
+      },
+      "devDependencies": {}
+    },
+    "projects/packages/quant-core": {
+      "dependencies": {
+        "@sixseven/contracts": "*"
+      },
+      "devDependencies": {}
+    },
+    "projects/rest-api/options_api": {
+      "dependencies": {
+        "@sixseven/contracts": "*",
+        "@sixseven/quant-core": "*",
+        "dotenv": "^17.0.0",
+        "express": "^5.0.0",
+        "mongodb": "^7.8.0",
+        "pg": "^8.23.1"
+      },
+      "devDependencies": {
+        "@types/express": "^5.0.0",
+        "@types/supertest": "^6.0.0",
+        "supertest": "^7.0.0"
+      }
+    },
+    "projects/frontend/options-ui": {
+      "dependencies": {
+        "@sixseven/contracts": "*",
+        "@sixseven/quant-core": "*",
+        "@fontsource-variable/inter": "5.3.0",
+        "lightweight-charts": "^5.0.3",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "@types/react": "^19.0.0",
+        "@types/react-dom": "^19.0.0",
+        "typescript": ">=5.6 <6"
+      },
+      "devDependencies": {
+        "@testing-library/react": "^16.0.0",
+        "@vitejs/plugin-react": "^4.3.0",
+        "autoprefixer": "^10.4.20",
+        "jsdom": "^26.0.0",
+        "postcss": "^8.4.49",
+        "tailwindcss": "^3.4.17",
+        "vite": "^6.0.0"
+      },
+      "inheritRootEngines": true
+    }
+  },
+  "httpModules": [
+    "projects/rest-api/options_api/src/adapters/brokers/alpaca/httpTransport.ts",
+    "projects/rest-api/options_api/src/adapters/brokers/alpaca/alpacaPaperAdapter.ts",
+    "projects/rest-api/options_api/src/adapters/brokers/webull/webullPaperAdapter.ts",
+    "projects/rest-api/options_api/src/adapters/brokers/webull/webullSandboxService.ts",
+    "projects/rest-api/options_api/src/adapters/brokers/ibkr/ibkrGatewayAdapter.ts",
+    "projects/rest-api/options_api/src/adapters/market/alpaca/ohlcvAdapter.ts",
+    "projects/rest-api/options_api/src/services/f2a/cspMarketService.ts",
+    "projects/rest-api/options_api/src/services/f2a/coreFeeds.ts",
+    "projects/rest-api/options_api/src/persistence/dualDatabaseManager.ts",
+    "projects/frontend/options-ui/src/services/api.ts",
+    "projects/frontend/options-ui/src/screens/ConnectionsView.tsx",
+    "projects/rest-api/options_api/src/services/backtest/backtestService.ts",
+    "projects/rest-api/options_api/src/services/ai/geminiClient.ts"
+  ],
+  "databaseClientModules": [
+    "projects/rest-api/options_api/src/persistence/dualDatabaseManager.ts",
+    "projects/rest-api/options_api/src/composition/composeJournalPorts.ts"
+  ],
+  "quantMathModules": [
+    "projects/packages/quant-core/src/math/normalCdf.ts",
+    "projects/packages/quant-core/src/math/normalPdf.ts",
+    "projects/packages/quant-core/src/pricing/blackScholes.ts",
+    "projects/packages/quant-core/src/greeks/blackScholesGreeks.ts",
+    "projects/packages/quant-core/src/greeks/boundaries.ts",
+    "projects/packages/quant-core/src/greeks/numericPolicy.ts",
+    "projects/packages/quant-core/src/greeks/moneyness.ts",
+    "projects/packages/quant-core/src/greeks/theta.ts",
+    "projects/packages/quant-core/src/greeks/thetaArithmetic.ts",
+    "projects/packages/quant-core/src/pricing/binomial/kernel.ts",
+    "projects/packages/quant-core/src/pricing/binomial/branches.ts",
+    "projects/packages/quant-core/src/backtesting/volatility.ts"
+  ],
+  "quantCoreExports": [
+    "ACADEMIC_POLICY_C05",
+    "ACADEMIC_POLICY_C05_ID",
+    "ACADEMIC_POLICY_C05_VERSION",
+    "CoreRegistry",
+    "MAX_GENERATED_SCENARIOS",
+    "QUANT_CORE_CAPABILITIES",
+    "calculateConfluenceScore",
+    "calculateEuropeanImpliedVolatility",
+    "calculateEuropeanOptionGreeks",
+    "coreRegistry",
+    "evaluateEuropeanMarkToMarketScenarioSweep",
+    "evaluateEuropeanMarkToMarketScenarios",
+    "evaluateExpiryPayoffScenarios",
+    "evaluateExpiryScenarioSweep",
+    "evaluateSingleLegStrategy",
+    "evaluateUnderlyingComboStrategy",
+    "fundamentalCore",
+    "indicadoresPlugin",
+    "institucionalCore",
+    "monteCarloPlugin",
+    "noticiasPlugin",
+    "observeCcTrend",
+    "observeCspSupport",
+    "observeFundamentalEligibility",
+    "priceEuropeanOption",
+    "priceOptionBinomialCrr",
+    "strategyPropiaCore",
+    "technicalCore",
+    "simulateHistoricalPosition",
+    "listEntryContracts",
+    "runAutomaticBacktest",
+    "checkUnderlyingCoverage",
+    "isMonthlyExpiration",
+    "requiredWarmupSessions",
+    "INDICADORES_DEFAULT_PARAMETERS",
+    "requiredIndicadoresBars",
+    "dominantIndicadoresHistoryParameter",
+    "USER_MODIFIED_POLICY_SUFFIX",
+    "validateIndicadoresParameters",
+    "validateFundamentalPolicy",
+    "validateInstitutionalPolicy"
+  ]
+}

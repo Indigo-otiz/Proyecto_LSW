@@ -1,0 +1,80 @@
+services:
+  # 1. Backend API REST Service (Express + Node.js)
+  - type: web
+    name: sixseven-options-api
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install --production=false && npm run build:api && npm run check:render-contract
+    startCommand: node projects/rest-api/options_api/dist/index.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: HOST
+        value: 0.0.0.0
+      - key: INTEGRATION_PROFILE
+        value: F2A_PERSISTENCE
+      - key: SUPABASE_ENABLED
+        value: "true"
+      - key: MONGODB_ENABLED
+        value: "true"
+      - key: ALPACA_ENABLED
+        value: "false"
+      - key: IBKR_ENABLED
+        value: "false"
+      - key: WEBULL_ENABLED
+        value: "false"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_DB_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: sixseven
+      - key: ALPACA_API_KEY_ID
+        sync: false
+      - key: ALPACA_API_SECRET_KEY
+        sync: false
+      - key: ALPACA_STOCK_FEED
+        value: iex
+      - key: ALPACA_OPTIONS_FEED
+        value: indicative
+      - key: IBKR_GATEWAY_URL
+        value: https://sixseven-ibkr-gateway.onrender.com/v1/api
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+
+  # 2. Frontend UI Static Site (Vite + React)
+  - type: web
+    name: sixseven-options-ui
+    runtime: static
+    branch: main
+    buildCommand: npm install --production=false && npm run build:ui
+    staticPublishPath: projects/frontend/options-ui/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://sixseven-options-api.onrender.com
+
+  # 3. IBKR Gateway Service (Official Client Portal Gateway Docker Container)
+  - type: web
+    name: sixseven-ibkr-gateway
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./docker/ibkr/Dockerfile
+    dockerContext: ./docker/ibkr
+    envVars:
+      - key: PORT
+        value: 5000

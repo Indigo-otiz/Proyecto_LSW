@@ -1,0 +1,9 @@
+{
+  "availability": {"availability":"UNAVAILABLE","value":null,"reason":{"code":"NOT_PROVIDED"}},
+  "bound": {"availability":"AVAILABLE","value":{"kind":"UNBOUNDED"},"reason":null},
+  "page": {"items":[],"pageSize":20,"nextCursor":{"availability":"UNAVAILABLE","value":null,"reason":{"code":"NOT_APPLICABLE"}},"hasMore":false},
+  "pricingResult": {
+    "context":{"inputId":"10000000-0000-4000-8000-000000000001","inputRef":{"kind":"OPTION_CONTRACT","id":"10000000-0000-4000-8000-000000000002"},"instrument":{"underlyingSymbol":"SPY"},"valuationAt":"2026-01-01T00:00:00Z","currency":"USD","contractVersion":"1.0.0","calculationProvenance":{"kind":"NONE","reason":"NOT_IMPLEMENTED"}},
+    "result":{"availability":"UNAVAILABLE","value":null,"reason":{"code":"NOT_IMPLEMENTED"}}
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "registry": {
+    "collection": "sixseven_schema_migrations",
+    "lockId": "installation-lock",
+    "validator": {
+      "$or": [
+        {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "runId", "startedAt"],
+            "properties": { "_id": { "enum": ["installation-lock"] }, "runId": { "bsonType": "string" }, "startedAt": { "bsonType": "date" }, "heartbeatAt": { "bsonType": "date" } }
+          }
+        },
+        {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "required": ["_id", "manifestSha256", "schemaSha256", "seedsSha256", "phase", "completedSteps", "updatedAt"],
+            "properties": {
+              "_id": { "bsonType": "string" },
+              "manifestSha256": { "bsonType": "string", "pattern": "^[0-9a-f]{64}$" },
+              "schemaSha256": { "bsonType": "string", "pattern": "^[0-9a-f]{64}$" },
+              "seedsSha256": { "bsonType": "string", "pattern": "^[0-9a-f]{64}$" },
+              "phase": { "enum": ["IN_PROGRESS", "COMPLETE"] },
+              "completedSteps": { "bsonType": "array", "items": { "bsonType": "string" } },
+              "updatedAt": { "bsonType": "date" }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "collections": [
+    { "name": "users", "indexes": [
+      { "name": "idx_users_email", "key": { "email": 1 }, "unique": true },
+      { "name": "idx_users_global_user_id", "key": { "globalUserId": 1 }, "unique": true, "partialFilterExpression": { "globalUserId": { "$exists": true, "$type": "string" } } }
+    ] },
+    { "name": "syncOperations", "indexes": [
+      { "name": "idx_sync_operations_id", "key": { "operationId": 1 }, "unique": true },
+      { "name": "idx_sync_operations_idempotency", "key": { "idempotencyKey": 1 } }
+    ] },
+    { "name": "brokerCredentials", "indexes": [
+      { "name": "idx_broker_credentials_account", "key": { "accountId": 1 }, "unique": true }
+    ] },
+    { "name": "brokerVerifications", "indexes": [
+      { "name": "idx_broker_verifications_account", "key": { "accountId": 1 }, "unique": true }
+    ] },
+    { "name": "orderIntents", "indexes": [
+      { "name": "idx_order_intents_client_order", "key": { "clientOrderId": 1 }, "unique": true },
+      { "name": "idx_order_intents_account_status", "key": { "accountId": 1, "status": 1 } },
+      { "name": "idx_order_intents_owner", "key": { "ownerRef": 1, "createdAt": -1 } }
+    ] },
+    { "name": "marketDataProviders", "indexes": [
+      { "name": "idx_market_providers_code", "key": { "code": 1 }, "unique": true }
+    ] },
+    { "name": "marketDataDefaults", "indexes": [
+      { "name": "idx_market_defaults_capability", "key": { "capability": 1 }, "unique": true }
+    ] },
+    { "name": "catalogs", "indexes": [
+      { "name": "idx_catalogs_key", "key": { "key": 1 }, "unique": true },
+      { "name": "idx_catalogs_id", "key": { "id": 1 }, "unique": true }
+    ] }
+  ]
+}

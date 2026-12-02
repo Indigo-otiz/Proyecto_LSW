@@ -1,0 +1,227 @@
+import type { Request, Response } from 'express';
+import {
+  CreateBilateralSessionInputSchema,
+  VerifyBilateralSessionInputSchema,
+} from '@sixseven/contracts';
+import type { BilateralAuthService } from '../../services/f2a/bilateralAuthService.js';
+import { DualDatabaseManager } from '../../persistence/dualDatabaseManager.js';
+
+export class BilateralAuthController {
+  constructor(private readonly service: BilateralAuthService) {}
+
+  register = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email, password, displayName } = req.body;
+      if (!email || !password) {
+        res.status(400).json({ status: 'error', error: { message: 'Email y contraseña son obligatorios' } });
+        return;
+      }
+
+      const manager = DualDatabaseManager.getInstance();
+      const result = await manager.registerBilateral(email, password, displayName || 'Trader');
+      res.status(201).json({ status: 'success', data: result });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  login = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email, password, chosenDatastore, chosenBroker } = req.body;
+      if (!email || !password) {
+        res.status(400).json({ status: 'error', error: { message: 'Email y contraseña son obligatorios' } });
+        return;
+      }
+
+      const manager = DualDatabaseManager.getInstance();
+      const result = await manager.loginUser(
+        email,
+        password,
+        chosenDatastore || 'POSTGRES_SUPABASE',
+        chosenBroker || 'ALPACA_PAPER'
+      );
+
+      if (!result.success) {
+        res.status(401).json({ status: 'error', error: { message: result.message } });
+        return;
+      }
+
+      res.status(200).json({ status: 'success', data: result });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getBrokerAccounts = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const email = String(req.query.email || req.headers['x-user-email'] || '');
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      if (!email) {
+        res.status(400).json({ status: 'error', error: { message: 'Email de usuario requerido' } });
+        return;
+      }
+      const manager = DualDatabaseManager.getInstance();
+      const accounts = await manager.getUserBrokerAccounts(email, datastore);
+      res.status(200).json({ status: 'success', data: accounts });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  addBrokerAccount = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email, broker, accountNumber, alias, environment, totalCashUSD, apiKey, secretKey } = req.body;
+      const datastore = (req.headers['x-datastore-mode'] as any) || req.body.datastore || 'POSTGRES_SUPABASE';
+      if (!email || !broker || !accountNumber) {
+        res.status(400).json({ status: 'error', error: { message: 'email, broker y accountNumber son requeridos' } });
+        return;
+      }
+      const manager = DualDatabaseManager.getInstance();
+      const result = await manager.addBrokerAccount({
+        email,
+        datastore,
+        broker,
+        accountNumber,
+        alias: alias || `${broker} Paper`,
+        environment: environment || 'PAPER',
+        totalCashUSD: totalCashUSD ? Number(totalCashUSD) : 25000,
+        apiKey,
+        secretKey,
+      });
+      if (!result.success) {
+        res.status(400).json({ status: 'error', error: { message: result.message } });
+        return;
+      }
+      res.status(201).json({ status: 'success', data: result.account });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  deleteBrokerAccount = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const accountId = req.params.accountId as string;
+      const email = String(req.query.email || req.headers['x-user-email'] || '');
+      const datastore = (req.headers['x-datastore-mode'] as any) || 'POSTGRES_SUPABASE';
+      if (!accountId || !email) {
+        res.status(400).json({ status: 'error', error: { message: 'accountId y email son requeridos' } });
+        return;
+      }
+      const manager = DualDatabaseManager.getInstance();
+      const result = await manager.deleteBrokerAccount({ email, accountId, datastore });
+      res.status(200).json({ status: 'success', data: result });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  clearDefaultAccounts = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const email = String(req.body.email || req.headers['x-user-email'] || '');
+      const datastore = (req.headers['x-datastore-mode'] as any) || req.body.datastore || 'POSTGRES_SUPABASE';
+      if (!email) {
+        res.status(400).json({ status: 'error', error: { message: 'email es requerido' } });
+        return;
+      }
+      const manager = DualDatabaseManager.getInstance();
+      const result = await manager.clearDefaultBrokerAccounts({ email, datastore });
+      res.status(200).json({ status: 'success', data: result });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  seedDemoAccounts = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const email = String(req.body.email || req.headers['x-user-email'] || '');
+      const datastore = (req.headers['x-datastore-mode'] as any) || req.body.datastore || 'POSTGRES_SUPABASE';
+      if (!email) {
+        res.status(400).json({ status: 'error', error: { message: 'email es requerido' } });
+        return;
+      }
+      const manager = DualDatabaseManager.getInstance();
+      const result = await manager.seedDemoBrokerAccounts({ email, datastore });
+      res.status(200).json({ status: 'success', data: result });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  createSession = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const parsed = CreateBilateralSessionInputSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          status: 'error',
+          error: { code: 'INVALID_INPUT', issues: parsed.error.issues },
+        });
+        return;
+      }
+
+      const session = await this.service.createSession(parsed.data);
+      res.status(201).json({ status: 'success', data: session });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  verifySession = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const parsed = VerifyBilateralSessionInputSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          status: 'error',
+          error: { code: 'INVALID_INPUT', issues: parsed.error.issues },
+        });
+        return;
+      }
+
+      const result = await this.service.verifySession(parsed.data.sessionId, parsed.data.token);
+      if (!result.valid) {
+        res.status(401).json({
+          status: 'error',
+          error: { code: 'AUTH_FAILED', reason: result.reason },
+        });
+        return;
+      }
+
+      res.status(200).json({ status: 'success', data: result.session });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  getSession = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const id = String(req.params.id);
+      const session = await this.service.getSession(id);
+      if (!session) {
+        res.status(404).json({
+          status: 'error',
+          error: { code: 'SESSION_NOT_FOUND', message: `Sesión ${id} no encontrada` },
+        });
+        return;
+      }
+      res.status(200).json({ status: 'success', data: session });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+
+  revokeSession = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const id = String(req.params.id);
+      const revoked = await this.service.revokeSession(id);
+      if (!revoked) {
+        res.status(404).json({
+          status: 'error',
+          error: { code: 'SESSION_NOT_FOUND', message: `Sesión ${id} no encontrada` },
+        });
+        return;
+      }
+      res.status(200).json({ status: 'success', message: 'Sesión revocada exitosamente' });
+    } catch (err: any) {
+      res.status(500).json({ status: 'error', error: { message: err.message } });
+    }
+  };
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#FFF2E2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIXSEVEN · Plataforma de Análisis y Negociación de Opciones</title>
+    <!-- VID-02: tema antes del primer pintado (elección guardada → preferencia del sistema → claro). Sin recursos externos. -->
+    <script>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('sixseven_theme'); } catch (e) {}
+        var dark = saved === 'dark' || (saved !== 'light' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body class="bg-ss-bg text-ss-text font-sans antialiased selection:bg-ss-selected selection:text-ss-text min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

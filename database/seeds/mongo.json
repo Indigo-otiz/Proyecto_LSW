@@ -1,0 +1,27 @@
+{
+  "store": "mongo",
+  "origin": "Configuracion general observada en MongoDB Atlas Inversions_LSW (solo lectura). Solo metadatos publicos; sin credenciales.",
+  "providers": [
+    { "code": "WEBULL", "displayName": "Webull OpenAPI (Paper / Quotes & Greeks)", "enabled": true, "adapterKey": "webull-adapter", "capabilities": ["QUOTE", "OPTION_CHAIN", "GREEKS", "IV"] },
+    { "code": "ALPACA", "displayName": "Alpaca Market Data", "enabled": true, "adapterKey": "alpaca-adapter", "capabilities": ["QUOTE", "OPTION_CHAIN", "BARS", "NEWS", "OPTION_VOLUME_HISTORY", "CONTRACT"] },
+    { "code": "YAHOO_FINANCE", "displayName": "Yahoo Finance", "enabled": true, "adapterKey": "yahoo-adapter", "capabilities": ["QUOTE", "OPTION_CHAIN"] },
+    { "code": "FINNHUB", "displayName": "Finnhub", "enabled": true, "adapterKey": "finnhub-adapter", "capabilities": ["FUNDAMENTALS", "CORPORATE_ACTIONS", "QUOTE", "NEWS"] },
+    { "code": "TRADIER", "displayName": "Tradier", "enabled": true, "adapterKey": "tradier-adapter", "capabilities": ["OPTION_VOLUME_HISTORY"] },
+    { "code": "SEC_EDGAR", "displayName": "SEC EDGAR (Métricas Fundamentales)", "enabled": true, "adapterKey": "sec-edgar-adapter", "capabilities": ["FUNDAMENTALS"], "connectionConfig": { "authType": "PUBLIC_NO_AUTH" } },
+    { "code": "FRED", "displayName": "FRED (Federal Reserve Economic Data)", "enabled": true, "adapterKey": "fred-adapter", "capabilities": ["MACRO_SERIES"], "connectionConfig": { "authType": "API_KEY" } },
+    { "code": "ALPHA_VANTAGE", "displayName": "Alpha Vantage (Quotes, Bars & Fundamentals)", "enabled": true, "adapterKey": "alpha-vantage-adapter", "capabilities": ["QUOTE", "BARS", "FUNDAMENTALS"], "connectionConfig": { "authType": "API_KEY" } },
+    { "code": "FMP", "displayName": "Financial Modeling Prep (Fundamentals & Earnings)", "enabled": true, "adapterKey": "fmp-adapter", "capabilities": ["FUNDAMENTALS", "CORPORATE_ACTIONS", "QUOTE"], "connectionConfig": { "authType": "API_KEY" } }
+  ],
+  "defaults": [
+    { "capability": "BARS", "provider": "ALPACA" },
+    { "capability": "CONTRACT", "provider": "ALPACA" },
+    { "capability": "CORPORATE_ACTIONS", "provider": "FINNHUB" },
+    { "capability": "FUNDAMENTALS", "provider": "FINNHUB" },
+    { "capability": "GREEKS", "provider": "WEBULL" },
+    { "capability": "MACRO_SERIES", "provider": "FRED" },
+    { "capability": "NEWS", "provider": "ALPACA" },
+    { "capability": "OPTION_CHAIN", "provider": "ALPACA" },
+    { "capability": "OPTION_VOLUME_HISTORY", "provider": "ALPACA" },
+    { "capability": "QUOTE", "provider": "ALPACA" }
+  ]
+}

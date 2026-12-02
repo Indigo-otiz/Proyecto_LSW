@@ -1,0 +1,13 @@
+import {z} from 'zod';
+export const BrokerReasonCodeSchema=z.enum(['UNSUPPORTED_CAPABILITY','PROVIDER_NOT_CONFIGURED','PROVIDER_UNAVAILABLE','TIMEOUT','RATE_LIMITED','INVALID_RESPONSE','OTHER','AUTHENTICATION_FAILED','ACCESS_FORBIDDEN','FEED_ACCESS_DENIED','CANCELLED','NETWORK_ERROR','INVALID_SYMBOL','INVALID_REQUEST','IDENTITY_NOT_RESOLVED','DATA_NOT_FOUND','REQUIRED_DATA_MISSING','INVALID_PAGINATION','RESPONSE_TOO_LARGE','HTTP_ERROR']);
+export const BrokerIssueCodeSchema=z.enum(['REQUIRED','NULL_NOT_ALLOWED','INVALID_VALUE','UNKNOWN_KEY','UNIT_REQUIRED','UNKNOWN_UNIT','UNSUPPORTED_THETA_DIRECTION','UNSUPPORTED_GREEKS_BASIS','EMPTY_GREEKS','INCONSISTENT_UNDERLYING','INCONSISTENT_CURRENCY','DUPLICATE_CONTRACT_ID','UNSUPPORTED_PAYLOAD_FORMAT','UNSUPPORTED_PAYLOAD_VERSION','UNSUPPORTED_PROVENANCE','INVALID_PAYLOAD','IDENTITY_MISMATCH','DOCUMENTED_VALIDATED_ENTITLEMENT']);
+const segment='(?:quoteId|bid|ask|last|marketTimestamp|sourceTimestamp|contractId|underlyingSymbol|currency|optionType|exerciseStyle|strike|expirationAt|multiplier|nativeSymbol|quote|premiumSelection|iv|greeks|provider|providerId|profile|capturedAt|asOf|maxAgeSeconds|snapshotId|sourceRef|provenance|feed|name|assetClass|origin|verification|pageSize|cursor|brokerId|contracts|payloadFormat|payloadVersion|expirationFilter|nextCursor)';
+export const BrokerIssueSchema=z.strictObject({path:z.string().max(256).regex(new RegExp('^(?:payload|query|context|identity|feed|cursor|configuration|option|quote|contracts)(?:\\[\\d{1,3}\\])?(?:\\.'+segment+')*$')),code:BrokerIssueCodeSchema});
+const count=z.number().int().nonnegative().safe();
+export const BrokerRateLimitSchema=z.strictObject({limit:count.optional(),remaining:count.optional(),resetEpochSeconds:count.optional()});
+export const BrokerFailureDetailsSchema=z.strictObject({httpStatus:z.number().int().min(100).max(599).optional(),issues:z.array(BrokerIssueSchema).max(100).optional(),rateLimit:BrokerRateLimitSchema.optional()});
+export const BrokerFailureSchema=z.strictObject({category:z.literal('EXTERNAL_PROVIDER'),reasonCode:BrokerReasonCodeSchema,details:BrokerFailureDetailsSchema.optional(),retryAfterSeconds:count.optional()}).superRefine((x,ctx)=>{
+ if(x.reasonCode==='FEED_ACCESS_DENIED'&&!(x.details?.httpStatus===403&&x.details.issues?.some(i=>i.path==='feed'&&i.code==='DOCUMENTED_VALIDATED_ENTITLEMENT'))){ctx.addIssue({code:'custom',path:['reasonCode'],message:'Causa de acceso específica exige evidencia validada representable'});}
+});
+export type BrokerFailure=z.infer<typeof BrokerFailureSchema>;
+export type BrokerReasonCode=z.infer<typeof BrokerReasonCodeSchema>;

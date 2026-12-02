@@ -1,0 +1,160 @@
+/* Inter Variable servida desde el propio build (VID-05); debe ir antes de las directivas de Tailwind. */
+@import '@fontsource-variable/inter/wght.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Identidad visual UI-1 (v2-bui-identidad-visual). Valores replicados de src/theme/tokens.ts;
+   la prueba tokens.contrast.test.ts exige que coincidan y que cumplan WCAG 2.2 AA. */
+:root {
+  /* Tema claro (predeterminado) */
+  --ss-color-bg: #FFF2E2;
+  --ss-color-nav: #FFFFFF;
+  --ss-color-panel: #FFFFFF;
+  --ss-color-raised: #FFF2E2;
+  --ss-color-selected: #FFD9B5;
+  --ss-color-text: #1C1C1C;
+  --ss-color-muted: #4A4A4A;
+  --ss-color-subtle: #6B6B6B;
+  --ss-color-border: #E6DDD2;
+  --ss-color-control: #8A8A8A;
+  --ss-color-brand: #A84300;
+  --ss-color-onBrand: #FFFFFF;
+  --ss-color-action: #FF7F11;
+  --ss-color-onAction: #1C1C1C;
+  --ss-color-focus: #A84300;
+  --ss-color-call: #1D4ED8;
+  --ss-color-put: #6D28D9;
+  --ss-color-warning: #92400E;
+  --ss-color-error: #B91C1C;
+  --ss-color-gain: #166534;
+  --ss-color-loss: #B91C1C;
+  --ss-color-unavailable: #57534E;
+
+  /* Canales RGB para los modificadores de opacidad de Tailwind (p. ej. bg-ss-brand/10) */
+  --ss-rgb-bg: 255 242 226;
+  --ss-rgb-nav: 255 255 255;
+  --ss-rgb-panel: 255 255 255;
+  --ss-rgb-raised: 255 242 226;
+  --ss-rgb-selected: 255 217 181;
+  --ss-rgb-text: 28 28 28;
+  --ss-rgb-muted: 74 74 74;
+  --ss-rgb-subtle: 107 107 107;
+  --ss-rgb-border: 230 221 210;
+  --ss-rgb-control: 138 138 138;
+  --ss-rgb-brand: 168 67 0;
+  --ss-rgb-onBrand: 255 255 255;
+  --ss-rgb-action: 255 127 17;
+  --ss-rgb-onAction: 28 28 28;
+  --ss-rgb-focus: 168 67 0;
+  --ss-rgb-call: 29 78 216;
+  --ss-rgb-put: 109 40 217;
+  --ss-rgb-warning: 146 64 14;
+  --ss-rgb-error: 185 28 28;
+  --ss-rgb-gain: 22 101 52;
+  --ss-rgb-loss: 185 28 28;
+  --ss-rgb-unavailable: 87 83 78;
+
+  color-scheme: light;
+}
+
+html.dark {
+  /* Tema oscuro (alternativo) */
+  --ss-color-bg: #121212;
+  --ss-color-nav: #1C1C1C;
+  --ss-color-panel: #1C1C1C;
+  --ss-color-raised: #262626;
+  --ss-color-selected: #3D2B1B;
+  --ss-color-text: #FFF2E2;
+  --ss-color-muted: #C9C2BA;
+  --ss-color-subtle: #9A938C;
+  --ss-color-border: #333333;
+  --ss-color-control: #77716B;
+  --ss-color-brand: #FF7F11;
+  --ss-color-onBrand: #1C1C1C;
+  --ss-color-action: #FF7F11;
+  --ss-color-onAction: #1C1C1C;
+  --ss-color-focus: #FFD9B5;
+  --ss-color-call: #60A5FA;
+  --ss-color-put: #C4B5FD;
+  --ss-color-warning: #FACC15;
+  --ss-color-error: #FB7185;
+  --ss-color-gain: #4ADE80;
+  --ss-color-loss: #FB7185;
+  --ss-color-unavailable: #C9C2BA;
+
+  /* Canales RGB para los modificadores de opacidad de Tailwind (p. ej. bg-ss-brand/10) */
+  --ss-rgb-bg: 18 18 18;
+  --ss-rgb-nav: 28 28 28;
+  --ss-rgb-panel: 28 28 28;
+  --ss-rgb-raised: 38 38 38;
+  --ss-rgb-selected: 61 43 27;
+  --ss-rgb-text: 255 242 226;
+  --ss-rgb-muted: 201 194 186;
+  --ss-rgb-subtle: 154 147 140;
+  --ss-rgb-border: 51 51 51;
+  --ss-rgb-control: 119 113 107;
+  --ss-rgb-brand: 255 127 17;
+  --ss-rgb-onBrand: 28 28 28;
+  --ss-rgb-action: 255 127 17;
+  --ss-rgb-onAction: 28 28 28;
+  --ss-rgb-focus: 255 217 181;
+  --ss-rgb-call: 96 165 250;
+  --ss-rgb-put: 196 181 253;
+  --ss-rgb-warning: 250 204 21;
+  --ss-rgb-error: 251 113 133;
+  --ss-rgb-gain: 74 222 128;
+  --ss-rgb-loss: 251 113 133;
+  --ss-rgb-unavailable: 201 194 186;
+
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--ss-color-bg);
+  color: var(--ss-color-text);
+  font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Cifras de anchura fija en datos numéricos (VID-05). */
+td, th, dd, [data-numeric] { font-variant-numeric: tabular-nums; }
+
+/* Transitorio hasta UI-3 (componentes Input/Select): los controles que aún usan border-ss-border
+   reciben el borde de control (≥ 3:1); el borde decorativo de tarjetas no cambia. */
+:is(input, select, textarea)[class*='border-ss-border'] { border-color: var(--ss-color-control); }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--ss-color-brand); }
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ss-color-nav);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ss-color-border);
+  border-radius: 3px;
+}
+
+/* F02: los avisos y errores de los modos (role=alert/status y la lista de avisos de datos) no deben desbordar su contenedor
+   ni crecer sin límite con mensajes largos: ajuste de texto y altura máxima con scroll interno (el texto completo sigue presente). */
+@layer base {
+  [role='alert'],
+  [role='status'],
+  [data-testid='data-warnings'] {
+    overflow-wrap: anywhere;
+    max-height: 12rem;
+    overflow-y: auto;
+  }
+}
+
+:focus-visible {outline:2px solid var(--ss-color-focus);outline-offset:3px;}
+button,input,select,textarea {max-width:100%;}
+/* v2-bui-navegacion-clara: se retira `.ss-navigation>div:last-child{display:none}`; el menú móvil es un drawer y no oculta controles ni avisos. */
+@media(max-width:767px){main{overflow-x:auto;}input,select,textarea{font-size:16px!important;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}}

@@ -1,0 +1,5 @@
+@baseUrl = http://127.0.0.1:3000
+
+### Estado del proceso, sin verificar brokers o bases de datos
+GET {{baseUrl}}/api/v1/health
+Accept: application/json

@@ -1,0 +1,379 @@
+import type { Request, Response, NextFunction } from 'express';
+import { CreateOrderIntentInputSchema } from '@sixseven/contracts';
+import {
+  OrderIntentService,
+  ClientOrderIdConflictError,
+  InsufficientFundsError,
+  AccountNotFoundError,
+} from '../../services/f2a/orderIntentService.js';
+import {
+  OrderExecutionService,
+  OrderIntentNotFoundError,
+  AccountLockedUnknownOrderError,
+  BrokerAdapterNotFoundError,
+  InvalidOrderStateTransitionError,
+} from '../../services/f2a/orderExecutionService.js';
+
+export class OrderIntentController {
+  constructor(
+    private readonly service: OrderIntentService,
+    private readonly executionService?: OrderExecutionService
+  ) {}
+
+  createIntent = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const raw = req.body || {};
+
+      // Normalize broker
+      let brokerStr: string = String(raw.broker || 'ALPACA').toUpperCase();
+      if (brokerStr.includes('ALPACA')) brokerStr = 'ALPACA';
+      else if (brokerStr.includes('WEBULL')) brokerStr = 'WEBULL';
+      else if (brokerStr.includes('IBKR')) brokerStr = 'IBKR';
+
+      // Normalize accountId (must be a valid UUID for the schema and repo)
+      let accountId = raw.accountId || raw.accountReference;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(accountId || '');
+      if (!isUuid) {
+        if (brokerStr === 'ALPACA') accountId = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+        else if (brokerStr === 'WEBULL') accountId = 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22';
+        else if (brokerStr === 'IBKR') accountId = 'c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a33';
+        else accountId = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+      }
+
+      const normalized = {
+        clientOrderId: raw.clientOrderId || raw.clientIntentId || `ord-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        accountId,
+        broker: brokerStr,
+        strategyType: raw.strategyType || 'CASH_SECURED_PUT',
+        symbol: String(raw.symbol || raw.underlyingSymbol || 'AAPL').toUpperCase().trim(),
+        optionSymbol: String(raw.optionSymbol || raw.occSymbol || '').trim(),
+        orderAction: raw.orderAction || raw.side || 'SELL_TO_OPEN',
+        contractsCount: Number(raw.contractsCount || raw.quantity || 1),
+        strikeCents: Number(raw.strikeCents ?? raw.strikePriceCents ?? Math.round((Number(raw.strikePriceUSD) || 0) * 100)),
+        limitPriceCents: raw.limitPriceCents != null ? Number(raw.limitPriceCents) : raw.limitPriceUSD != null ? Math.round(Number(raw.limitPriceUSD) * 100) : null,
+        orderType: raw.orderType || 'LIMIT',
+      };
+
+      const parsed = CreateOrderIntentInputSchema.safeParse(normalized);
+      if (!parsed.success) {
+        res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Parámetros de orden inválidos',
+            details: parsed.error.issues,
+          },
+        });
+        return;
+      }
+
+      const ownerRef = (req as any).context?.ownerRef ?? 'default-user';
+      const result = await this.service.createIntent(parsed.data, ownerRef);
+
+      // Auto-submit if requested or default execution is desired
+      const shouldAutoSubmit = raw.autoSubmit === true || (this.executionService && (raw.clientIntentId || raw.accountReference));
+      if (shouldAutoSubmit && this.executionService) {
+        let apiKey = (raw.credentials?.apiKey as string) || (req.headers['x-broker-key'] as string);
+        let secretKey = (raw.credentials?.secretKey as string) || (req.headers['x-broker-secret'] as string);
+
+        if (brokerStr === 'ALPACA') {
+          apiKey = apiKey || (req.headers['apca-api-key-id'] as string) || process.env.ALPACA_API_KEY_ID || 'test-key';
+          secretKey = secretKey || (req.headers['apca-api-secret-key'] as string) || process.env.ALPACA_API_SECRET_KEY || 'test-secret';
+        } else if (brokerStr === 'WEBULL') {
+          apiKey = apiKey || (req.headers['x-app-key'] as string) || process.env.WEBULL_APP_KEY || 'test-key';
+          secretKey = secretKey || (req.headers['x-app-secret'] as string) || process.env.WEBULL_APP_SECRET || 'test-secret';
+        } else if (brokerStr === 'IBKR') {
+          apiKey = apiKey || (req.headers['x-ibkr-paper-key'] as string) || process.env.IBKR_API_KEY || 'test-key';
+          secretKey = secretKey || (req.headers['x-ibkr-paper-secret'] as string) || process.env.IBKR_SECRET_KEY || 'test-secret';
+        }
+
+        const credentials = {
+          apiKey,
+          secretKey,
+          paper: true,
+          baseUrl: brokerStr === 'IBKR' ? (process.env.IBKR_GATEWAY_URL || 'SANDBOX') : undefined,
+        };
+        try {
+          const execResult = await this.executionService.submitOrder(result.intent.id, credentials);
+          res.status(result.isExisting ? 200 : 201).json({
+            success: true,
+            data: execResult.intent,
+            submission: execResult.submission,
+            preflight: execResult.preflight,
+          });
+          return;
+        } catch (execErr: any) {
+          if (execErr instanceof AccountLockedUnknownOrderError) {
+            res.status(423).json({
+              success: false,
+              error: {
+                code: 'ACCOUNT_LOCKED_CIRCUIT_BREAKER',
+                message: execErr.message,
+              },
+            });
+            return;
+          }
+          // If preflight failed, intent is already updated to REJECTED in repo
+          const currentIntent = await this.service.getIntentById(result.intent.id);
+          res.status(400).json({
+            success: false,
+            error: {
+              code: 'ORDER_SUBMISSION_REJECTED',
+              message: execErr.message || 'La orden fue rechazada durante la verificación o envío al broker',
+            },
+            data: currentIntent,
+          });
+          return;
+        }
+      }
+
+      res.status(result.isExisting ? 200 : 201).json({
+        success: true,
+        data: result.intent,
+      });
+    } catch (err) {
+      if (err instanceof ClientOrderIdConflictError) {
+        res.status(409).json({
+          success: false,
+          error: {
+            code: 'CLIENT_ORDER_ID_REUSED',
+            message: err.message,
+          },
+        });
+        return;
+      }
+      if (err instanceof InsufficientFundsError) {
+        res.status(422).json({
+          success: false,
+          error: {
+            code: 'INSUFFICIENT_FUNDS',
+            message: err.message,
+            deficitCents: err.deficitCents,
+            requiredCollateralCents: err.requiredCollateralCents,
+            availableFreeCashCents: err.availableFreeCashCents,
+          },
+        });
+        return;
+      }
+      if (err instanceof AccountNotFoundError) {
+        res.status(404).json({
+          success: false,
+          error: {
+            code: 'ACCOUNT_NOT_FOUND',
+            message: err.message,
+          },
+        });
+        return;
+      }
+      next(err);
+    }
+  };
+
+  getIntent = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const param = req.params.clientOrderId;
+      const clientOrderId = Array.isArray(param) ? param[0] : param;
+      if (!clientOrderId) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_CLIENT_ORDER_ID', message: 'clientOrderId requerido' },
+        });
+        return;
+      }
+
+      const intent = await this.service.getIntentByClientId(clientOrderId);
+      if (!intent) {
+        res.status(404).json({
+          success: false,
+          error: { code: 'ORDER_NOT_FOUND', message: `Orden con clientOrderId '${clientOrderId}' no encontrada` },
+        });
+        return;
+      }
+
+      res.status(200).json({
+        success: true,
+        data: intent,
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  getIntentById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const param = req.params.intentId;
+      const intentId = Array.isArray(param) ? param[0] : param;
+      if (!intentId) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_INTENT_ID', message: 'intentId requerido' },
+        });
+        return;
+      }
+
+      const intent = await this.service.getIntentById(intentId);
+      if (!intent) {
+        res.status(404).json({
+          success: false,
+          error: { code: 'ORDER_NOT_FOUND', message: `Orden con id '${intentId}' no encontrada` },
+        });
+        return;
+      }
+
+      res.status(200).json({
+        success: true,
+        data: intent,
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  listIntents = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const accountId = req.query.accountId as string | undefined;
+      const memList = await this.service.listIntents(accountId || '');
+
+      let dbList: any[] = [];
+      try {
+        const { DualDatabaseManager } = await import('../../persistence/dualDatabaseManager.js');
+        dbList = await DualDatabaseManager.getInstance().listOrderIntents(accountId);
+      } catch {
+        // Fallback
+      }
+
+      // Merge memory list and DB list by clientOrderId / id
+      const seen = new Set<string>();
+      const combined: any[] = [];
+
+      for (const item of [...memList, ...dbList]) {
+        const key = item.clientOrderId || item.id;
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          combined.push(item);
+        }
+      }
+
+      res.status(200).json({
+        success: true,
+        data: combined,
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  submitOrder = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!this.executionService) {
+        res.status(501).json({
+          success: false,
+          error: { code: 'NOT_IMPLEMENTED', message: 'OrderExecutionService no disponible' },
+        });
+        return;
+      }
+
+      const param = req.params.intentId;
+      const intentId = Array.isArray(param) ? param[0] : param;
+      if (!intentId) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_INTENT_ID', message: 'intentId requerido' },
+        });
+        return;
+      }
+
+      const credentials = req.body?.credentials ?? {
+        apiKey: (req.headers['x-broker-key'] as string) || 'test-key',
+        secretKey: (req.headers['x-broker-secret'] as string) || 'test-secret',
+        paper: true,
+      };
+
+      const result = await this.executionService.submitOrder(intentId, credentials);
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (err) {
+      if (err instanceof OrderIntentNotFoundError) {
+        res.status(404).json({
+          success: false,
+          error: { code: 'ORDER_NOT_FOUND', message: err.message },
+        });
+        return;
+      }
+      if (err instanceof AccountLockedUnknownOrderError) {
+        res.status(423).json({
+          success: false,
+          error: { code: 'ACCOUNT_LOCKED_UNKNOWN_ORDER', message: err.message },
+        });
+        return;
+      }
+      if (err instanceof InvalidOrderStateTransitionError) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_ORDER_STATE', message: err.message },
+        });
+        return;
+      }
+      if (err instanceof BrokerAdapterNotFoundError) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'BROKER_NOT_SUPPORTED', message: err.message },
+        });
+        return;
+      }
+      next(err);
+    }
+  };
+
+  reconcileOrder = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!this.executionService) {
+        res.status(501).json({
+          success: false,
+          error: { code: 'NOT_IMPLEMENTED', message: 'OrderExecutionService no disponible' },
+        });
+        return;
+      }
+
+      const param = req.params.intentId;
+      const intentId = Array.isArray(param) ? param[0] : param;
+      if (!intentId) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_INTENT_ID', message: 'intentId requerido' },
+        });
+        return;
+      }
+
+      const credentials = req.body?.credentials ?? {
+        apiKey: (req.headers['x-broker-key'] as string) || 'test-key',
+        secretKey: (req.headers['x-broker-secret'] as string) || 'test-secret',
+        paper: true,
+      };
+
+      const result = await this.executionService.reconcileOrder(intentId, credentials);
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (err) {
+      if (err instanceof OrderIntentNotFoundError) {
+        res.status(404).json({
+          success: false,
+          error: { code: 'ORDER_NOT_FOUND', message: err.message },
+        });
+        return;
+      }
+      if (err instanceof BrokerAdapterNotFoundError) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'BROKER_NOT_SUPPORTED', message: err.message },
+        });
+        return;
+      }
+      next(err);
+    }
+  };
+}

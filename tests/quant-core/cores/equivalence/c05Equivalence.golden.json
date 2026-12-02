@@ -1,0 +1,1737 @@
+{
+ "FND CSP sano": {
+  "coreId": "FUNDAMENTAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "CASH_SECURED_PUT",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "PASS",
+  "signal": "HOLD",
+  "score": 1,
+  "confidence": 0.5541666666666667,
+  "explanation": "PASS: las reglas fundamentales de rentabilidad, solvencia y liquidez cumplen la política suministrada.",
+  "limitations": [
+   "Los ratios contables (EPS, D/E, Current/Quick) son indicadores estáticos de balances pasados y no constituyen garantías de solvencia futura, dictámenes de quiebra legal ni certificaciones crediticias.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados."
+  ],
+  "evidence": [
+   {
+    "metric": "FND-02.eps",
+    "observedValue": 2.5,
+    "thresholdValue": "> 0",
+    "interpretation": "EPS positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-02.operatingMargin",
+    "observedValue": 0.15,
+    "thresholdValue": "> 0",
+    "interpretation": "Margen operativo positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-03.debtToEquity",
+    "observedValue": 1.2,
+    "thresholdValue": "<= 2",
+    "interpretation": "Apalancamiento dentro del umbral aprobado",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-04.currentRatio",
+    "observedValue": 1.5,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Activos circulantes / pasivos circulantes",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.quickRatio",
+    "observedValue": 1.1,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Razón ácida",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.liquidityZone",
+    "observedValue": 1,
+    "thresholdValue": "zona 1: current >= 1 y quick >= 0.8; zona 3: current < 0.8 o quick < 0.5",
+    "interpretation": "Zona 1: liquidez saludable",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "FND-01.observedAt",
+    "observedValue": "2026-09-30T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de OBTENCIÓN del dato (no es su fecha de publicación)"
+   },
+   {
+    "metric": "FND-01.publishedAt",
+    "observedValue": "2026-09-15T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Fecha de PUBLICACIÓN del dato por la fuente; sin ella la frescura por fuente no es evaluable"
+   },
+   {
+    "metric": "FND-01.periodEnd",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Fin del PERÍODO financiero al que se refiere el dato (informativo)"
+   },
+   {
+    "metric": "FND-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | RETRIEVAL",
+    "interpretation": "La antigüedad se mide desde la publicación"
+   },
+   {
+    "metric": "FND-01.ageSeconds",
+    "observedValue": 4622400,
+    "thresholdValue": "<= 10368000",
+    "interpretation": "Antigüedad al corte asOf",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "FND-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/FUNDAMENTAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "FND-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "FND-02.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-02 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-03.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-03 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-04.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-04 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-02.revenueGrowthYoY",
+    "observedValue": 0.08,
+    "thresholdValue": "informativo",
+    "interpretation": "Crecimiento de ingresos; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-03.peRatio",
+    "observedValue": 18,
+    "thresholdValue": "informativo",
+    "interpretation": "Múltiplo P/E opcional; sin umbral aprobado, no determina PASS/FAIL"
+   }
+  ]
+ },
+ "FND CC sano": {
+  "coreId": "FUNDAMENTAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "COVERED_CALL",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "PASS",
+  "signal": "HOLD",
+  "score": 1,
+  "confidence": 0.5541666666666667,
+  "explanation": "PASS: las reglas fundamentales de rentabilidad, solvencia y liquidez cumplen la política suministrada.",
+  "limitations": [
+   "Los ratios contables (EPS, D/E, Current/Quick) son indicadores estáticos de balances pasados y no constituyen garantías de solvencia futura, dictámenes de quiebra legal ni certificaciones crediticias.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados."
+  ],
+  "evidence": [
+   {
+    "metric": "FND-02.eps",
+    "observedValue": 2.5,
+    "thresholdValue": "> 0",
+    "interpretation": "EPS positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-02.operatingMargin",
+    "observedValue": 0.15,
+    "thresholdValue": "> 0",
+    "interpretation": "Margen operativo positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-03.debtToEquity",
+    "observedValue": 1.2,
+    "thresholdValue": "<= 2",
+    "interpretation": "Apalancamiento dentro del umbral aprobado",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-04.currentRatio",
+    "observedValue": 1.5,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Activos circulantes / pasivos circulantes",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.quickRatio",
+    "observedValue": 1.1,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Razón ácida",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.liquidityZone",
+    "observedValue": 1,
+    "thresholdValue": "zona 1: current >= 1 y quick >= 0.8; zona 3: current < 0.8 o quick < 0.5",
+    "interpretation": "Zona 1: liquidez saludable",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "FND-01.observedAt",
+    "observedValue": "2026-09-30T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de OBTENCIÓN del dato (no es su fecha de publicación)"
+   },
+   {
+    "metric": "FND-01.publishedAt",
+    "observedValue": "2026-09-15T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Fecha de PUBLICACIÓN del dato por la fuente; sin ella la frescura por fuente no es evaluable"
+   },
+   {
+    "metric": "FND-01.periodEnd",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Fin del PERÍODO financiero al que se refiere el dato (informativo)"
+   },
+   {
+    "metric": "FND-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | RETRIEVAL",
+    "interpretation": "La antigüedad se mide desde la publicación"
+   },
+   {
+    "metric": "FND-01.ageSeconds",
+    "observedValue": 4622400,
+    "thresholdValue": "<= 10368000",
+    "interpretation": "Antigüedad al corte asOf",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "FND-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/FUNDAMENTAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "FND-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "FND-02.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-02 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-03.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-03 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-04.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-04 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-02.revenueGrowthYoY",
+    "observedValue": 0.08,
+    "thresholdValue": "informativo",
+    "interpretation": "Crecimiento de ingresos; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-03.peRatio",
+    "observedValue": 18,
+    "thresholdValue": "informativo",
+    "interpretation": "Múltiplo P/E opcional; sin umbral aprobado, no determina PASS/FAIL"
+   }
+  ]
+ },
+ "FND CSP zona 3": {
+  "coreId": "FUNDAMENTAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "CASH_SECURED_PUT",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "FAIL",
+  "signal": "NONE",
+  "score": 0,
+  "confidence": 0.5541666666666667,
+  "explanation": "FAIL: datos completos pero al menos una regla fundamental incumple (filtro estricto de insolvencia activado).",
+  "limitations": [
+   "Los ratios contables (EPS, D/E, Current/Quick) son indicadores estáticos de balances pasados y no constituyen garantías de solvencia futura, dictámenes de quiebra legal ni certificaciones crediticias.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados.",
+   "Advertencia de liquidez crítica (Zona 3): se activó el filtro estricto de insolvencia y el resultado es FAIL con score 0.0."
+  ],
+  "evidence": [
+   {
+    "metric": "FND-02.eps",
+    "observedValue": 2.5,
+    "thresholdValue": "> 0",
+    "interpretation": "EPS positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-02.operatingMargin",
+    "observedValue": 0.15,
+    "thresholdValue": "> 0",
+    "interpretation": "Margen operativo positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-03.debtToEquity",
+    "observedValue": 1.2,
+    "thresholdValue": "<= 2",
+    "interpretation": "Apalancamiento dentro del umbral aprobado",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-04.currentRatio",
+    "observedValue": 0.6,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Activos circulantes / pasivos circulantes",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.quickRatio",
+    "observedValue": 0.4,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Razón ácida",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.liquidityZone",
+    "observedValue": 3,
+    "thresholdValue": "zona 1: current >= 1 y quick >= 0.8; zona 3: current < 0.8 o quick < 0.5",
+    "interpretation": "Zona 3: liquidez crítica; filtro estricto de insolvencia activado (veto)",
+    "outcome": "FAIL"
+   },
+   {
+    "metric": "FND-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "FND-01.observedAt",
+    "observedValue": "2026-09-30T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de OBTENCIÓN del dato (no es su fecha de publicación)"
+   },
+   {
+    "metric": "FND-01.publishedAt",
+    "observedValue": "2026-09-15T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Fecha de PUBLICACIÓN del dato por la fuente; sin ella la frescura por fuente no es evaluable"
+   },
+   {
+    "metric": "FND-01.periodEnd",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Fin del PERÍODO financiero al que se refiere el dato (informativo)"
+   },
+   {
+    "metric": "FND-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | RETRIEVAL",
+    "interpretation": "La antigüedad se mide desde la publicación"
+   },
+   {
+    "metric": "FND-01.ageSeconds",
+    "observedValue": 4622400,
+    "thresholdValue": "<= 10368000",
+    "interpretation": "Antigüedad al corte asOf",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "FND-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/FUNDAMENTAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "FND-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "FND-02.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-02 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-03.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-03 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-04.outcome",
+    "observedValue": "FAIL",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-04 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-02.revenueGrowthYoY",
+    "observedValue": 0.08,
+    "thresholdValue": "informativo",
+    "interpretation": "Crecimiento de ingresos; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-03.peRatio",
+    "observedValue": 18,
+    "thresholdValue": "informativo",
+    "interpretation": "Múltiplo P/E opcional; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-04.insolvencyVeto",
+    "observedValue": "ACTIVE",
+    "thresholdValue": "liquidity zone 3",
+    "interpretation": "Veto de insolvencia activo (Zona 3): FAIL con score 0.0 y sin señal operativa"
+   }
+  ]
+ },
+ "FND CSP zona 2": {
+  "coreId": "FUNDAMENTAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "CASH_SECURED_PUT",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "FAIL",
+  "signal": "NONE",
+  "score": 0.32666666666666666,
+  "confidence": 0.5541666666666667,
+  "explanation": "FAIL: datos completos pero al menos una regla fundamental incumple.",
+  "limitations": [
+   "Los ratios contables (EPS, D/E, Current/Quick) son indicadores estáticos de balances pasados y no constituyen garantías de solvencia futura, dictámenes de quiebra legal ni certificaciones crediticias.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados."
+  ],
+  "evidence": [
+   {
+    "metric": "FND-02.eps",
+    "observedValue": 2.5,
+    "thresholdValue": "> 0",
+    "interpretation": "EPS positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-02.operatingMargin",
+    "observedValue": 0.15,
+    "thresholdValue": "> 0",
+    "interpretation": "Margen operativo positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-03.debtToEquity",
+    "observedValue": 1.2,
+    "thresholdValue": "<= 2",
+    "interpretation": "Apalancamiento dentro del umbral aprobado",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-04.currentRatio",
+    "observedValue": 0.9,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Activos circulantes / pasivos circulantes",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.quickRatio",
+    "observedValue": 0.7,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Razón ácida",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.liquidityZone",
+    "observedValue": 2,
+    "thresholdValue": "zona 1: current >= 1 y quick >= 0.8; zona 3: current < 0.8 o quick < 0.5",
+    "interpretation": "Zona 2: liquidez de precaución; CSP no compromete colateral con liquidez frágil",
+    "outcome": "FAIL"
+   },
+   {
+    "metric": "FND-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "FND-01.observedAt",
+    "observedValue": "2026-09-30T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de OBTENCIÓN del dato (no es su fecha de publicación)"
+   },
+   {
+    "metric": "FND-01.publishedAt",
+    "observedValue": "2026-09-15T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Fecha de PUBLICACIÓN del dato por la fuente; sin ella la frescura por fuente no es evaluable"
+   },
+   {
+    "metric": "FND-01.periodEnd",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Fin del PERÍODO financiero al que se refiere el dato (informativo)"
+   },
+   {
+    "metric": "FND-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | RETRIEVAL",
+    "interpretation": "La antigüedad se mide desde la publicación"
+   },
+   {
+    "metric": "FND-01.ageSeconds",
+    "observedValue": 4622400,
+    "thresholdValue": "<= 10368000",
+    "interpretation": "Antigüedad al corte asOf",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "FND-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/FUNDAMENTAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "FND-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "FND-02.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-02 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-03.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-03 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-04.outcome",
+    "observedValue": "FAIL",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-04 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-02.revenueGrowthYoY",
+    "observedValue": 0.08,
+    "thresholdValue": "informativo",
+    "interpretation": "Crecimiento de ingresos; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-03.peRatio",
+    "observedValue": 18,
+    "thresholdValue": "informativo",
+    "interpretation": "Múltiplo P/E opcional; sin umbral aprobado, no determina PASS/FAIL"
+   }
+  ]
+ },
+ "FND CC excepción D/E": {
+  "coreId": "FUNDAMENTAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "COVERED_CALL",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "PASS",
+  "signal": "HOLD",
+  "score": 0.85,
+  "confidence": 0.5541666666666667,
+  "explanation": "PASS: las reglas fundamentales de rentabilidad, solvencia y liquidez cumplen la política suministrada.",
+  "limitations": [
+   "Los ratios contables (EPS, D/E, Current/Quick) son indicadores estáticos de balances pasados y no constituyen garantías de solvencia futura, dictámenes de quiebra legal ni certificaciones crediticias.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados.",
+   "Penalización de score: D/E por encima del umbral general admitido por la excepción de política Covered Call."
+  ],
+  "evidence": [
+   {
+    "metric": "FND-02.eps",
+    "observedValue": 2.5,
+    "thresholdValue": "> 0",
+    "interpretation": "EPS positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-02.operatingMargin",
+    "observedValue": 0.13,
+    "thresholdValue": "> 0",
+    "interpretation": "Margen operativo positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-03.debtToEquity",
+    "observedValue": 2.5,
+    "thresholdValue": "<= 3 con margen operativo >= 0.12 y EPS > 0",
+    "interpretation": "Excepción de política CC aplicada; penaliza el score",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-04.currentRatio",
+    "observedValue": 1.5,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Activos circulantes / pasivos circulantes",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.quickRatio",
+    "observedValue": 1.1,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Razón ácida",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.liquidityZone",
+    "observedValue": 1,
+    "thresholdValue": "zona 1: current >= 1 y quick >= 0.8; zona 3: current < 0.8 o quick < 0.5",
+    "interpretation": "Zona 1: liquidez saludable",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "FND-01.observedAt",
+    "observedValue": "2026-09-30T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de OBTENCIÓN del dato (no es su fecha de publicación)"
+   },
+   {
+    "metric": "FND-01.publishedAt",
+    "observedValue": "2026-09-15T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Fecha de PUBLICACIÓN del dato por la fuente; sin ella la frescura por fuente no es evaluable"
+   },
+   {
+    "metric": "FND-01.periodEnd",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Fin del PERÍODO financiero al que se refiere el dato (informativo)"
+   },
+   {
+    "metric": "FND-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | RETRIEVAL",
+    "interpretation": "La antigüedad se mide desde la publicación"
+   },
+   {
+    "metric": "FND-01.ageSeconds",
+    "observedValue": 4622400,
+    "thresholdValue": "<= 10368000",
+    "interpretation": "Antigüedad al corte asOf",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "FND-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/FUNDAMENTAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "FND-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "FND-02.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-02 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-03.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-03 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-04.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-04 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-02.revenueGrowthYoY",
+    "observedValue": 0.08,
+    "thresholdValue": "informativo",
+    "interpretation": "Crecimiento de ingresos; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-03.peRatio",
+    "observedValue": 18,
+    "thresholdValue": "informativo",
+    "interpretation": "Múltiplo P/E opcional; sin umbral aprobado, no determina PASS/FAIL"
+   }
+  ]
+ },
+ "FND CSP sobreendeudado": {
+  "coreId": "FUNDAMENTAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "CASH_SECURED_PUT",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "FAIL",
+  "signal": "NONE",
+  "score": 0.32666666666666666,
+  "confidence": 0.5541666666666667,
+  "explanation": "FAIL: datos completos pero al menos una regla fundamental incumple.",
+  "limitations": [
+   "Los ratios contables (EPS, D/E, Current/Quick) son indicadores estáticos de balances pasados y no constituyen garantías de solvencia futura, dictámenes de quiebra legal ni certificaciones crediticias.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados."
+  ],
+  "evidence": [
+   {
+    "metric": "FND-02.eps",
+    "observedValue": 2.5,
+    "thresholdValue": "> 0",
+    "interpretation": "EPS positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-02.operatingMargin",
+    "observedValue": 0.15,
+    "thresholdValue": "> 0",
+    "interpretation": "Margen operativo positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-03.debtToEquity",
+    "observedValue": 2.5,
+    "thresholdValue": "<= 2",
+    "interpretation": "D/E excede el umbral; CSP no admite excepciones",
+    "outcome": "FAIL"
+   },
+   {
+    "metric": "FND-04.currentRatio",
+    "observedValue": 1.5,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Activos circulantes / pasivos circulantes",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.quickRatio",
+    "observedValue": 1.1,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Razón ácida",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.liquidityZone",
+    "observedValue": 1,
+    "thresholdValue": "zona 1: current >= 1 y quick >= 0.8; zona 3: current < 0.8 o quick < 0.5",
+    "interpretation": "Zona 1: liquidez saludable",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "FND-01.observedAt",
+    "observedValue": "2026-09-30T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de OBTENCIÓN del dato (no es su fecha de publicación)"
+   },
+   {
+    "metric": "FND-01.publishedAt",
+    "observedValue": "2026-09-15T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Fecha de PUBLICACIÓN del dato por la fuente; sin ella la frescura por fuente no es evaluable"
+   },
+   {
+    "metric": "FND-01.periodEnd",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Fin del PERÍODO financiero al que se refiere el dato (informativo)"
+   },
+   {
+    "metric": "FND-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | RETRIEVAL",
+    "interpretation": "La antigüedad se mide desde la publicación"
+   },
+   {
+    "metric": "FND-01.ageSeconds",
+    "observedValue": 4622400,
+    "thresholdValue": "<= 10368000",
+    "interpretation": "Antigüedad al corte asOf",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "FND-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/FUNDAMENTAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "FND-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "FND-02.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-02 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-03.outcome",
+    "observedValue": "FAIL",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-03 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-04.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-04 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-02.revenueGrowthYoY",
+    "observedValue": 0.08,
+    "thresholdValue": "informativo",
+    "interpretation": "Crecimiento de ingresos; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-03.peRatio",
+    "observedValue": 18,
+    "thresholdValue": "informativo",
+    "interpretation": "Múltiplo P/E opcional; sin umbral aprobado, no determina PASS/FAIL"
+   }
+  ]
+ },
+ "FND sin política": {
+  "coreId": "FUNDAMENTAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "CASH_SECURED_PUT",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "UNAVAILABLE",
+  "signal": "NONE",
+  "score": 0,
+  "confidence": 0,
+  "explanation": "UNAVAILABLE: datos o política insuficientes, inválidos u obsoletos; revisar evidencia y limitaciones. Reglas determinadas: FND-02=PASS, FND-03=UNAVAILABLE, FND-04=UNAVAILABLE (resultado parcial, no es un veredicto global).",
+  "limitations": [
+   "Los ratios contables (EPS, D/E, Current/Quick) son indicadores estáticos de balances pasados y no constituyen garantías de solvencia futura, dictámenes de quiebra legal ni certificaciones crediticias.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados."
+  ],
+  "evidence": [
+   {
+    "metric": "FND-02.eps",
+    "observedValue": 2.5,
+    "thresholdValue": "> 0",
+    "interpretation": "EPS positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-02.operatingMargin",
+    "observedValue": 0.15,
+    "thresholdValue": "> 0",
+    "interpretation": "Margen operativo positivo",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "FND-03.debtToEquity",
+    "observedValue": "NO_POLICY_SUPPLIED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "No se suministró una política explícita aprobada para este umbral",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "FND-04.currentRatio",
+    "observedValue": 1.5,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Activos circulantes / pasivos circulantes",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.quickRatio",
+    "observedValue": 1.1,
+    "thresholdValue": "zone thresholds",
+    "interpretation": "Razón ácida",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "FND-04.policy.minCurrentRatio",
+    "observedValue": "NO_POLICY_SUPPLIED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "No se suministró una política explícita aprobada para este umbral",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "FND-04.policy.minQuickRatio",
+    "observedValue": "NO_POLICY_SUPPLIED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "No se suministró una política explícita aprobada para este umbral",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "FND-04.policy.vetoCurrentRatio",
+    "observedValue": "NO_POLICY_SUPPLIED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "No se suministró una política explícita aprobada para este umbral",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "FND-04.policy.vetoQuickRatio",
+    "observedValue": "NO_POLICY_SUPPLIED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "No se suministró una política explícita aprobada para este umbral",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "FND-01.maxObservationAgeSeconds",
+    "observedValue": "NO_POLICY_SUPPLIED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "No se suministró una política explícita aprobada para este umbral",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "FND-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "FND-01.observedAt",
+    "observedValue": "2026-09-30T00:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de OBTENCIÓN del dato (no es su fecha de publicación)"
+   },
+   {
+    "metric": "FND-01.publishedAt",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Fecha de PUBLICACIÓN del dato por la fuente; sin ella la frescura por fuente no es evaluable"
+   },
+   {
+    "metric": "FND-01.periodEnd",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Fin del PERÍODO financiero al que se refiere el dato (informativo)"
+   },
+   {
+    "metric": "FND-01.freshnessBasis",
+    "observedValue": "RETRIEVAL",
+    "thresholdValue": "SOURCE_DATES | RETRIEVAL",
+    "interpretation": "La antigüedad se mide desde la obtención (heredado)"
+   },
+   {
+    "metric": "FND-01.ageSeconds",
+    "observedValue": 3326400,
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "Antigüedad al corte asOf",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "FND-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "FND-01.policyId",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "FND-01.approvalRef",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "FND-02.outcome",
+    "observedValue": "PASS",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-02 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-03.outcome",
+    "observedValue": "UNAVAILABLE",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-03 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-04.outcome",
+    "observedValue": "UNAVAILABLE",
+    "thresholdValue": "PASS | FAIL | UNAVAILABLE",
+    "interpretation": "Resultado de la regla FND-04 por sí sola; no equivale al veredicto global del core"
+   },
+   {
+    "metric": "FND-02.revenueGrowthYoY",
+    "observedValue": 0.08,
+    "thresholdValue": "informativo",
+    "interpretation": "Crecimiento de ingresos; sin umbral aprobado, no determina PASS/FAIL"
+   },
+   {
+    "metric": "FND-03.peRatio",
+    "observedValue": 18,
+    "thresholdValue": "informativo",
+    "interpretation": "Múltiplo P/E opcional; sin umbral aprobado, no determina PASS/FAIL"
+   }
+  ]
+ },
+ "INS CSP": {
+  "coreId": "INSTITUCIONAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "CASH_SECURED_PUT",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "UNAVAILABLE",
+  "signal": "NONE",
+  "score": 0,
+  "confidence": 0,
+  "explanation": "UNAVAILABLE: datos o política insuficientes, inválidos u obsoletos; revisar evidencia y limitaciones.",
+  "limitations": [
+   "El Put/Call Ratio y la concentración de Open Interest describen la distribución transaccional en derivados públicos y no constituyen pruebas definitivas de flujos institucionales privados ni de ausencia de manipulación de mercado.",
+   "El modelo de Max Pain es una aproximación teórica de liquidación en vencimiento y no representa una fuerza gravitatoria certera ni una predicción garantizada sobre el precio spot futuro.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados. No se simulan flujos dark pool ni órdenes institucionales sin datos verificables.",
+   "La sesión bursátil de referencia se resuelve con el horario regular de Nueva York y SIN calendario de festivos ni cierres anticipados: un festivo entre semana puede señalar como referencia un día sin sesión, y en una jornada de medio día el mercado se declara abierto después de su cierre real.",
+   "market.quoteAsOf: STALE_DATA — Fuera de sesión solo es válida la cotización de la última sesión cerrada (2026-11-06); la recibida es de 2026-11-07"
+  ],
+  "evidence": [
+   {
+    "metric": "PCR_VOLUME",
+    "observedValue": 0.9,
+    "thresholdValue": 1.3,
+    "interpretation": "Put/Call Ratio de volumen",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "PCR_OPEN_INTEREST",
+    "observedValue": 1,
+    "thresholdValue": 1.3,
+    "interpretation": "Put/Call Ratio de Open Interest (informativo)",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "INS-05.selectedStrikeVsMaxPain",
+    "observedValue": 95,
+    "thresholdValue": "<= 100",
+    "interpretation": "Strike de la put en o bajo Max Pain",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "INS-05.pcrVolume",
+    "observedValue": 0.9,
+    "thresholdValue": "<= 1.3",
+    "interpretation": "PCR de volumen dentro del umbral aprobado",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "INS-04.unusualVolumeRatio",
+    "observedValue": 1.9,
+    "thresholdValue": 2,
+    "interpretation": "Volumen de opciones en rango normal",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "INS-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "INS-01.observedAt",
+    "observedValue": "2026-11-07T11:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de CAPTURA de la cadena (no prueba que el dato subyacente sea reciente)"
+   },
+   {
+    "metric": "INS-01.quoteAsOf",
+    "observedValue": "2026-11-07T11:30:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Cotización intradía fechada por la fuente"
+   },
+   {
+    "metric": "INS-01.openInterestDate",
+    "observedValue": "2026-11-06",
+    "thresholdValue": "<= market date of asOf",
+    "interpretation": "Fecha OFICIAL del interés abierto (último cierre disponible); no se somete a la regla intradía"
+   },
+   {
+    "metric": "INS-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | CAPTURE",
+    "interpretation": "La antigüedad se mide desde la cotización fechada por la fuente"
+   },
+   {
+    "metric": "INS-13.referenceSession",
+    "observedValue": "2026-11-06",
+    "thresholdValue": "última sesión regular en o antes de asOf",
+    "interpretation": "Sesión bursátil de referencia al corte asOf"
+   },
+   {
+    "metric": "INS-13.marketState",
+    "observedValue": "CLOSED",
+    "thresholdValue": "OPEN | CLOSED",
+    "interpretation": "Sesión regular cerrada en el corte"
+   },
+   {
+    "metric": "INS-01.ageSeconds",
+    "observedValue": 0,
+    "thresholdValue": "NOT_APPLICABLE_OUT_OF_SESSION",
+    "interpretation": "Antigüedad desde el cierre de la sesión de referencia. El límite intradía no se aplica fuera de sesión",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "INS-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "INS-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/INSTITUCIONAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "INS-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "INS-01.expirationDate",
+    "observedValue": "2026-12-18",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Vencimiento único evaluado"
+   },
+   {
+    "metric": "INS-01.spotPrice",
+    "observedValue": 100,
+    "thresholdValue": "> 0",
+    "interpretation": "Precio spot del snapshot"
+   },
+   {
+    "metric": "INS-01.strikeCount",
+    "observedValue": 3,
+    "thresholdValue": ">= 3",
+    "interpretation": "Strikes con Open Interest"
+   },
+   {
+    "metric": "INS-08.oiCoverage",
+    "observedValue": "3/3 strikes utilizables; 6/6 contratos con interés abierto publicado",
+    "thresholdValue": ">= 0.4 de strikes utilizables",
+    "interpretation": "Universo sobre el que se construyen Max Pain y el PCR de interés abierto; lo no publicado no se cuenta como cero"
+   },
+   {
+    "metric": "INS-14.volumeSession",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "sesión de mayor cobertura publicada en la ventana, no posterior al corte; a igualdad, la más reciente",
+    "interpretation": "Única sesión de la que proceden todas las barras del agregado de volumen; puede no ser la sesión de referencia"
+   },
+   {
+    "metric": "INS-08.volumeCoverage",
+    "observedValue": "6/6 contratos con barra de la sesión declarada",
+    "thresholdValue": ">= 0.4 de contratos",
+    "interpretation": "Universo del PCR de volumen, independiente de la cobertura de interés abierto"
+   },
+   {
+    "metric": "INS-03.maxPainStrike",
+    "observedValue": 100,
+    "thresholdValue": "minimum cash loss",
+    "interpretation": "Strike de pérdida acumulada mínima"
+   },
+   {
+    "metric": "INS-03.cashLoss",
+    "observedValue": 2000,
+    "thresholdValue": "sum(OI x intrinsic value)",
+    "interpretation": "Pérdida teórica acumulada en Max Pain"
+   },
+   {
+    "metric": "INS-11.sessionCoverage",
+    "observedValue": "NOT_DECLARED",
+    "thresholdValue": ">= 0.4 de las sesiones solicitadas",
+    "interpretation": "Universo real de la línea base de INS-04; lo no publicado no se cuenta como volumen cero"
+   },
+   {
+    "metric": "INS-11.baselineAverage",
+    "observedValue": 10000,
+    "thresholdValue": "media sobre las sesiones publicadas",
+    "interpretation": "Media del volumen diario del contrato sobre el universo declarado en INS-11.sessionCoverage, no necesariamente 20 sesiones"
+   },
+   {
+    "metric": "INS-12.completeness",
+    "observedValue": "5/5 familias de métricas calculadas",
+    "thresholdValue": "recuento observado, no umbral de política",
+    "interpretation": "Completitud observada que escala la confianza junto a la frescura; un veredicto con menos familias calculadas pesa menos"
+   },
+   {
+    "metric": "INS-04.scope",
+    "observedValue": "PER_CONTRACT",
+    "thresholdValue": "numerator and denominator of the same contract",
+    "interpretation": "Volumen de la sesión del contrato OCC seleccionado frente a su propia media sobre las sesiones declaradas en INS-11.sessionCoverage; alerta de actividad, no señal direccional ni probabilidad de ganancia"
+   },
+   {
+    "metric": "INS-04.sessionStatus",
+    "observedValue": "PROVISIONAL",
+    "thresholdValue": "FINAL after the regular close",
+    "interpretation": "Sesión abierta: el volumen es parcial y la razón es PROVISIONAL"
+   },
+   {
+    "metric": "INS-04.alert",
+    "observedValue": "PROVISIONAL_INCONCLUSIVE",
+    "thresholdValue": "alert when ratio >= threshold",
+    "interpretation": "Razón provisional por debajo del umbral: no se concluye volumen normal con un dato parcial"
+   },
+   {
+    "metric": "INS-01.issue.market.quoteAsOf",
+    "observedValue": "STALE_DATA",
+    "thresholdValue": "required valid input",
+    "interpretation": "Fuera de sesión solo es válida la cotización de la última sesión cerrada (2026-11-06); la recibida es de 2026-11-07"
+   }
+  ]
+ },
+ "INS CC": {
+  "coreId": "INSTITUCIONAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "COVERED_CALL",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "UNAVAILABLE",
+  "signal": "NONE",
+  "score": 0,
+  "confidence": 0,
+  "explanation": "UNAVAILABLE: datos o política insuficientes, inválidos u obsoletos; revisar evidencia y limitaciones.",
+  "limitations": [
+   "El Put/Call Ratio y la concentración de Open Interest describen la distribución transaccional en derivados públicos y no constituyen pruebas definitivas de flujos institucionales privados ni de ausencia de manipulación de mercado.",
+   "El modelo de Max Pain es una aproximación teórica de liquidación en vencimiento y no representa una fuerza gravitatoria certera ni una predicción garantizada sobre el precio spot futuro.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados. No se simulan flujos dark pool ni órdenes institucionales sin datos verificables.",
+   "La sesión bursátil de referencia se resuelve con el horario regular de Nueva York y SIN calendario de festivos ni cierres anticipados: un festivo entre semana puede señalar como referencia un día sin sesión, y en una jornada de medio día el mercado se declara abierto después de su cierre real.",
+   "market.quoteAsOf: STALE_DATA — Fuera de sesión solo es válida la cotización de la última sesión cerrada (2026-11-06); la recibida es de 2026-11-07"
+  ],
+  "evidence": [
+   {
+    "metric": "PCR_VOLUME",
+    "observedValue": 0.9,
+    "thresholdValue": 1.3,
+    "interpretation": "Put/Call Ratio de volumen",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "PCR_OPEN_INTEREST",
+    "observedValue": 1,
+    "thresholdValue": 1.3,
+    "interpretation": "Put/Call Ratio de Open Interest (informativo)",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "INS-05.selectedStrikeVsMaxPain",
+    "observedValue": 95,
+    "thresholdValue": ">= 100",
+    "interpretation": "Strike de la call bajo Max Pain: requiere barrera de Call OI",
+    "outcome": "FAIL"
+   },
+   {
+    "metric": "INS-05.callOiBarrierConcentration",
+    "observedValue": 0,
+    "thresholdValue": 0.25,
+    "interpretation": "Sin barrera: no hay strikes listados entre spot 100 y strike seleccionado 95",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "INS-04.unusualVolumeRatio",
+    "observedValue": 1.9,
+    "thresholdValue": 2,
+    "interpretation": "Volumen de opciones en rango normal",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "INS-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "INS-01.observedAt",
+    "observedValue": "2026-11-07T11:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de CAPTURA de la cadena (no prueba que el dato subyacente sea reciente)"
+   },
+   {
+    "metric": "INS-01.quoteAsOf",
+    "observedValue": "2026-11-07T11:30:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Cotización intradía fechada por la fuente"
+   },
+   {
+    "metric": "INS-01.openInterestDate",
+    "observedValue": "2026-11-06",
+    "thresholdValue": "<= market date of asOf",
+    "interpretation": "Fecha OFICIAL del interés abierto (último cierre disponible); no se somete a la regla intradía"
+   },
+   {
+    "metric": "INS-01.freshnessBasis",
+    "observedValue": "SOURCE_DATES",
+    "thresholdValue": "SOURCE_DATES | CAPTURE",
+    "interpretation": "La antigüedad se mide desde la cotización fechada por la fuente"
+   },
+   {
+    "metric": "INS-13.referenceSession",
+    "observedValue": "2026-11-06",
+    "thresholdValue": "última sesión regular en o antes de asOf",
+    "interpretation": "Sesión bursátil de referencia al corte asOf"
+   },
+   {
+    "metric": "INS-13.marketState",
+    "observedValue": "CLOSED",
+    "thresholdValue": "OPEN | CLOSED",
+    "interpretation": "Sesión regular cerrada en el corte"
+   },
+   {
+    "metric": "INS-01.ageSeconds",
+    "observedValue": 0,
+    "thresholdValue": "NOT_APPLICABLE_OUT_OF_SESSION",
+    "interpretation": "Antigüedad desde el cierre de la sesión de referencia. El límite intradía no se aplica fuera de sesión",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "INS-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "INS-01.policyId",
+    "observedValue": "SIXSEVEN-C05-ACADEMIC-EXPERIMENTAL/INSTITUCIONAL@1.2.0",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "INS-01.approvalRef",
+    "observedValue": "DECISION-RESPONSABLE-2026-11-24 (decisión del responsable del Change que autoriza la versión 1.2.0, SIN mensaje de coordinación a diferencia de 1.0.0 y 1.1.0; base COORD-C05-1.1.0-2026-11-18 y COORD-FASE5-2026-11-12; ID permanente pendiente; aprobación académica experimental)",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "INS-01.expirationDate",
+    "observedValue": "2026-12-18",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Vencimiento único evaluado"
+   },
+   {
+    "metric": "INS-01.spotPrice",
+    "observedValue": 100,
+    "thresholdValue": "> 0",
+    "interpretation": "Precio spot del snapshot"
+   },
+   {
+    "metric": "INS-01.strikeCount",
+    "observedValue": 3,
+    "thresholdValue": ">= 3",
+    "interpretation": "Strikes con Open Interest"
+   },
+   {
+    "metric": "INS-08.oiCoverage",
+    "observedValue": "3/3 strikes utilizables; 6/6 contratos con interés abierto publicado",
+    "thresholdValue": ">= 0.4 de strikes utilizables",
+    "interpretation": "Universo sobre el que se construyen Max Pain y el PCR de interés abierto; lo no publicado no se cuenta como cero"
+   },
+   {
+    "metric": "INS-14.volumeSession",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "sesión de mayor cobertura publicada en la ventana, no posterior al corte; a igualdad, la más reciente",
+    "interpretation": "Única sesión de la que proceden todas las barras del agregado de volumen; puede no ser la sesión de referencia"
+   },
+   {
+    "metric": "INS-08.volumeCoverage",
+    "observedValue": "6/6 contratos con barra de la sesión declarada",
+    "thresholdValue": ">= 0.4 de contratos",
+    "interpretation": "Universo del PCR de volumen, independiente de la cobertura de interés abierto"
+   },
+   {
+    "metric": "INS-03.maxPainStrike",
+    "observedValue": 100,
+    "thresholdValue": "minimum cash loss",
+    "interpretation": "Strike de pérdida acumulada mínima"
+   },
+   {
+    "metric": "INS-03.cashLoss",
+    "observedValue": 2000,
+    "thresholdValue": "sum(OI x intrinsic value)",
+    "interpretation": "Pérdida teórica acumulada en Max Pain"
+   },
+   {
+    "metric": "INS-11.sessionCoverage",
+    "observedValue": "NOT_DECLARED",
+    "thresholdValue": ">= 0.4 de las sesiones solicitadas",
+    "interpretation": "Universo real de la línea base de INS-04; lo no publicado no se cuenta como volumen cero"
+   },
+   {
+    "metric": "INS-11.baselineAverage",
+    "observedValue": 10000,
+    "thresholdValue": "media sobre las sesiones publicadas",
+    "interpretation": "Media del volumen diario del contrato sobre el universo declarado en INS-11.sessionCoverage, no necesariamente 20 sesiones"
+   },
+   {
+    "metric": "INS-12.completeness",
+    "observedValue": "5/5 familias de métricas calculadas",
+    "thresholdValue": "recuento observado, no umbral de política",
+    "interpretation": "Completitud observada que escala la confianza junto a la frescura; un veredicto con menos familias calculadas pesa menos"
+   },
+   {
+    "metric": "INS-04.scope",
+    "observedValue": "PER_CONTRACT",
+    "thresholdValue": "numerator and denominator of the same contract",
+    "interpretation": "Volumen de la sesión del contrato OCC seleccionado frente a su propia media sobre las sesiones declaradas en INS-11.sessionCoverage; alerta de actividad, no señal direccional ni probabilidad de ganancia"
+   },
+   {
+    "metric": "INS-04.sessionStatus",
+    "observedValue": "PROVISIONAL",
+    "thresholdValue": "FINAL after the regular close",
+    "interpretation": "Sesión abierta: el volumen es parcial y la razón es PROVISIONAL"
+   },
+   {
+    "metric": "INS-04.alert",
+    "observedValue": "PROVISIONAL_INCONCLUSIVE",
+    "thresholdValue": "alert when ratio >= threshold",
+    "interpretation": "Razón provisional por debajo del umbral: no se concluye volumen normal con un dato parcial"
+   },
+   {
+    "metric": "INS-01.issue.market.quoteAsOf",
+    "observedValue": "STALE_DATA",
+    "thresholdValue": "required valid input",
+    "interpretation": "Fuera de sesión solo es válida la cotización de la última sesión cerrada (2026-11-06); la recibida es de 2026-11-07"
+   }
+  ]
+ },
+ "INS sin política": {
+  "coreId": "INSTITUCIONAL",
+  "version": "1.0.0",
+  "symbol": "TEST",
+  "strategy": "CASH_SECURED_PUT",
+  "timeframe": "1D",
+  "evaluatedAt": "2026-11-07T12:01:00.000Z",
+  "asOf": "2026-11-07T12:00:00.000Z",
+  "source": "FIXTURE",
+  "freshnessSeconds": 60,
+  "status": "UNAVAILABLE",
+  "signal": "NONE",
+  "score": 0,
+  "confidence": 0,
+  "explanation": "UNAVAILABLE: datos o política insuficientes, inválidos u obsoletos; revisar evidencia y limitaciones.",
+  "limitations": [
+   "El Put/Call Ratio y la concentración de Open Interest describen la distribución transaccional en derivados públicos y no constituyen pruebas definitivas de flujos institucionales privados ni de ausencia de manipulación de mercado.",
+   "El modelo de Max Pain es una aproximación teórica de liquidación en vencimiento y no representa una fuerza gravitatoria certera ni una predicción garantizada sobre el precio spot futuro.",
+   "Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.",
+   "Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados. No se simulan flujos dark pool ni órdenes institucionales sin datos verificables.",
+   "La sesión bursátil de referencia se resuelve con el horario regular de Nueva York y SIN calendario de festivos ni cierres anticipados: un festivo entre semana puede señalar como referencia un día sin sesión, y en una jornada de medio día el mercado se declara abierto después de su cierre real."
+  ],
+  "evidence": [
+   {
+    "metric": "PCR_VOLUME.coverage",
+    "observedValue": "6/6",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "La política aprobada no declara la cobertura mínima de esta métrica; no se asume ningún valor",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "PCR_OPEN_INTEREST",
+    "observedValue": 1,
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "Put/Call Ratio de Open Interest (informativo)",
+    "outcome": "NOT_APPLICABLE"
+   },
+   {
+    "metric": "INS-05.selectedStrikeVsMaxPain",
+    "observedValue": 95,
+    "thresholdValue": "<= 100",
+    "interpretation": "Strike de la put en o bajo Max Pain",
+    "outcome": "PASS"
+   },
+   {
+    "metric": "INS-05.pcrVolume",
+    "observedValue": "INSUFFICIENT_OPTION_VOLUME",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "PCR de volumen no calculable",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "INS-04.unusualVolumeRatio",
+    "observedValue": 1.9,
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "Razón calculada; no se suministró un umbral aprobado, por lo que no se emite alerta",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "PCR_OI.coverage",
+    "observedValue": "3/3",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "La política aprobada no declara la cobertura mínima de esta métrica; no se asume ningún valor",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "INS-01.maxObservationAgeSeconds",
+    "observedValue": "NO_POLICY_SUPPLIED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "No se suministró una política explícita aprobada para este umbral",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "INS-01.asOf",
+    "observedValue": "2026-11-07T12:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:01:00.000Z",
+    "interpretation": "Corte del snapshot; no se consulta el reloj del sistema"
+   },
+   {
+    "metric": "INS-01.observedAt",
+    "observedValue": "2026-11-07T11:00:00.000Z",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Instante de CAPTURA de la cadena (no prueba que el dato subyacente sea reciente)"
+   },
+   {
+    "metric": "INS-01.quoteAsOf",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "<= 2026-11-07T12:00:00.000Z",
+    "interpretation": "Cotización intradía fechada por la fuente"
+   },
+   {
+    "metric": "INS-01.openInterestDate",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "<= market date of asOf",
+    "interpretation": "Fecha OFICIAL del interés abierto (último cierre disponible); no se somete a la regla intradía"
+   },
+   {
+    "metric": "INS-01.freshnessBasis",
+    "observedValue": "CAPTURE",
+    "thresholdValue": "SOURCE_DATES | CAPTURE",
+    "interpretation": "La antigüedad se mide desde la captura (heredado)"
+   },
+   {
+    "metric": "INS-13.referenceSession",
+    "observedValue": "2026-11-06",
+    "thresholdValue": "última sesión regular en o antes de asOf",
+    "interpretation": "Sesión bursátil de referencia al corte asOf"
+   },
+   {
+    "metric": "INS-13.marketState",
+    "observedValue": "CLOSED",
+    "thresholdValue": "OPEN | CLOSED",
+    "interpretation": "Sesión regular cerrada en el corte"
+   },
+   {
+    "metric": "INS-01.ageSeconds",
+    "observedValue": 3600,
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "Antigüedad de la captura al corte asOf",
+    "outcome": "UNAVAILABLE"
+   },
+   {
+    "metric": "INS-01.source",
+    "observedValue": "FIXTURE",
+    "thresholdValue": "explicit source",
+    "interpretation": "Procedencia del snapshot"
+   },
+   {
+    "metric": "INS-01.policyId",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "explicit approved policy",
+    "interpretation": "Política suministrada por el llamador"
+   },
+   {
+    "metric": "INS-01.approvalRef",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "approval reference",
+    "interpretation": "Referencia de aprobación; el evaluador offline no puede autenticarla"
+   },
+   {
+    "metric": "INS-01.expirationDate",
+    "observedValue": "2026-12-18",
+    "thresholdValue": "YYYY-MM-DD",
+    "interpretation": "Vencimiento único evaluado"
+   },
+   {
+    "metric": "INS-01.spotPrice",
+    "observedValue": 100,
+    "thresholdValue": "> 0",
+    "interpretation": "Precio spot del snapshot"
+   },
+   {
+    "metric": "INS-01.strikeCount",
+    "observedValue": 3,
+    "thresholdValue": ">= 3",
+    "interpretation": "Strikes con Open Interest"
+   },
+   {
+    "metric": "INS-08.oiCoverage",
+    "observedValue": "3/3 strikes utilizables; 6/6 contratos con interés abierto publicado",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "Universo sobre el que se construyen Max Pain y el PCR de interés abierto; lo no publicado no se cuenta como cero"
+   },
+   {
+    "metric": "INS-14.volumeSession",
+    "observedValue": "NOT_PROVIDED",
+    "thresholdValue": "sesión de mayor cobertura publicada en la ventana, no posterior al corte; a igualdad, la más reciente",
+    "interpretation": "Única sesión de la que proceden todas las barras del agregado de volumen; puede no ser la sesión de referencia"
+   },
+   {
+    "metric": "INS-08.volumeCoverage",
+    "observedValue": "6/6 contratos con barra de la sesión declarada",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "Universo del PCR de volumen, independiente de la cobertura de interés abierto"
+   },
+   {
+    "metric": "INS-03.maxPainStrike",
+    "observedValue": 100,
+    "thresholdValue": "minimum cash loss",
+    "interpretation": "Strike de pérdida acumulada mínima"
+   },
+   {
+    "metric": "INS-03.cashLoss",
+    "observedValue": 2000,
+    "thresholdValue": "sum(OI x intrinsic value)",
+    "interpretation": "Pérdida teórica acumulada en Max Pain"
+   },
+   {
+    "metric": "INS-11.sessionCoverage",
+    "observedValue": "NOT_DECLARED",
+    "thresholdValue": "EXPLICIT_APPROVED_POLICY_REQUIRED",
+    "interpretation": "Universo real de la línea base de INS-04; lo no publicado no se cuenta como volumen cero"
+   },
+   {
+    "metric": "INS-11.baselineAverage",
+    "observedValue": 10000,
+    "thresholdValue": "media sobre las sesiones publicadas",
+    "interpretation": "Media del volumen diario del contrato sobre el universo declarado en INS-11.sessionCoverage, no necesariamente 20 sesiones"
+   },
+   {
+    "metric": "INS-12.completeness",
+    "observedValue": "2/5 familias de métricas calculadas",
+    "thresholdValue": "recuento observado, no umbral de política",
+    "interpretation": "Completitud observada que escala la confianza junto a la frescura; un veredicto con menos familias calculadas pesa menos"
+   },
+   {
+    "metric": "INS-04.scope",
+    "observedValue": "PER_CONTRACT",
+    "thresholdValue": "numerator and denominator of the same contract",
+    "interpretation": "Volumen de la sesión del contrato OCC seleccionado frente a su propia media sobre las sesiones declaradas en INS-11.sessionCoverage; alerta de actividad, no señal direccional ni probabilidad de ganancia"
+   }
+  ]
+ }
+}

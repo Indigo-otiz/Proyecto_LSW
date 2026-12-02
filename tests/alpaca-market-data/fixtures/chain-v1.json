@@ -1,0 +1,1 @@
+{"snapshots":{"SPY270101C00100000":{"latestQuote":{"bp":1,"ap":2,"t":"2026-01-01T00:00:00.123456789Z"},"impliedVolatility":0.25,"greeks":{"delta":0.5}},"SPY270101P00110000":{"latestQuote":{"bp":2,"ap":3,"t":"2026-01-01T00:00:00.500000000Z"}}},"next_page_token":null}

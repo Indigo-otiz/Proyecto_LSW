@@ -1,0 +1,24 @@
+{
+  "store": "postgres",
+  "origin": "Configuracion general observada en Supabase Inversions_LSW (solo lectura). Solo metadatos publicos; sin credenciales.",
+  "providers": [
+    { "id": "11111111-1111-4111-8111-000000000001", "code": "WEBULL", "displayName": "Webull OpenAPI", "enabled": false, "adapterKey": "webull-adapter", "capabilities": ["QUOTE", "OPTION_CHAIN", "GREEKS"] },
+    { "id": "11111111-1111-4111-8111-000000000002", "code": "ALPACA", "displayName": "Alpaca Market Data", "enabled": true, "adapterKey": "alpaca-adapter", "capabilities": ["QUOTE", "OPTION_CHAIN", "BARS", "NEWS", "OPTION_VOLUME_HISTORY", "CONTRACT"] },
+    { "id": "11111111-1111-4111-8111-000000000003", "code": "YAHOO_FINANCE", "displayName": "Yahoo Finance", "enabled": true, "adapterKey": "yahoo-adapter", "capabilities": ["QUOTE", "OPTION_CHAIN"] },
+    { "id": "11111111-1111-4111-8111-000000000004", "code": "FINNHUB", "displayName": "Finnhub", "enabled": true, "adapterKey": "finnhub-adapter", "capabilities": ["FUNDAMENTALS", "CORPORATE_ACTIONS", "QUOTE", "NEWS"] },
+    { "id": "11111111-1111-4111-8111-000000000005", "code": "TRADIER", "displayName": "Tradier", "enabled": true, "adapterKey": "tradier-adapter", "capabilities": ["OPTION_VOLUME_HISTORY"] },
+    { "id": "11111111-1111-4111-8111-000000000006", "code": "SEC_EDGAR", "displayName": "SEC EDGAR (Métricas Fundamentales)", "enabled": true, "adapterKey": "sec-edgar-adapter", "capabilities": ["FUNDAMENTALS"], "connectionConfig": { "authType": "PUBLIC_NO_AUTH" } },
+    { "id": "11111111-1111-4111-8111-000000000007", "code": "FRED", "displayName": "FRED (Federal Reserve Economic Data)", "enabled": true, "adapterKey": "fred-adapter", "capabilities": ["MACRO_SERIES"], "connectionConfig": { "authType": "API_KEY" } }
+  ],
+  "defaults": [
+    { "capability": "BARS", "provider": "ALPACA" },
+    { "capability": "CONTRACT", "provider": "ALPACA" },
+    { "capability": "CORPORATE_ACTIONS", "provider": "FINNHUB" },
+    { "capability": "FUNDAMENTALS", "provider": "FINNHUB" },
+    { "capability": "MACRO_SERIES", "provider": "FRED" },
+    { "capability": "NEWS", "provider": "ALPACA" },
+    { "capability": "OPTION_CHAIN", "provider": "ALPACA" },
+    { "capability": "OPTION_VOLUME_HISTORY", "provider": "ALPACA" },
+    { "capability": "QUOTE", "provider": "ALPACA" }
+  ]
+}

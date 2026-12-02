@@ -1,0 +1,21 @@
+/* v2-bui-pantalla-acceso: estilos de integración del arte aprobado (src/components/auth/approved/, bytes intactos).
+   Solo contenedor: no cambia colores, geometría, composición ni tiempos del recurso. */
+
+/* La región decorativa contiene el fondo extendido del SVG (rects de ±3000 unidades). */
+.login-visual__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* VID-06 / ACX-03: el dibujo declara «Inter»; la fuente local del proyecto se llama «Inter Variable».
+   Una regla CSS prevalece sobre el atributo de presentación font-family sin editar el SVG. */
+.login-visual .ss-root text {
+  font-family: var(--login-visual-font);
+}
+
+/* ACX-04: pausa real sobre la misma instancia; reanudar continúa desde el instante detenido. */
+.login-visual[data-paused='true'] .ss-root,
+.login-visual[data-paused='true'] .ss-root * {
+  animation-play-state: paused !important;
+}

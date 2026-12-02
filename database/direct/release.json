@@ -1,0 +1,17 @@
+{
+  "product": "SIXSEVEN",
+  "packageVersion": "1.0.0",
+  "manifestSha256": "0faa567ec3daddf82ecb90d345e60397a9d0a68454b8f321aee397b47c09452f",
+  "files": [
+    {
+      "name": "sixseven-postgres.sql",
+      "bytes": 61495,
+      "sha256": "92045c09143833f6fbf8da7054f32871cad6301c509959d0294416145d80a1af"
+    },
+    {
+      "name": "sixseven-mongodb.js",
+      "bytes": 38567,
+      "sha256": "224a20397c4072fd1fb5a4d62d781de054a3bc259db5a7483f79b75d10e1cb6f"
+    }
+  ]
+}
