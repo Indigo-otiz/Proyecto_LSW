@@ -461,3 +461,11 @@ Resultados observados con el Camino B (bases locales nuevas): el script de Postg
 Esta guía documenta exclusivamente el instalador definitivo y los scripts directos equivalentes. No hay procedimiento de migración desde bases anteriores, ni de respaldo, ni de reversión. Ni el instalador ni los scripts acreditan la seguridad de producción ni el funcionamiento de servicios externos.
 
 **Limitaciones de `npm run dev` (Windows):** la detención usa `taskkill /T /F` (terminación forzada, no ordenada). La limpieza de los descendientes de segundo nivel cuyo proceso padre ya terminó se intenta, pero **no es una garantía absoluta**: tras una interrupción anómala compruebe que los puertos 3000 y 5173 (o el de `--ui-port`) quedaron libres. Detalle en [configuración](docs/configuracion.md). macOS no está verificado.
+
+## Recursos complementarios de instalación
+
+En la siguiente carpeta se encuentran los videos explicativos y los recursos complementarios para la instalación, configuración y utilización de SIXSEVEN.
+
+[Consultar videos y recursos de instalación en Google Drive](https://drive.google.com/drive/folders/1FpWGxiZuISBVVSexnh5fNt4ahuA6rLYx?usp=sharing)
+
+Esta carpeta será un recurso complementario que contendrá los videos explicativos y los scripts directos de instalación.
