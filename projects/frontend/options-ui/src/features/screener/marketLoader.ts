@@ -21,9 +21,9 @@ const tag = (f: { reasonCode?: string; retryAt?: string }) => (f.reasonCode ? ` 
  * Rango preliminar de vencimientos (contrato C-5): de `R+(DTE_MIN−1)` a `R+(DTE_MAX+1)` en días calendario, con `R` la
  * fecha de mercado de Nueva York al iniciar la carga. El filtro exacto de DTE lo aplica `pickCandidate` con el corte final.
  */
-export function preliminaryExpirationRange(startedAt: string): { reference: string; from: string; to: string } {
+export function preliminaryExpirationRange(startedAt: string, band: { dteMin: number; dteMax: number } = { dteMin: DTE_MIN, dteMax: DTE_MAX }): { reference: string; from: string; to: string } {
   const reference = marketDateOf(startedAt);
-  return { reference, from: addDays(reference, DTE_MIN - 1), to: addDays(reference, DTE_MAX + 1) };
+  return { reference, from: addDays(reference, band.dteMin - 1), to: addDays(reference, band.dteMax + 1) };
 }
 
 /** Estado de la cadena de un activo para la interfaz: los cuatro estados permanecen distinguibles (MDS-08). */
@@ -65,11 +65,13 @@ export async function loadMarketBundle(
   symbol: string,
   clock: () => string,
   targetExpiration?: string | null,
+  /** Banda DTE vigente (configurada para Estrategia propia); sin ella, 30–45. Fija el rango de vencimientos que se pide. */
+  band?: { dteMin: number; dteMax: number },
 ): Promise<MarketBundle> {
   const sym = symbol.trim().toUpperCase();
   const errors: string[] = [];
   const startedAt = clock();
-  const baseRange = preliminaryExpirationRange(startedAt);
+  const baseRange = preliminaryExpirationRange(startedAt, band);
   const range = targetExpiration && /^\d{4}-\d{2}-\d{2}$/.test(targetExpiration)
     ? {
         reference: baseRange.reference,

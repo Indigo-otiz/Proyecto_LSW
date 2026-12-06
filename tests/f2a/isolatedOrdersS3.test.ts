@@ -16,6 +16,7 @@ import { createV2Router } from '../../projects/rest-api/options_api/src/routes/v
 import { createIsolatedLegacyBlock } from '../../projects/rest-api/options_api/src/services/f2a/isolated/isolatedOrdersRoot.js';
 import { createDefaultV2Router } from '../../projects/rest-api/options_api/src/bootstrapV2.js';
 import { parseConfiguration } from '../../projects/rest-api/options_api/src/config/configuration.js';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 // S3 restringido (v2-s3-journal-aislado). Solo dobles: almacenes en memoria, broker simulado, ninguna red ni conexión real.
 const KEY = 'synthetic-session-signing-key-001';
@@ -71,6 +72,7 @@ function world(brokerOver: Parameters<typeof fakeBroker>[0] = {}) {
     };
     const journalRouter = createOrderJournalRouter({ mode: 'isolated', ports, allowNonDurable: true });
     const router = createIsolatedOrdersRouter({
+    optionsOrderPolicy: pipelineTestOptionsPolicy(),
       journalRouter,
       adapters: new Map([['ALPACA', broker.adapter]]) as any,
       cashReads: repo, accountRepo: repo, signingKey: KEY,

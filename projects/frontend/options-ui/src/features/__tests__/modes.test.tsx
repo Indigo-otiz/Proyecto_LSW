@@ -216,7 +216,7 @@ describe('AiExplainerDrawer (task 5.3)', () => {
     const none = [dto('FUNDAMENTAL', 'UNAVAILABLE', 0)];
     render(<AiExplainerDrawer symbol="AAPL" strategy="COVERED_CALL" results={none} summary={computeConfluence(none, CORE_IDS)} />);
     expect(screen.getByTestId('explainer-headline').textContent).toContain('sin datos suficientes');
-    fireEvent.click(screen.getByRole('button', { name: /IA_EXPLAINER/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Resumen del Analisis/ }));
     expect(screen.queryByTestId('regulatory-notice')).toBeNull();
   });
 });

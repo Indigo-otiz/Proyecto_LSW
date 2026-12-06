@@ -120,12 +120,16 @@ it.each(['future','wrongCut','wrongSymbol','stale'])('EP-15-B negative %s is not
   if(kind==='stale')n.observedAt='2026-10-20T21:00:00.000Z';
   expect(evaluate(available(n)).status).toBe('UNAVAILABLE');
 });
-it('EP-15-C positive compatibility and UNAVAILABLE priority retain known negative', () => {
+it('EP-15-C positive compatibility; independent missing portfolio no longer hides a known negative (EP-11 1.3.0)', () => {
   const s=strategyFixture();
   expect(evaluate(s.strategyInput.technical).status).toBe('PASS');
   expect(evaluate(available({...value(s.strategyInput.technical),supportTestCount:1})).status).toBe('FAIL');
+  // EP-11 1.3.0: la cartera ausente es independiente; el incumplimiento demostrado de soporte decide FAIL y la cartera sigue declarada.
   const r=evaluate(available(negativeObservation()),false,{account:unavailable('NOT_PROVIDED')});
-  expect(r.status).toBe('UNAVAILABLE');
+  expect(r.status).toBe('FAIL');
+  expect(r.evidence.some(e=>e.metric.startsWith('EP-12.issue.account'))).toBe(true);
+  // Sin ese incumplimiento, la misma cartera ausente mantiene UNAVAILABLE.
+  expect(evaluate(s.strategyInput.technical,false,{account:unavailable('NOT_PROVIDED')}).status).toBe('UNAVAILABLE');
   expect(r.evidence.some(e=>e.observedValue==='NO_VALID_SUPPORT'&&e.interpretation==='FAIL')).toBe(true);
 });
 it('D1-04-B public C05 CSP projection has no CC exception and retains source dates/policy', async () => {

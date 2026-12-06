@@ -154,8 +154,8 @@ describe('MODO 2 · selección de contrato y transición a la orden', () => {
     const strikeOptions = Array.from(strike.options).filter((o) => o.value !== ''); // sin el marcador «Elegir…»
     expect(strikeOptions.every((o) => /^AAPL\d{6}[CP]\d{8}$/.test(o.value) && !o.textContent!.includes('✓'))).toBe(true);
     expect(strikeOptions.some((o) => o.textContent!.endsWith(' · en banda'))).toBe(true);
-    await waitFor(() => expect((screen.getByText('Previsualizar orden (solo lectura)') as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(screen.getByText('Previsualizar orden (solo lectura)'));
+    await waitFor(() => expect((screen.getByText('Preparar orden') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByText('Preparar orden'));
     fireEvent.click(screen.getByText('Continuar a preflight y confirmación'));
     expect(onContinue).toHaveBeenCalledTimes(1);
     expect(onContinue.mock.calls[0]![0]).toMatchObject({ strategyType: 'CASH_SECURED_PUT', underlyingSymbol: 'AAPL', optionSymbol: strike.value, expirationDate: '2026-12-18' });
@@ -165,8 +165,8 @@ describe('MODO 2 · selección de contrato y transición a la orden', () => {
   it('sin onContinueToOrder la previsualización permanece de solo lectura (2 botones)', async () => {
     renderMode2('CASH_SECURED_PUT', ALL);
     await ready(ALL);
-    await waitFor(() => expect((screen.getByText('Previsualizar orden (solo lectura)') as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(screen.getByText('Previsualizar orden (solo lectura)'));
+    await waitFor(() => expect((screen.getByText('Preparar orden') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByText('Preparar orden'));
     expect(screen.queryByText('Continuar a preflight y confirmación')).toBeNull();
   }, 60000);
 
@@ -332,28 +332,23 @@ describe('Reglas reales: ESTRATEGIA_PROPIA y TECNICO pueden dar PASS (no solo FA
   }, 60000);
 });
 
-describe('MODO 2 · barra de supuestos (RSC-UI-01)', () => {
-  it('abrir, cerrar y consultar la ayuda no vuelve a evaluar cores ni pide feeds; la evaluación sigue visible', async () => {
+describe('MODO 2 · supuestos y Estrategia propia sin tarjetas', () => {
+  it('no hay tarjeta de supuestos ni de Estrategia propia; la evaluación sigue completa con los valores internos', async () => {
     const provider = renderMode2('CASH_SECURED_PUT', ALL);
     await ready(ALL);
-    const evaluations = provider.evaluate.mock.calls.length;
-    const feeds = vi.mocked(defaultApiClient.getCoreFeeds).mock.calls.length;
-    const edit = screen.getByRole('button', { name: 'Editar' });
-    fireEvent.click(edit);
-    fireEvent.keyDown(screen.getByLabelText('Contratos de análisis'), { key: 'Escape' });
-    fireEvent.click(edit);
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar edición' }));
-    fireEvent.click(screen.getByText('De dónde salen estos datos'));
-    await new Promise((r) => setTimeout(r, 50));
-    expect(provider.evaluate.mock.calls.length).toBe(evaluations);
-    expect(vi.mocked(defaultApiClient.getCoreFeeds).mock.calls.length).toBe(feeds);
+    expect(screen.queryByLabelText('Supuestos del análisis')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    expect(screen.queryByLabelText('Contratos de análisis')).toBeNull();
+    expect(screen.queryByText('De dónde salen estos datos')).toBeNull();
+    expect(screen.queryByTestId('mode2-own-strategy')).toBeNull();
+    expect(provider.evaluate.mock.calls[0]![0].assumptions).toMatchObject({ totalFees: 0, contractQuantity: 1 });
     for (const id of ALL) expect(statusOf(id)).not.toBe('SIN_ESTADO');
   }, 60000);
   it('rev. 7: en CC no hay selector de tendencia (automática) ni casilla de aceptación', async () => {
     renderMode2('COVERED_CALL', ALL);
     await ready(ALL);
     expect(screen.queryByLabelText('Tendencia CC manual')).toBeNull();
-    expect(screen.getByTestId('own-cc-trend-auto')).toBeDefined();
+    expect(screen.queryByTestId('own-cc-trend-auto')).toBeNull();
     expect(screen.queryByLabelText('Aceptar asignación del símbolo declarado')).toBeNull();
   }, 60000);
 });

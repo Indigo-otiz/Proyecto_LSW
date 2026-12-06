@@ -82,7 +82,7 @@ describe('C08 no transmite órdenes (task 5.5)', () => {
       const submit = vi.spyOn(defaultApiClient, 'submitOrder');
       render(<AppProvider><AssetDetailMode2 initialSymbol="AAPL" loadMarket={async (s) => bundleFixture(s)} /></AppProvider>);
       await waitFor(() => expect(screen.getByTestId('core-grid')).toBeDefined(), { timeout: 15000 });
-      fireEvent.click(screen.getByText('Previsualizar orden (solo lectura)'));
+      fireEvent.click(screen.getByText('Preparar orden'));
       expect(screen.getByTestId('order-preview-modal')).toBeDefined();
       fireEvent.click(screen.getByText('Volver al análisis'));
       expect(submit).not.toHaveBeenCalled();

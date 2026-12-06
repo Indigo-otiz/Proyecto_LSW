@@ -1,4 +1,4 @@
-import {UNCONFIGURED_SHARED_PERSISTENCE,type SharedPersistencePort,type ListedOrder} from './sharedPersistencePort.js';
+import {UNCONFIGURED_SHARED_PERSISTENCE,type SharedPersistencePort,type ListedOrder,type OrderListScope} from './sharedPersistencePort.js';
 import { cashCentsFromStored } from './cashRules.js';
 import { randomUUID } from 'node:crypto';
 import type { BrokerOrderIntent } from '@sixseven/contracts';
@@ -36,6 +36,18 @@ export class OrderIntentService extends OrderIntentCore {
     const memory=await this.listIntents(accountId || '');
     let persisted: ListedOrder[]=[];
     try { persisted=await this.persistence.listOrderIntents(accountId); } catch { /* Preserve memory fallback. */ }
+    return this.mergeListed(memory,persisted);
+  }
+
+  /** Listado con sesión verificada: memoria + SOLO el almacén y el dueño del alcance. Informa si el almacén respondió (nunca un vacío silencioso). */
+  async listCombinedIntentsScoped(accountId: string, scope: OrderListScope): Promise<{ items: ListedOrder[]; persistence: 'OK' | 'UNAVAILABLE' }> {
+    const memory=await this.listIntents(accountId);
+    let persisted: ListedOrder[]=[]; let persistence: 'OK' | 'UNAVAILABLE'='OK';
+    try { persisted=await this.persistence.listOrderIntents(accountId, scope); } catch { persistence='UNAVAILABLE'; }
+    return { items: this.mergeListed(memory,persisted), persistence };
+  }
+
+  private mergeListed(memory: readonly ListedOrder[], persisted: readonly ListedOrder[]): ListedOrder[] {
     const seen=new Set<string>(), combined:ListedOrder[]=[];
     for(const item of [...memory,...persisted]){
       const key=item.clientOrderId || item.id;

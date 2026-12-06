@@ -25,6 +25,11 @@ export const UI_DIR = 'projects/frontend/options-ui';
 export const UI_PORT = 5173;
 export const DEFAULT_API_PORT = 3000;
 export const GRACE_MS = 5000;
+export const LOCAL_OPTIONS_BROKERS_DEV = 'ALPACA,WEBULL,IBKR';
+/** Entorno de cada hijo. Solo desarrollo local PAPER: el API recibe LOCAL_OPTIONS_BROKERS con los tres brokers salvo que el usuario la defina (vacía = ninguno). */
+export function childEnvFor(name, env) {
+  return name === 'api' ? { ...env, LOCAL_OPTIONS_BROKERS: env.LOCAL_OPTIONS_BROKERS ?? LOCAL_OPTIONS_BROKERS_DEV } : env;
+}
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 // eslint-disable-next-line no-control-regex
 const stripAnsi = (s) => s.replace(/\u001b\[[0-9;]*m/g, '');
@@ -202,7 +207,8 @@ export async function main(argv = [], deps = {}) {
   const children = new Set(); let stopping = false; let exitCode = 0; let interrupted = false; let settle; const finished = new Promise((r) => { settle = r; });
   const prefixed = (name, stream, onLine) => { let buf = ''; stream.on('data', (d) => { buf += d.toString(); let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).replace(/\r$/, ''); buf = buf.slice(i + 1); log(`[${name}] ${line}`); onLine?.(line); } }); stream.on('end', () => { if (buf) { log(`[${name}] ${buf}`); onLine?.(buf); } }); };
   const start = (name, cmd, onLine) => {
-    const child = spawn(cmd.file, cmd.args, { cwd: cmd.cwd ?? root, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true, windowsHide: true }); // grupo/consola propios: el Ctrl+C del usuario llega solo al orquestador, que detiene los árboles
+    const childEnv = childEnvFor(name, env);
+    const child = spawn(cmd.file, cmd.args, { cwd: cmd.cwd ?? root, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true, windowsHide: true }); // grupo/consola propios: el Ctrl+C del usuario llega solo al orquestador, que detiene los árboles
     child.devName = name; children.add(child);
     prefixed(name, child.stdout, onLine); prefixed(name, child.stderr, onLine);
     child.exited = new Promise((resolve) => { let done = false; const end = (code, signal) => { if (!done) { done = true; resolve({ code, signal }); } }; child.on('exit', end); child.on('error', (e) => { say(`ERROR: no se pudo crear el proceso ${name}: ${e.message}`); end(-1, null); }); });

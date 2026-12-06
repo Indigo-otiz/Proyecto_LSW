@@ -43,12 +43,15 @@ import { MarketDataController } from './controllers/marketDataController.js';
 import { BacktestController } from './controllers/backtestController.js';
 import { BacktestService } from './services/backtest/backtestService.js';
 import { createV2Router } from './routes/v2/index.js';
-import type { BrokerAdapterPort } from '@sixseven/contracts';
+import type { BrokerAdapterPort, SupportedBroker } from '@sixseven/contracts';
 import type { Router } from 'express';
-import { getOrderJournalMode, isOrderTransmissionEnabled } from './config/envLoader.js';
+import { getLocalOptionsBrokers, getOrderJournalMode, isAlpacaPaperOptionsScopeEnabled, isOrderTransmissionEnabled } from './config/envLoader.js';
+import { createIbkrAnalysisReader, createIbkrPreflightReader, createWebullAnalysisReader, createWebullPreflightReader } from './services/f2a/brokerPreflightReaders.js';
 import { createOrderJournalRouter, parseJournalMode } from './journal/orderJournalRouter.js';
 import type { Datastore, OrderJournalPort } from './journal/types.js';
 import { createIsolatedLegacyBlock, createIsolatedOrdersRouter } from './services/f2a/isolated/isolatedOrdersRoot.js';
+import { OptionsOrderPreflight, createAlpacaPreflightReader } from './services/f2a/optionsOrderPreflight.js';
+import type { OptionsOrderPolicy } from './controllers/f2a/orderIntentController.js';
 import { composeJournalPorts } from './composition/composeJournalPorts.js';
 import type { LifecycleResource } from './config/lifecycle.js';
 
@@ -60,9 +63,27 @@ export interface V2BootstrapOptions {
   /** Recibe los recursos que deben cerrarse en el apagado (p. ej. el cliente Mongo del journal). */
   registerResource?: (resource: LifecycleResource) => void;
   transmissionGate?: () => boolean;
+  /**
+   * D1 (v2-ordenes-paper-desde-modos): política de órdenes de opción. Por omisión, preflight de solo lectura de Alpaca
+   * PAPER y lista de brokers habilitados VACÍA (`OPTIONS_ENABLED_BROKERS`). Solo las pruebas con dobles la sustituyen.
+   */
+  optionsOrderPolicy?: OptionsOrderPolicy;
 }
 
 export function createDefaultV2Router(config: AppConfig = parseConfiguration({}), options: V2BootstrapOptions = {}): Router {
+  // D1: preflight real de solo lectura (Alpaca PAPER); sin `enabledBrokers` rige la lista vacía de producción.
+  // Habilitación acotada (local): solo con P-1 cerrada y la variable de PROCESO `LOCAL_PAPER_OPTIONS_SCOPE=ALPACA_PAPER`.
+  // No modifica `OPTIONS_ENABLED_BROKERS` (sigue vacía y es la lista por omisión); inyecta una lista propia de un único broker.
+  const localOptionsBrokers = getLocalOptionsBrokers();
+  const scopedPaperOptions = options.transmissionGate === undefined && !isOrderTransmissionEnabled() && isAlpacaPaperOptionsScopeEnabled();
+  const optionsOrderPolicy: OptionsOrderPolicy = options.optionsOrderPolicy ?? {
+    preflight: new OptionsOrderPreflight({ ALPACA: createAlpacaPreflightReader(), IBKR: createIbkrPreflightReader(new IbkrTwsBrokerAdapter({ runtimeSettings: getRuntimeSettings(config) })), WEBULL: createWebullPreflightReader() }),
+    // Con la compuerta cerrada y el alcance PAPER, el alcance acotado se conserva también con LOCAL_OPTIONS_BROKERS: solo CC/CSP de
+    // apertura de esos brokers (nunca acciones u otras órdenes).
+    ...(localOptionsBrokers.size > 0 || scopedPaperOptions
+      ? { enabledBrokers: localOptionsBrokers.size > 0 ? localOptionsBrokers : new Set<SupportedBroker>(['ALPACA']), ...(scopedPaperOptions ? { scopedToAlpacaPaperOptions: true } : {}) }
+      : {}),
+  };
   const runtimeSettings=getRuntimeSettings(config);
   DualDatabaseManager.configure(runtimeSettings);
   MarketCredentialsRepository.configure(runtimeSettings);
@@ -173,7 +194,7 @@ export function createDefaultV2Router(config: AppConfig = parseConfiguration({})
     // Acceso estricto: token de usuario + credenciales de la cuenta de la intención + confirmación explícita.
     signingKey: runtimeSettings.get('SESSION_SIGNING_KEY'),
     resolveCredentials: (a) => DualDatabaseManager.getInstance().resolveEligibleAccountCredentials(a),
-  });
+  }, optionsOrderPolicy);
   const cashController = new CashController(cashService);
   const simulationController = new SimulationController(simulationService);
   const coreFeedController = new CoreFeedController(new CoreFeedService({
@@ -242,6 +263,7 @@ export function createDefaultV2Router(config: AppConfig = parseConfiguration({})
         resolveCredentials: (a) => DualDatabaseManager.getInstance().resolveEligibleAccountCredentials(a),
         runtimeSettings,
         accountLookup: (id, opts) => DualDatabaseManager.getInstance().getBrokerAccountById(id, opts?.datastore, opts?.ownerId),
+        optionsOrderPolicy,
       }),
     };
   }
@@ -266,10 +288,12 @@ export function createDefaultV2Router(config: AppConfig = parseConfiguration({})
     // Compuerta P-1: por omisión cerrada (transmissionGate: () => false).
     // Habilitada operativamente en vivo mediante ENABLE_ORDER_TRANSMISSION=true o inyección en options.
     transmissionGate: options.transmissionGate ?? (isOrderTransmissionEnabled() ? () => true : () => false),
+    ...(scopedPaperOptions ? { scopedIntentRoutes: true } : {}),
   });
   const analysisEvidence = new AccountAnalysisEvidenceController(
     // Same owner + eligibility gate as account verification (#133): PAPER, active, non-demo account by exact id.
-    new AlpacaAnalysisEvidenceService(p => DualDatabaseManager.getInstance().resolveEligibleAccountCredentials(p)),
+    new AlpacaAnalysisEvidenceService(p => DualDatabaseManager.getInstance().resolveEligibleAccountCredentials(p), fetch, () => new Date().toISOString(),
+      { IBKR: createIbkrAnalysisReader(new IbkrTwsBrokerAdapter({ runtimeSettings })), WEBULL: createWebullAnalysisReader() }),
   );
   router.get('/auth/accounts/:accountId/analysis-evidence',
     createCallerGuard(runtimeSettings.get('SESSION_SIGNING_KEY')), analysisEvidence.read);

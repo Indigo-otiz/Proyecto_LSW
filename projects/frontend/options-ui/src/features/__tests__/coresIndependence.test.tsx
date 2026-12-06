@@ -1806,7 +1806,7 @@ describe('5. Modo 3: Evaluación autónoma de cores y estricta separación de vi
     expect(callCount).toBe(1);
     expect((lastReq as CoreEvaluationRequest | null)?.option?.symbol).toBe('AAPL261218P00100000');
     expect(screen.getByTestId('mode2-evaluated-contract').textContent).toContain('Contrato evaluado: AAPL261218P00100000');
-    expect((screen.getByRole('button', { name: /Previsualizar orden/i }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: /Preparar orden/i }) as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByTestId('screener-badge').textContent).toBe('Desde screener: AAPL261218P00100000');
 
     // (a) El usuario cambia el selector «Vencimiento» de A (2026-12-18) a B (2027-01-15) sin elegir strike
@@ -1817,7 +1817,7 @@ describe('5. Modo 3: Evaluación autónoma de cores y estricta separación de vi
     expect((lastReq as CoreEvaluationRequest | null)?.option).toBeNull();
     expect(screen.queryByTestId('mode2-evaluated-contract')).toBeNull();
     expect(screen.getByTestId('mode2-contract-notice').textContent).toContain('Elija un strike del vencimiento 2027-01-15 para evaluar contratos.');
-    expect((screen.getByRole('button', { name: /Previsualizar orden/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /Preparar orden/i }) as HTMLButtonElement).disabled).toBe(true);
 
     // Pulsar «Re-evaluar» en Supuestos NO revierte a A y conserva option=null
     fireEvent.click(screen.getByRole('button', { name: 'Re-evaluar' }));
@@ -1825,7 +1825,7 @@ describe('5. Modo 3: Evaluación autónoma de cores y estricta separación de vi
     expect((lastReq as CoreEvaluationRequest | null)?.option).toBeNull();
     expect((screen.getByLabelText('Vencimiento') as HTMLSelectElement).value).toBe('2027-01-15');
     expect(screen.getByTestId('mode2-contract-notice').textContent).toContain('Elija un strike del vencimiento 2027-01-15 para evaluar contratos.');
-    expect((screen.getByRole('button', { name: /Previsualizar orden/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /Preparar orden/i }) as HTMLButtonElement).disabled).toBe(true);
 
     // Conmutar un core en ConfluenceToggles NO revierte a A y conserva option=null
     fireEvent.click(screen.getByLabelText(/Activar Monte Carlo/i));
@@ -1840,7 +1840,7 @@ describe('5. Modo 3: Evaluación autónoma de cores y estricta separación de vi
     expect((lastReq as CoreEvaluationRequest | null)?.option?.symbol).toBe('AAPL270115P00100000');
     expect(screen.getByTestId('mode2-evaluated-contract').textContent).toContain('Contrato evaluado: AAPL270115P00100000');
     expect(screen.queryByTestId('mode2-contract-notice')).toBeNull();
-    expect((screen.getByRole('button', { name: /Previsualizar orden/i }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: /Preparar orden/i }) as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByTestId('screener-badge').textContent).toContain('AAPL261218P00100000 → evaluado AAPL270115P00100000');
 
     // Pulsar «Re-evaluar» mantiene el contrato exacto de B
@@ -1930,7 +1930,7 @@ describe('5. Modo 3: Evaluación autónoma de cores y estricta separación de vi
     expect(within(screen.getByTestId('card-MONTE_CARLO')).getByText('PASS')).toBeDefined();
     expect(screen.getByTestId('confluence-pct')).toBeDefined();
     expect(screen.getByTestId('compute-time')).toBeDefined();
-    const previewBtn = screen.getByRole('button', { name: /Previsualizar orden/i }) as HTMLButtonElement;
+    const previewBtn = screen.getByRole('button', { name: /Preparar orden/i }) as HTMLButtonElement;
     expect(previewBtn.disabled).toBe(false);
 
     // Abrir modal de previsualización para contrato A
@@ -2110,7 +2110,7 @@ describe('5. Modo 3: Evaluación autónoma de cores y estricta separación de vi
     // Inmediatamente el contrato anterior se invalida, el aviso se muestra y la orden se deshabilita
     expect(screen.queryByTestId('mode2-evaluated-contract')).toBeNull();
     expect(screen.getByTestId('mode2-contract-notice').textContent).toContain('Elija un strike del vencimiento 2027-01-15 para evaluar contratos.');
-    expect((screen.getByRole('button', { name: /Previsualizar orden/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /Preparar orden/i }) as HTMLButtonElement).disabled).toBe(true);
     // W-R2: Inmediatamente confluencia y resultados de A se invalidan (sin PASS ni FAIL viejo de A)
     expect(screen.queryByTestId('confluence-pct')).toBeNull();
     expect(within(screen.getByTestId('card-MONTE_CARLO')).queryByText('PASS')).toBeNull();
@@ -2130,6 +2130,6 @@ describe('5. Modo 3: Evaluación autónoma de cores y estricta separación de vi
     // Monte Carlo se recupera a PASS con el contrato de B
     expect(screen.getByTestId('mode2-evaluated-contract').textContent).toContain('Contrato evaluado: AAPL270115P00100000');
     expect(within(screen.getByTestId('card-MONTE_CARLO')).getByText('PASS')).toBeDefined();
-    expect((screen.getByRole('button', { name: /Previsualizar orden/i }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: /Preparar orden/i }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

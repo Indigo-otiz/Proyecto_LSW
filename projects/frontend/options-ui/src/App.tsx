@@ -18,7 +18,8 @@ const MainContent: React.FC = () => {
   const { isAuthenticated, userProfile, pendingView, clearPendingView } = useApp();
   const [currentView, setCurrentView] = useState<string>('analysis');
   const [selectedOption, setSelectedOption] = useState<OptionQuote | null>(null);
-  const [selectedSpot, setSelectedSpot] = useState<number>(224.23);
+  // [ORD-UI-04] Sin spot fijo: solo el de un contrato o cotización elegidos.
+  const [selectedSpot, setSelectedSpot] = useState<number | undefined>(undefined);
   const [analysisInitialMode, setAnalysisInitialMode] = useState<'trading' | 'simulator' | 'mode1' | 'mode2' | 'mode3'>('trading');
   // v2-bui-navegacion-clara (NAV-03): menú solo en memoria. Expandido y drawer cerrado en cada entrada; la elección
   // manual dura lo que dure la ejecución. Sin almacenamiento, URL ni servidor; no cambia autenticación ni sesión.

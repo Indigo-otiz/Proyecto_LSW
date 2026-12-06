@@ -23,7 +23,7 @@ const api = (rel: string) => read(new URL(SRC), rel);
 const ACCOUNT = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 const intent: any = {
   id: 'i1', clientOrderId: 'int-1', accountId: ACCOUNT, ownerRef: 'o', broker: 'X', strategyType: 'CASH_SECURED_PUT',
-  symbol: 'AAPL', optionSymbol: 'AMD261120P00150000', orderAction: 'SELL_TO_OPEN', contractsCount: 1,
+  symbol: 'AAPL', optionSymbol: 'AMD301220P00150000', orderAction: 'SELL_TO_OPEN', contractsCount: 1,
   strikeCents: 15000, limitPriceCents: 155, orderType: 'LIMIT', requiredCollateralCents: 1500000, requiredShares: 0,
   status: 'CREATED', brokerOrderId: null, filledQuantity: 0, filledAvgPriceCents: null, lastErrorMessage: null,
   createdAt: 'x', updatedAt: 'x',
@@ -89,7 +89,7 @@ describe('B. Credenciales, destinos y etapas', () => {
     const exec: any = { submitOrder: async (id: string, credentials: any) => { submitted.push({ id, credentials }); return { intent: { id }, submission: {}, preflight: {} }; } };
     const res: any = { code: 0, status(n: number) { this.code = n; return this; }, json() { return this; } };
     const body = (accountId: string) => ({ body: { broker: 'IBKR', accountId, clientIntentId: 'client-intent-01', strategyType: 'CASH_SECURED_PUT', symbol: 'AMD',
-      optionSymbol: 'AMD261120P00150000', contractsCount: 1, strikeCents: 15000, limitPriceCents: 420, orderType: 'LIMIT' }, headers: {} });
+      optionSymbol: 'AMD301220P00150000', contractsCount: 1, strikeCents: 15000, limitPriceCents: 420, orderType: 'LIMIT' }, headers: {} });
     return { c: new OrderIntentController(service, exec, { get: () => undefined } as any), created, submitted, res, body };
   };
   t('R-H09 crear una intención no transmite, aunque llegue clientIntentId', async () => {
@@ -139,7 +139,7 @@ describe('C. Estados de transmisión, journal y conciliación', () => {
       getOrderStatus: async (c: string) => ({ clientOrderId: c, brokerOrderId: 'b-1', status: 'FILLED', filledQuantity: 1, filledAvgPriceCents: 155 }) }; // sin provenance
     const exec = new OrderExecutionService(repo, repo, repo, new Map<any, any>([['IBKR', adapter]]));
     const created = await new OrderIntentService(repo, repo, repo).createIntent({ clientOrderId: 'r-h10-1', accountId: ACCOUNT, broker: 'IBKR', strategyType: 'CASH_SECURED_PUT',
-      symbol: 'AMD', optionSymbol: 'AMD261120P00150000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 15000, limitPriceCents: 420, orderType: 'LIMIT' } as any, 'u');
+      symbol: 'AMD', optionSymbol: 'AMD301220P00150000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 15000, limitPriceCents: 420, orderType: 'LIMIT' } as any, 'u');
     await exec.submitOrder(created.intent.id, {} as any);
     const before = (await repo.getAccountCash(ACCOUNT)).totalCashCents;
     await exec.reconcileOrder(created.intent.id, {} as any);
@@ -259,7 +259,7 @@ describe('Fase 1: clasificación D2, destinos PAPER y compuerta P-1', () => {
         getOrderStatus: async (c: string) => ({ clientOrderId: c, status: 'FILLED', provenance: 'BROKER_RESPONSE', filledAvgPriceCents: 155, ...fill }) };
       const exec = new OrderExecutionService(repo, repo, repo, new Map<any, any>([['IBKR', adapter]]));
       const created = await new OrderIntentService(repo, repo, repo).createIntent({ clientOrderId: 'd3-1', accountId: ACCOUNT, broker: 'IBKR', strategyType: 'CASH_SECURED_PUT',
-        symbol: 'AMD', optionSymbol: 'AMD261120P00150000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 15000, limitPriceCents: 420, orderType: 'LIMIT' } as any, 'u');
+        symbol: 'AMD', optionSymbol: 'AMD301220P00150000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 15000, limitPriceCents: 420, orderType: 'LIMIT' } as any, 'u');
       await exec.submitOrder(created.intent.id, {} as any);
       const before = (await repo.getAccountCash(ACCOUNT)).totalCashCents;
       const r = await exec.reconcileOrder(created.intent.id, {} as any);
@@ -303,7 +303,7 @@ describe('Fase 1: clasificación D2, destinos PAPER y compuerta P-1', () => {
     const express = (await import('express')).default; const request = (await import('supertest')).default;
     const app = express(); app.use(express.json()); app.use('/api/v2', createDefaultV2Router());
     const res = await request(app).post('/api/v2/orders/intents').send({ clientOrderId: 'p1-1', accountId: ACCOUNT, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT',
-      symbol: 'AAPL', optionSymbol: 'AAPL261120P00100000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 10000, limitPriceCents: 125, orderType: 'LIMIT',
+      symbol: 'AAPL', optionSymbol: 'AAPL301220P00100000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 10000, limitPriceCents: 125, orderType: 'LIMIT',
       autoSubmit: true, clientIntentId: 'x', accountReference: ACCOUNT, credentials: { apiKey: 'k', secretKey: 's' } });
     expect(res.body.submission).toBeUndefined();
     expect(res.body?.data?.status ?? 'CREATED').toBe('CREATED');

@@ -9,6 +9,7 @@ import type { Datastore } from '../../projects/rest-api/options_api/src/journal/
 import { createIsolatedOrdersRouter } from '../../projects/rest-api/options_api/src/services/f2a/isolated/isolatedOrdersRoot.js';
 import { OrderIntentService } from '../../projects/rest-api/options_api/src/services/f2a/orderIntentService.js';
 import { OrderExecutionService } from '../../projects/rest-api/options_api/src/services/f2a/orderExecutionService.js';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 // v2-ds1-disposicion-manual-submitted · DS1-1 (OD-09, AC-G1…AC-G6): guarda de conciliación de una orden SUBMITTED huérfana
 // (sin brokerOrderId). Solo dobles: almacenes en memoria y broker simulado; sin red, P-1 cerrada, caja fail-closed.
@@ -43,6 +44,7 @@ function setup() {
   };
   const transitions = vi.spyOn(ports.MONGODB, 'transition');
   const router = createIsolatedOrdersRouter({
+    optionsOrderPolicy: pipelineTestOptionsPolicy(),
     journalRouter: createOrderJournalRouter({ mode: 'isolated', ports, allowNonDurable: true }),
     adapters: new Map([['ALPACA', adapter]]) as any, cashReads: repo, accountRepo: repo, signingKey: KEY,
     resolveCredentials: async () => ({ ok: true, credentials: { apiKey: 'k', secretKey: 's' } }),

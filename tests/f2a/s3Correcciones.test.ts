@@ -8,6 +8,7 @@ import { InMemoryOrderJournal, createInMemoryStore, createOrderJournalRouter } f
 import type { Datastore } from '../../projects/rest-api/options_api/src/journal/index.js';
 import { createIsolatedOrdersRouter } from '../../projects/rest-api/options_api/src/services/f2a/isolated/isolatedOrdersRoot.js';
 import { OrderIntentService } from '../../projects/rest-api/options_api/src/services/f2a/orderIntentService.js';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 // v2-s3-journal-aislado-correcciones (ISO-08, ISO-09, ISO-10). Solo dobles: almacenes en memoria y broker simulado;
 // ninguna red, ninguna conexión real, P-1 cerrada y caja fail-closed.
@@ -47,6 +48,7 @@ function setup() {
   /** Un «reinicio»: router, servicios y guarda de cierre nuevos sobre los mismos almacenes. */
   const mount = () => {
     const router = createIsolatedOrdersRouter({
+    optionsOrderPolicy: pipelineTestOptionsPolicy(),
       journalRouter: createOrderJournalRouter({ mode: 'isolated', ports, allowNonDurable: true }),
       adapters: new Map([['ALPACA', adapter]]) as any, cashReads: repo, accountRepo: repo, signingKey: KEY,
       resolveCredentials: async () => ({ ok: true, credentials: { apiKey: 'k', secretKey: 's' } }),
@@ -139,15 +141,17 @@ describe('ISO-09: un reintento con otro precio límite es un conflicto en modo a
     expect((await t.ports.MONGODB.getByClientOrderId(t.scope, 'ord-t2-iso01'))?.intent.limitPriceCents).toBe(150);
   });
 
-  it('T2b: reintento idéntico (con y sin precio) sigue siendo idempotente', async () => {
+  it('T2b: reintento idéntico con precio sigue siendo idempotente; sin precio se rechaza ([BRK-06-B], D1)', async () => {
     const t = setup(); await t.seed();
     const first = await t.create('ord-t2b-same', { limitPriceCents: 150 });
     const same = await t.create('ord-t2b-same', { limitPriceCents: 150 });
     expect([first.status, same.status]).toEqual([201, 200]);
     expect(same.body.data.id).toBe(first.body.data.id);
     const noPx = { limitPriceCents: undefined, orderType: 'MARKET' };
+    // [BRK-06-B] (v2-ordenes-paper-desde-modos D1): una venta a la apertura de opción a mercado o sin precio no se crea.
     const m1 = await t.create('ord-t2b-mkt1', noPx); const m2 = await t.create('ord-t2b-mkt1', noPx);
-    expect([m1.status, m2.status]).toEqual([201, 200]);
+    expect([m1.status, m2.status]).toEqual([400, 400]);
+    expect([m1.body.error.code, m2.body.error.code]).toEqual(['LIMIT_PRICE_REQUIRED', 'LIMIT_PRICE_REQUIRED']);
   });
 
   it('T2l: el servicio legado conserva su comportamiento histórico (200 con el precio anterior; deuda separada DL-1)', async () => {

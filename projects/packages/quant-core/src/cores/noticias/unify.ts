@@ -4,7 +4,7 @@ import { normalizeText } from './text.js';
 export { normalizeText };
 
 /** Prioridad de desempate según la matriz de proveedores §5: primaria, secundaria, RSS. */
-export const SOURCE_PRIORITY: Readonly<Record<SourceKind, number>> = { ALPACA: 0, FINNHUB: 1, RSS: 2 };
+export const SOURCE_PRIORITY: Readonly<Record<SourceKind, number>> = { ALPACA: 0, FINNHUB: 1, FMP: 2, RSS: 3 };
 
 const HOUR_MS = 3_600_000;
 

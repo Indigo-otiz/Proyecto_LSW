@@ -113,5 +113,18 @@ describe('utilidades de entrada', () => {
     expect(sourceKindOf('RSS:reuters.markets')).toBe('RSS');
     expect(sourceKindOf('RSS:')).toBeUndefined();
     expect(sourceKindOf('alpaca')).toBeUndefined();
+    // FMP: proveedor real del calendario de earnings (CORPORATE_ACTIONS); los nombres de capacidad nunca son una fuente.
+    expect(sourceKindOf('FMP')).toBe('FMP');
+    for (const capability of ['NEWS', 'CORPORATE_ACTIONS', 'FUNDAMENTALS', 'YAHOO', 'FMP:x']) expect(sourceKindOf(capability), capability).toBeUndefined();
+  });
+  it('admite FMP como fuente declarada (OK o UNAVAILABLE) y sigue rechazando nombres de capacidad', () => {
+    expect(() => parseNoticiasInput(baseContext({ sources: [
+      { source: 'ALPACA', status: 'OK', observedAt: EVALUATED_AT },
+      { source: 'FMP', status: 'UNAVAILABLE', observedAt: EVALUATED_AT, errorCode: 'CREDENTIALS_MISSING' },
+    ] }))).not.toThrow();
+    expectRejected(baseContext({ sources: [
+      { source: 'ALPACA', status: 'OK', observedAt: EVALUATED_AT },
+      { source: 'CORPORATE_ACTIONS', status: 'UNAVAILABLE', observedAt: EVALUATED_AT, errorCode: 'PROVIDER_NOT_CONFIGURED' },
+    ] }), 'sources.1.source');
   });
 });

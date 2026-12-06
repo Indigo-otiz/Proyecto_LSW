@@ -45,7 +45,14 @@ export class IbkrTwsBrokerAdapter implements BrokerAdapterPort, BrokerReadPort {
 
   /** Sin cuenta por defecto (H-06/H-20): debe venir de la cuenta registrada o de la configuración (o 'AUTO' explícito para detección). */
   private resolveAccountId(credentials: BrokerCredentials): string {
-    const id = (credentials as any).accountNumber || credentials.apiKey || this.runtimeSettings.get('IBKR_PAPER_ACCOUNT_ID');
+    // El formulario de Conexiones guarda en `apiKey` el host (p. ej. 127.0.0.1:7497), no la cuenta: solo se usa `apiKey` si
+    // tiene forma de cuenta PAPER (DU…) o 'AUTO'. Sin cuenta explícita ni configuración no hay cuenta por defecto (H-06/H-20); la
+    // cuenta vinculada llega en `accountNumber` y la configuración solo aplica sin ella.
+    const accountLike = (v: unknown): v is string => typeof v === 'string' && /^(DU[A-Z0-9_]+|AUTO)$/i.test(v.trim());
+    const explicit = (credentials as any).accountNumber;
+    const id = accountLike(explicit) ? explicit.trim().toUpperCase()
+      : accountLike(credentials.apiKey) ? credentials.apiKey.trim().toUpperCase()
+        : this.runtimeSettings.get('IBKR_PAPER_ACCOUNT_ID');
     if (!id) throw new TwsConfigError('Cuenta IBKR PAPER no configurada');
     return id;
   }
@@ -66,6 +73,11 @@ export class IbkrTwsBrokerAdapter implements BrokerAdapterPort, BrokerReadPort {
       clientId: this.defaultClientId,
       accountId,
     });
+  }
+
+  /** Lectura cruda de SOLO LECTURA (account, positions, orders, contract) por el transporte Python/TWS. Sin escritura. */
+  async readRaw(credentials: BrokerCredentials, action: 'account' | 'positions' | 'orders' | 'contract', params?: Readonly<Record<string, string>>): Promise<unknown> {
+    return this.resolveTransport(credentials).read(action, params);
   }
 
   async getAccount(credentials: BrokerCredentials): Promise<BrokerAccountSnapshot> {

@@ -12,6 +12,7 @@ import type {
   F2ACashRepositoryPort,
   F2AAccountRepositoryPort,
 } from '../../repositories/f2a/ports.js';
+import { assertOptionIntentRules } from './optionOrderRules.js';
 
 // Núcleo de las reglas de creación de intenciones (OJP-13). NO importa persistencia ni el gestor heredado: lo que el
 // camino legado hace con el gestor entra por los ganchos protegidos que `OrderIntentService` sobrescribe. El camino
@@ -74,7 +75,11 @@ export class OrderIntentCore {
     input: CreateOrderIntentInput,
     ownerRef: string
   ): Promise<CreateOrderIntentResult> {
-    // 0. Efectos financieros (sin I/O): el modo aislado rechaza antes de cualquier lectura o escritura.
+    // 0. [BRK-05], [BRK-06] (D1): contrato OCC coherente y vigente, LIMIT con precio positivo. Sin I/O: una intención de
+    // opción inválida se rechaza antes de la idempotencia, de leer caja o de reservar, y nunca se trata como acciones.
+    assertOptionIntentRules(input, this.clock());
+
+    // 0b. Efectos financieros (sin I/O): el modo aislado rechaza antes de cualquier lectura o escritura.
     this.assertFinancialEffectsAllowed(input);
 
     // 1. Idempotency Check
@@ -107,7 +112,8 @@ export class OrderIntentCore {
       account = await this.accountRepo.findAccountById(input.accountId);
     }
 
-    if (!account) {
+    // [BRK-09] (D1): solo cuentas PAPER. Una cuenta de otro entorno responde igual que una inexistente o ajena (404).
+    if (!account || String(account.environment ?? '').toUpperCase() !== 'PAPER') {
       throw new AccountNotFoundError(`Cuenta de broker con ID '${input.accountId}' no encontrada`);
     }
 

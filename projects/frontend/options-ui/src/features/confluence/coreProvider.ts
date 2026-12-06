@@ -13,7 +13,7 @@ import {
 } from '@sixseven/quant-core/cores';
 import { CandleSchema, CoreResultDTOSchema, UtcInstantSchema, type AnalyticalCoreId, type Candle, type CoreEvaluationContext, type CoreEvidence, type CoreId, type CoreResultDTO, type CoreSignal, type CoreStrategy, type IaCoreEvaluationRequest } from '@sixseven/contracts';
 import { CORE_IDS, USER_MODIFIED_METRIC } from './confluenceTypes';
-import { CONFIGURABLE_CORES, changedThresholds, derivedPolicy, editableValues, type ConfigurableCoreId, type CoreThresholdConfig, type ThresholdChange } from './coreThresholds';
+import { CONFIGURABLE_CORES, DEFAULT_CORE_THRESHOLDS, changedThresholds, derivedPolicy, editableValues, type ConfigurableCoreId, type CoreThresholdConfig, type ThresholdChange } from './coreThresholds';
 
 // ---------------------------------------------------------------------------------------------
 // Datos de mercado que el proveedor transforma en contextos de core. Nada se inventa aquí:
@@ -348,18 +348,25 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
   async evaluate(request: CoreEvaluationRequest): Promise<CoreResultDTO[]> {
     const wanted = request.only ?? CORE_IDS;
     if (wanted.length === 0) return [];
-    const a: ModelAssumptions = { ...DEFAULT_ASSUMPTIONS, ...request.assumptions };
+    const mcConfig = editableValues('MONTE_CARLO', request.coreConfig);
+    const a: ModelAssumptions = { ...DEFAULT_ASSUMPTIONS, ...request.assumptions,
+      ...(mcConfig.minPoP !== undefined ? { minPoP: mcConfig.minPoP } : {}),
+      ...(mcConfig.annualDrift !== undefined ? { annualDrift: mcConfig.annualDrift } : {}) };
     const changes = Object.fromEntries(CONFIGURABLE_CORES.map((id) => [id, changedThresholds(id, request.coreConfig)])) as Record<ConfigurableCoreId, ThresholdChange[]>;
     let strategyUsedFundamental = false;
+    const technicalEdited = changes.TECNICO.length > 0;
     const identity = { symbol: request.symbol.toUpperCase(), strategy: request.strategy,
       timeframe: request.candles?.timeframe ?? '1Day', asOf: request.asOf, evaluatedAt: request.evaluatedAt };
     const traces: CoreEvidence[] = [evidence('D1.SOURCE_DATES', { spot: request.spot, option: request.option, feeds: request.feedDiagnostics })];
-    const contexts = new Map<CoreId, Record<string, unknown>>();
-    const contextFor = (coreId: CoreId) => {
-      const cached = contexts.get(coreId); if (cached) return cached;
+    const contexts = new Map<string, Record<string, unknown>>();
+    let closedBarsTraced = false;
+    // `defaultTechnical`: política técnica del proyecto, sin los umbrales que el usuario editó en «Soportes y resistencias».
+    const contextFor = (coreId: CoreId, defaultTechnical = false) => {
+      const key = defaultTechnical ? `${coreId}:DEFAULT_POLICY` : coreId;
+      const cached = contexts.get(key); if (cached) return cached;
       let base: Record<string, unknown> = {};
-      if (coreId === 'TECNICO') base = this.technicalContext(request, a);
-      if (coreId === 'TECNICO') traces.push(evidence('D1.CLOSED_BARS', base.closeProvenance));
+      if (coreId === 'TECNICO') base = this.technicalContext(request, a, !defaultTechnical);
+      if (coreId === 'TECNICO' && !closedBarsTraced) { closedBarsTraced = true; traces.push(evidence('D1.CLOSED_BARS', base.closeProvenance)); }
       if (coreId === 'INDICADORES') base = this.indicatorsContext(request, a);
       if (coreId === 'MONTE_CARLO') base = this.monteCarloContext(request, a);
       const extra = coreId === 'FUNDAMENTAL' && request.strategyObservations?.fundamentalEligibility
@@ -377,13 +384,21 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
         delete context.parameters;
         if (context.bars && changes.INDICADORES.length > 0) context.parameters = editableValues('INDICADORES', request.coreConfig);
       }
+      if (coreId === 'NOTICIAS') {
+        const news = editableValues('NOTICIAS', request.coreConfig);
+        if (news.lookbackHours !== undefined) {
+          const fetched = typeof context.lookbackHours === 'number' ? context.lookbackHours : news.lookbackHours;
+          context.lookbackHours = Math.min(news.lookbackHours, fetched);
+        }
+        if (news.freshnessLimitHours !== undefined) context.freshnessLimitSeconds = news.freshnessLimitHours * 3600;
+      }
       if (coreId === 'FUNDAMENTAL') context.fundamentalInput = changes.FUNDAMENTAL.length > 0
         ? withUserPolicy(context.fundamentalInput, derivedPolicy('FUNDAMENTAL', request.coreConfig))
         : withPolicy(context.fundamentalInput, ACADEMIC_POLICY_C05.fundamental);
       if (coreId === 'INSTITUCIONAL') context.institutionalInput = changes.INSTITUCIONAL.length > 0
         ? withUserPolicy(context.institutionalInput, derivedPolicy('INSTITUCIONAL', request.coreConfig))
         : withPolicy(context.institutionalInput, ACADEMIC_POLICY_C05.institucional);
-      contexts.set(coreId, context); return context;
+      contexts.set(key, context); return context;
     };
     const byCore = new Map<CoreId, CoreResultDTO>();
     // [UMB-ED-08]: la marca se aplica al guardar cada resultado, en todas sus rutas, para que cualquier consumidor
@@ -398,7 +413,7 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
     let trend: ReturnType<typeof observeCcTrendFromHistory> | undefined;
       if (wanted.includes('ESTRATEGIA_PROPIA')) {
         if (request.strategy === 'CASH_SECURED_PUT') {
-          try { support = observeCspSupport(contextFor('TECNICO') as CoreEvaluationContext, a.maxObservationAgeSeconds); }
+          try { support = observeCspSupport(contextFor('TECNICO', technicalEdited) as CoreEvaluationContext, a.maxObservationAgeSeconds); }
           catch (error) { support = { analysis: null, observation: missing('INVALID_DATA', String(error)), trace: [evidence('D1.INVALID_TECHNICAL', request.candles)] }; }
           traces.push(...support.trace);
           const issue = feedIssue(request, 'FUNDAMENTAL');
@@ -412,7 +427,7 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
           traces.push(evidence('D1.FUNDAMENTAL_OBSERVATION', fundamental.observation));
         } else {
           // [D1-05] Tendencia objetiva de ESTRATEGIA_PROPIA con las velas diarias verificadas; nunca el veredicto de TECNICO.
-          try { trend = observeCcTrendFromHistory(contextFor('TECNICO') as CoreEvaluationContext, a.maxObservationAgeSeconds); }
+          try { trend = observeCcTrendFromHistory(contextFor('TECNICO', technicalEdited) as CoreEvaluationContext, a.maxObservationAgeSeconds); }
           catch (error) { trend = { observation: missing('INVALID_DATA', String(error)), trace: [evidence('D1.INVALID_TECHNICAL', request.candles)] }; }
           traces.push(...trend.trace);
         }
@@ -423,7 +438,7 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
         let result: CoreResultDTO;
         const issue = feedIssue(request, coreId);
         if (issue) result = unavailableDto(request, coreId, issue, 'Se conserva el motivo recibido y las fechas; no hay recaptura ni voto auxiliar.');
-        else if (coreId === 'TECNICO' && this.plugins.TECNICO === technicalCore && support?.analysis) result = support.analysis.result;
+        else if (coreId === 'TECNICO' && !technicalEdited && this.plugins.TECNICO === technicalCore && support?.analysis) result = support.analysis.result;
         else if (coreId === 'FUNDAMENTAL' && this.plugins.FUNDAMENTAL === fundamentalCore && fundamental?.result) result = fundamental.result;
         else if (coreId === 'IA') {
           result = await this.evaluateIaSynthesis(request, wanted, byCore);
@@ -516,7 +531,8 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
     return c && c.source !== 'FALLBACK' && c.bars.length > 0 ? c : null;
   }
 
-  private technicalContext(request: CoreEvaluationRequest, a: ModelAssumptions) {
+  private technicalContext(request: CoreEvaluationRequest, a: ModelAssumptions, useConfig = true) {
+    const tech = { ...DEFAULT_CORE_THRESHOLDS.TECNICO, ...(useConfig ? editableValues('TECNICO', request.coreConfig) : {}) };
     const series = this.realCandles(request);
     const symbol = request.symbol.toUpperCase();
     const bars = series ? toClosedBars(series, request.asOf) : [];
@@ -548,11 +564,11 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
         policy: {
           id: 'C08-UI-EDUCATIONAL',
           version: '1',
-          pivotLeft: 3,
-          pivotRight: 3,
-          minTouchSeparationBars: 3,
-          levelToleranceFraction: 0.01,
-          ccMaxDistanceFraction: 0.05,
+          pivotLeft: tech.pivotLeft,
+          pivotRight: tech.pivotRight,
+          minTouchSeparationBars: tech.minTouchSeparationBars,
+          levelToleranceFraction: tech.levelToleranceFraction,
+          ccMaxDistanceFraction: tech.ccMaxDistanceFraction,
           maxHistoryAgeSeconds: a.maxHistoryAgeSeconds,
           maxQuoteAgeSeconds: a.maxQuoteAgeSeconds,
         },
@@ -580,6 +596,7 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
     const isCc = request.strategy === 'COVERED_CALL';
     const opt = request.option;
     const meta = (observedAt: string, source: string) => ({ symbol, source, observedAt });
+    const epConfig = editableValues('ESTRATEGIA_PROPIA', request.coreConfig);
     const quoteIssue = spotIssue(request.spot, request.asOf, a.maxObservationAgeSeconds);
     const optionIssue = !opt || opt.observedAt === null ? missing('NOT_PROVIDED', 'Sin fecha de cotización contractual; fetchedAt no la sustituye.')
       : dateIssue(opt.observedAt, request.asOf, a.maxObservationAgeSeconds);
@@ -609,7 +626,12 @@ export class LocalCoreEvaluationProvider implements ICoreEvaluationProvider {
           approvalRef: UI_POLICY_REF,
           maxObservationAgeSeconds: a.maxObservationAgeSeconds,
           // Umbral de rentabilidad CSP: parámetro educativo explícito (el core no admite valor por defecto).
-          ...(isCc ? {} : { cspMinAnnualizedReturn: 0.1 }),
+          ...(isCc ? {} : { cspMinAnnualizedReturn: epConfig.cspMinAnnualizedReturn ?? DEFAULT_CORE_THRESHOLDS.ESTRATEGIA_PROPIA.cspMinAnnualizedReturn }),
+          // Bandas EP-04 (DTE) y EP-05 (|Delta|): solo viajan si el usuario las cambió; sin ellas rigen los predeterminados del evaluador.
+          ...(epConfig.dteMin !== undefined ? { dteMin: epConfig.dteMin } : {}),
+          ...(epConfig.dteMax !== undefined ? { dteMax: epConfig.dteMax } : {}),
+          ...(epConfig.deltaMin !== undefined ? { deltaMin: epConfig.deltaMin } : {}),
+          ...(epConfig.deltaMax !== undefined ? { deltaMax: epConfig.deltaMax } : {}),
         },
         market,
         account,

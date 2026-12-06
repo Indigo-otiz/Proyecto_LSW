@@ -41,13 +41,14 @@ export interface AnalysisViewProps {
 export const AnalysisView: React.FC<AnalysisViewProps> = ({
   initialMode = 'trading',
   initialOption,
-  initialSpot = 224.23,
+  initialSpot,
   onNavigateToOrders,
 }) => {
   const { strategy, selectedSymbol, api } = useApp();
 
   const [symbol, setSymbol] = useState(initialOption?.underlying || selectedSymbol || 'AAPL');
-  const [spotPrice, setSpotPrice] = useState(initialSpot);
+  // Cálculo heredado del simulador: conserva su valor educativo de referencia; la Mesa de Órdenes NO lo recibe ([ORD-UI-04]).
+  const [spotPrice, setSpotPrice] = useState(initialSpot ?? 224.23);
   const [strikePrice, setStrikePrice] = useState(initialOption?.strike || 210.0);
   const [dte, setDte] = useState(20);
   const [contracts, setContracts] = useState(1);
@@ -117,7 +118,7 @@ export const AnalysisView: React.FC<AnalysisViewProps> = ({
         <Suspense fallback={<p role="status" className="text-xs tabular-nums text-ss-muted">Cargando Mesa de Órdenes…</p>}>
           <BrokerTradingHub
             initialOption={initialOption}
-            initialSpot={spotPrice}
+            {...(typeof initialSpot === 'number' ? { initialSpot } : {})}
             initialStrategy={strategy === 'COVERED_CALL' ? 'COVERED_CALL' : 'CASH_SECURED_PUT'}
             orderParams={modeOrder}
             onOrderSubmitted={onNavigateToOrders}
@@ -136,6 +137,7 @@ export const AnalysisView: React.FC<AnalysisViewProps> = ({
       <Suspense fallback={<p role="status" className="text-xs tabular-nums text-ss-muted">Cargando módulo de análisis…</p>}>
         {mode === 'mode1' && (
           <OpportunityScreenerMode1
+            onPrepareOrder={(params) => { setModeOrder(params); setMode('trading'); }}
             initialOwnEnabled={ownPref ?? true}
             onOwnEnabledChange={setOwnPref}
             onSelectOpportunity={(o, selection) => {

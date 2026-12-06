@@ -36,16 +36,14 @@ afterEach(() => { cleanup(); readEvidence.mockClear(); h.broker = 'ALPACA_PAPER'
 describe('Estrategia propia en Modo 2 sin activación (rev. 5)', () => {
   // Primero el caso sin lector: así ninguna evaluación pendiente de otra prueba puede atribuirse a él.
   it('sin cuenta con lector (Webull activa): la causa es la cuenta, no la declaración', async () => {
-    h.broker = 'WEBULL_PAPER';
-    h.accounts = [{ id: 'webull-1', broker: 'WEBULL_PAPER', accountNumber: 'WB123456' }];
+    h.broker = 'OTRO_BROKER';
+    h.accounts = [{ id: 'otro-1', broker: 'OTRO_BROKER', accountNumber: 'WB123456' }];
     try {
       const provider = spy();
       render(<AssetDetailMode2 initialSymbol="AAPL" initialEnabled={CORE_IDS} loadMarket={loadMarket} provider={provider} now={() => '2026-11-10T21:00:00.000Z'} />);
       await waitFor(() => expect(screen.getByTestId('core-grid')).toBeDefined(), { timeout: 15000 });
       expect(readEvidence).not.toHaveBeenCalled();
-      expect(screen.getByTestId('own-ep10-pending').textContent).toContain('es una condición de la orden');
       expect(screen.getByTestId('ev-ESTRATEGIA_PROPIA-EP-12.issue.account').querySelector('[data-ev="value"]')!.textContent).toBe('No proporcionado');
-      expect(screen.getByTestId('mode2-own-strategy-reader').textContent).toContain('no tiene lector de cartera');
     } finally { h.accounts = [{ id: 'alpaca-1', broker: 'ALPACA_PAPER', accountNumber: 'PA987654' }]; }
   }, 30000);
 
@@ -61,6 +59,5 @@ describe('Estrategia propia en Modo 2 sin activación (rev. 5)', () => {
     await waitFor(() => expect(screen.getByTestId('core-grid')).toBeDefined(), { timeout: 15000 });
     // la caja del broker se evalúa (no hay issue de cuenta); solo la disposición queda pendiente
     expect(screen.queryByTestId('ev-ESTRATEGIA_PROPIA-EP-12.issue.account')).toBeNull();
-    expect(screen.getByTestId('own-ep10-pending')).toBeDefined();
   }, 30000);
 });

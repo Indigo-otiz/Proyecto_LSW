@@ -34,6 +34,8 @@ export interface ConfluenceTogglesProps {
   onBlockedEnable?: (id: CoreId) => void;
   /** Petición externa de habilitar o deshabilitar un core (cada `seq` nuevo se aplica una vez). */
   coreRequest?: { id: CoreId; on: boolean; seq: number } | null;
+  /** Solo presentación: filas en cuadrícula con columnas fijas y encabezado reorganizado (Modo 2). Sin efecto en el cálculo. */
+  aligned?: boolean;
 }
 
 const statusVariant = (status: string) =>
@@ -52,6 +54,7 @@ export const ConfluenceToggles: React.FC<ConfluenceTogglesProps> = ({
   lockedIds,
   onBlockedEnable,
   coreRequest,
+  aligned = false,
 }) => {
   const [enabled, setEnabled] = useState<Set<CoreId>>(() => new Set(initialEnabled ?? CORE_IDS));
   const lockedKey = (lockedIds ?? []).join('|');
@@ -113,13 +116,40 @@ export const ConfluenceToggles: React.FC<ConfluenceTogglesProps> = ({
   };
 
   const summary = computed.summary;
+  const badges = <>
+    {results.length > 0 && summary?.state === 'NO_EVALUABLE' && <span data-testid="badge-no-evaluable"><Badge variant="neutral">NO EVALUABLE</Badge></span>}
+    {results.length > 0 && summary?.state === 'EVALUABLE' && summary.incomplete && <Badge variant="warning">Datos incompletos</Badge>}
+  </>;
+  const pctText = summary?.confluencePct === null ? 'N/A' : `${summary?.confluencePct.toFixed(1)}%`;
   return (
     <section aria-label="Confluencia de cores" className="rounded-lg border border-ss-border bg-ss-panel p-4 space-y-3" data-testid="confluence-panel">
+      {aligned ? (
+        <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-semibold text-ss-text">Confluencia</h3>
+              {badges}
+            </div>
+            {summary && results.length > 0 && <p className="text-xs text-ss-muted" data-testid="confluence-label">{summary.label}</p>}
+            {results.length === 0 && (
+              <p className="text-xs text-ss-muted tabular-nums" data-testid="confluence-pending">
+                Selecciona los cores deseados y presiona «Evaluar».
+              </p>
+            )}
+            <p className="text-[11px] text-ss-subtle">
+              La confluencia es la media ponderada de scores de cores; no es la probabilidad de beneficio (PoP).
+            </p>
+          </div>
+          {summary && results.length > 0 && (
+            <div className="text-4xl font-bold leading-none tabular-nums text-ss-text" data-testid="confluence-pct">{pctText}</div>
+          )}
+        </header>
+      ) : (
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-ss-text">Confluencia</h3>
-        {results.length > 0 && summary?.state === 'NO_EVALUABLE' && <span data-testid="badge-no-evaluable"><Badge variant="neutral">NO EVALUABLE</Badge></span>}
-        {results.length > 0 && summary?.state === 'EVALUABLE' && summary.incomplete && <Badge variant="warning">Datos incompletos</Badge>}
+        {badges}
       </header>
+      )}
 
       {enabled.size === 0 && (
         <p role="status" className="text-xs text-ss-warning tabular-nums" data-testid="zero-cores-notice">
@@ -131,49 +161,77 @@ export const ConfluenceToggles: React.FC<ConfluenceTogglesProps> = ({
         <p role="alert" className="text-xs text-ss-error tabular-nums">Resultados incoherentes: {computed.error}</p>
       )}
 
-      {summary && results.length > 0 && (
+      {!aligned && summary && results.length > 0 && (
         <div>
           <div className="text-3xl font-bold tabular-nums text-ss-text" data-testid="confluence-pct">
-            {summary.confluencePct === null ? 'N/A' : `${summary.confluencePct.toFixed(1)}%`}
+            {pctText}
           </div>
           <p className="text-xs text-ss-muted" data-testid="confluence-label">{summary.label}</p>
         </div>
       )}
-      {results.length === 0 && (
+      {!aligned && results.length === 0 && (
         <p className="text-xs text-ss-muted tabular-nums" data-testid="confluence-pending">
           Selecciona los cores deseados y presiona «Evaluar».
         </p>
       )}
-      <p className="text-[11px] text-ss-subtle">
+      {!aligned && <p className="text-[11px] text-ss-subtle">
         La confluencia es la media ponderada de scores de cores; no es la probabilidad de beneficio (PoP).
-      </p>
+      </p>}
 
+      {aligned && <div aria-hidden className="hidden grid-cols-[minmax(7.5rem,1fr)_6.25rem_5.5rem_3.5rem] gap-x-2 text-[10px] uppercase tracking-wide text-ss-subtle sm:grid">
+        <span /><span /><span /><span className="text-center">Peso</span>
+      </div>}
       <ul className="divide-y divide-ss-border">
         {CORE_IDS.map((id) => {
           const result = results.find((r) => r.coreId === id);
           const row = summary?.rows.find((r) => r.coreId === id);
+          const statusBadge = !enabled.has(id)
+            ? <span data-testid={`disabled-${id}`}><Badge size="sm" variant="outline">desactivado</Badge></span>
+            : result ? <Badge size="sm" variant={statusVariant(result.status)}>{result.status}</Badge> : <Badge size="sm" variant="outline">sin resultado</Badge>;
+          const weightInput = (
+            <input
+              type="number"
+              min={0}
+              max={MAX_CORE_WEIGHT}
+              step={0.5}
+              value={weights[id] ?? 1}
+              onChange={(e) => setWeight(id, e.target.value)}
+              aria-label={`Peso ${CORE_LABELS[id]}`}
+              className={`${aligned ? 'w-14 text-center' : 'w-16'} rounded border border-ss-border bg-ss-bg px-1 py-0.5 tabular-nums`}
+            />
+          );
+          if (aligned) {
+            return (
+              <li key={id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 py-2.5 text-xs sm:grid-cols-[minmax(7.5rem,1fr)_6.25rem_5.5rem_3.5rem]" data-testid={`row-${id}`}>
+                <label className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1">
+                  <input type="checkbox" checked={enabled.has(id)} onChange={() => toggle(id)} aria-label={`Activar ${CORE_LABELS[id]}`} />
+                  <span className="min-w-0 text-ss-text [overflow-wrap:anywhere]">{CORE_LABELS[id]}</span>
+                </label>
+                <div className="flex min-w-0 items-center sm:justify-center">{statusBadge}</div>
+                <div className="flex items-center justify-end gap-3 sm:contents">
+                  <div className="flex flex-wrap items-center gap-1 sm:justify-center"><ConfigureCoreButton coreId={id} thresholds={thresholds} compact /></div>
+                  <label className="flex items-center justify-end gap-1">
+                    <span className="text-ss-muted sm:sr-only">Peso</span>
+                    {weightInput}
+                  </label>
+                </div>
+                {row?.neutralized && (
+                  <span className="col-span-full pl-6 text-ss-warning tabular-nums" data-testid={`neutralized-${id}`}>peso efectivo 0 (sin datos suficientes)</span>
+                )}
+              </li>
+            );
+          }
           return (
             <li key={id} className="flex flex-wrap items-center gap-3 py-2 text-xs" data-testid={`row-${id}`}>
-              <label className="flex items-center gap-2 min-w-[11rem]">
+              <label className="flex w-[14rem] shrink-0 items-center gap-2">
                 <input type="checkbox" checked={enabled.has(id)} onChange={() => toggle(id)} aria-label={`Activar ${CORE_LABELS[id]}`} />
                 <span className="text-ss-text">{CORE_LABELS[id]}</span>
               </label>
-              <ConfigureCoreButton coreId={id} thresholds={thresholds} />
-              {!enabled.has(id)
-                ? <span data-testid={`disabled-${id}`}><Badge size="sm" variant="outline">desactivado</Badge></span>
-                : result ? <Badge size="sm" variant={statusVariant(result.status)}>{result.status}</Badge> : <Badge size="sm" variant="outline">sin resultado</Badge>}
+              <span className="inline-flex w-[5.5rem] shrink-0 items-center gap-1"><ConfigureCoreButton coreId={id} thresholds={thresholds} /></span>
+              {statusBadge}
               <label className="flex items-center gap-1 ml-auto">
                 <span className="text-ss-muted">Peso</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={MAX_CORE_WEIGHT}
-                  step={0.5}
-                  value={weights[id] ?? 1}
-                  onChange={(e) => setWeight(id, e.target.value)}
-                  aria-label={`Peso ${CORE_LABELS[id]}`}
-                  className="w-16 rounded border border-ss-border bg-ss-bg px-1 py-0.5 tabular-nums"
-                />
+                {weightInput}
               </label>
               {row?.neutralized && (
                 <span className="text-ss-warning tabular-nums" data-testid={`neutralized-${id}`}>peso efectivo 0 (sin datos suficientes)</span>

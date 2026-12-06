@@ -78,6 +78,11 @@ const unavailable = (reasonCode: FeedReason, message: string, retryAt?: string):
 const num = (x: unknown): number | null => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 const SYMBOL = /^[A-Z][A-Z0-9.\-]{0,9}$/;
 const isoDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+/** Proveedores que el contrato de NOTICIAS admite como fuente declarada (ver `sourceKindOf` en quant-core). */
+const NEWS_SOURCE_NAMES: ReadonlySet<string> = new Set(['ALPACA', 'FINNHUB', 'FMP', 'RSS']);
+/** Credencial general ausente en el catálogo de la base ACTIVA: las credenciales son por base, no se copian entre ellas. */
+const credentialMissing = (provider: string, datastore: string) => unavailable('CREDENTIALS_MISSING',
+  `El proveedor ${provider} no tiene credencial general configurada en la base activa (${datastore}). Regístrala en Conexiones → proveedores, o elige otro proveedor activo para esta capacidad.`);
 
 export interface CoreFeedOptions {
   providers: FeedProviderPort;
@@ -150,7 +155,7 @@ export class CoreFeedService {
 
   /** Resuelve el proveedor activo del catálogo; devuelve el motivo UNAVAILABLE si no hay uno utilizable. */
   private async active(capability: FeedCapability, datastore: Datastore, adapters: readonly string[]): Promise<
-    { ok: true; code: string; credentials: FeedCredentials } | { ok: false; failure: FeedResult<never> }> {
+    { ok: true; code: string; credentials: FeedCredentials } | { ok: false; failure: FeedResult<never>; providerCode?: string }> {
     const r = await this.o.providers.resolve(capability, datastore);
     if (!r.ok) {
       return { ok: false, failure: r.reason === 'STORE_UNAVAILABLE'
@@ -158,7 +163,7 @@ export class CoreFeedService {
         : unavailable('PROVIDER_NOT_CONFIGURED', `La capacidad ${capability} no tiene proveedor activo configurado («No configurado»).`) };
     }
     if (!adapters.includes(r.providerCode)) {
-      return { ok: false, failure: unavailable('PROVIDER_NOT_SUPPORTED', `El proveedor activo de ${capability} (${r.providerCode}) no tiene adaptador implementado; adaptadores disponibles: ${adapters.join(', ')}.`) };
+      return { ok: false, providerCode: r.providerCode, failure: unavailable('PROVIDER_NOT_SUPPORTED', `El proveedor activo de ${capability} (${r.providerCode}) no tiene adaptador implementado; adaptadores disponibles: ${adapters.join(', ')}.`) };
     }
     return { ok: true, code: r.providerCode, credentials: r.credentials };
   }
@@ -171,7 +176,7 @@ export class CoreFeedService {
 
     if (p.code === 'ALPHA_VANTAGE') {
       const key = p.credentials.apiKey;
-      if (!key) return unavailable('CREDENTIALS_MISSING', 'El proveedor ALPHA_VANTAGE no tiene credencial general configurada.');
+      if (!key) return credentialMissing('ALPHA_VANTAGE', datastore);
       const quotaFetcher = this.createQuotaFetcher('ALPHA_VANTAGE', key);
       const adapter = this.alphaVantageAdapter ?? new AlphaVantageAdapter({ clientTransport: quotaFetcher, clock: this.now });
       const res = await adapter.getOverview(symbol, key);
@@ -209,7 +214,7 @@ export class CoreFeedService {
 
     if (p.code === 'FMP') {
       const key = p.credentials.apiKey;
-      if (!key) return unavailable('CREDENTIALS_MISSING', 'El proveedor FMP no tiene credencial general configurada.');
+      if (!key) return credentialMissing('FMP', datastore);
       const quotaFetcher = this.createQuotaFetcher('FMP', key);
       const adapter = this.fmpAdapter ?? new FmpAdapter({ clientTransport: quotaFetcher, clock: this.now });
       const [profRes, metricsRes] = await Promise.all([
@@ -284,7 +289,7 @@ export class CoreFeedService {
     }
 
     const key = p.credentials.apiKey;
-    if (!key) return unavailable('CREDENTIALS_MISSING', 'El proveedor FINNHUB no tiene credencial general configurada.');
+    if (!key) return credentialMissing('FINNHUB', datastore);
     const r = await this.getJson(`https://finnhub.io/api/v1/stock/metric?symbol=${encodeURIComponent(symbol)}&metric=all`, { 'X-Finnhub-Token': key });
     if (!r.ok) return unavailable(r.reason, 'Finnhub no entregó métricas fundamentales.', r.retryAt);
     const m = r.data?.metric ?? {};
@@ -446,7 +451,12 @@ export class CoreFeedService {
     if (contracts === 'INCOMPLETE') return unavailable('DATA_INCOMPLETE', 'La lista de contratos de Alpaca excede el máximo de páginas; la cadena sería incompleta.');
     if (contracts !== 'OK') return unavailable(contracts.reason, 'Alpaca no entregó los contratos del vencimiento.', contracts.retryAt);
     if (rows.length === 0) return unavailable('DATA_INCOMPLETE', 'Alpaca no publicó contratos para el vencimiento.');
-    if (undatedOi > 0 || oiDates.size !== 1) return unavailable('DATA_INCOMPLETE', 'El interés abierto no trae una única fecha oficial coherente en todos los contratos.');
+    // Causas distintas, con su propio código y mensaje (antes «ninguna fecha» y «fechas distintas» compartían un único mensaje y
+    // un vencimiento sin interés abierto publicado parecía un corte mezclado). Los requisitos no cambian: sin una única fecha oficial
+    // coherente no hay evaluación, y ni la fecha ni el valor se inventan.
+    if (undatedOi > 0) return unavailable('DATA_INCOMPLETE', `${undatedOi} contratos publican interés abierto sin fecha oficial (open_interest_date); no se les asigna una fecha.`);
+    if (oiDates.size === 0) return unavailable('DATA_NOT_PUBLISHED', `Alpaca no publica interés abierto para este vencimiento: 0 de ${rows.length} contratos lo traen (open_interest nulo). Suele ocurrir con vencimientos de listado reciente; no se estima el dato.`);
+    if (oiDates.size > 1) return unavailable('DATA_INCOMPLETE', `El interés abierto trae ${oiDates.size} fechas oficiales distintas (${[...oiDates].sort().join(', ')}); no se mezclan cortes.`);
     const openInterestDate = [...oiDates][0]!;
     // 2) Volumen de la sesión: barras diarias oficiales (`/v1beta1/options/bars`), de 100 símbolos por consulta. Sin barra = sin dato.
     // INS-14: la ventana retrocede varias sesiones y el agregado se construye con UNA de las fechas no posteriores
@@ -611,10 +621,18 @@ export class CoreFeedService {
     const observedAt = now.toISOString();
     const sources: Array<Record<string, unknown>> = [];
     const articles: Array<Record<string, unknown>> = [];
+    // Una capacidad sin proveedor utilizable NO es una fuente (el contrato del core solo admite proveedores): si el catálogo
+    // nombra un proveedor admitido sin adaptador (p. ej. RSS) se declara con ese nombre; si no, queda como brecha explícita.
+    const gaps: Array<Record<string, unknown>> = [];
+    const declareUnusable = (capability: string, r: { failure: FeedResult<never>; providerCode?: string }) => {
+      const errorCode = r.failure.status === 'UNAVAILABLE' ? r.failure.reasonCode : 'UNKNOWN';
+      if (r.providerCode && NEWS_SOURCE_NAMES.has(r.providerCode)) sources.push({ source: r.providerCode, status: 'UNAVAILABLE', observedAt, errorCode });
+      else gaps.push({ capability, errorCode, ...(r.providerCode ? { providerCode: r.providerCode } : {}) });
+    };
 
     const news = await this.active('NEWS', datastore, ['ALPACA', 'FINNHUB']);
     if (!news.ok) {
-      sources.push({ source: 'NEWS', status: 'UNAVAILABLE', observedAt, errorCode: news.failure.status === 'UNAVAILABLE' ? news.failure.reasonCode : 'UNKNOWN' });
+      declareUnusable('NEWS', news);
     } else if (news.code === 'ALPACA') {
       const alpacaKey = news.credentials.apiKey, alpacaSecret = news.credentials.secretKey;
       if (alpacaKey && alpacaSecret) {
@@ -670,13 +688,19 @@ export class CoreFeedService {
       earnings = { status: 'UNKNOWN', dates: [], source: 'NONE', observedAt, reason: 'EXPIRATION_NOT_SPECIFIED' };
     } else {
       const policy = params.earningsCoverage;
+      // La fuente del calendario es el proveedor activo REAL (FINNHUB o FMP); sin proveedor utilizable, NONE (no se consultó ninguno).
+      let calendarSource = 'NONE';
       const unknown = (reason: EarningsReason): Record<string, unknown> =>
-        ({ status: 'UNKNOWN', dates: [], source: 'FINNHUB', observedAt, reason });
+        ({ status: 'UNKNOWN', dates: [], source: calendarSource, observedAt, reason });
       // Sin política explícita no se certifica nada; el veto por fechas en ventana sí sigue vigente (REQ-MFU-08).
       earnings = unknown(policy === undefined ? 'COVERAGE_POLICY_MISSING' : 'COVERAGE_UNPROVEN');
       const corp = await this.active('CORPORATE_ACTIONS', datastore, ['FINNHUB', 'FMP']);
+      if (corp.ok) {
+        calendarSource = corp.code;
+        earnings = unknown(policy === undefined ? 'COVERAGE_POLICY_MISSING' : 'COVERAGE_UNPROVEN');
+      }
       if (!corp.ok) {
-        sources.push({ source: 'CORPORATE_ACTIONS', status: 'UNAVAILABLE', observedAt, errorCode: corp.failure.status === 'UNAVAILABLE' ? corp.failure.reasonCode : 'UNKNOWN' });
+        declareUnusable('CORPORATE_ACTIONS', corp);
       } else if (corp.code === 'FMP') {
         const fmpKey = corp.credentials.apiKey;
         if (!fmpKey) {
@@ -765,7 +789,8 @@ export class CoreFeedService {
     const corpSource = sources.find((s) => (s.source === 'FINNHUB' || s.source === 'FMP') && s.status === 'OK')?.source ?? 'FINNHUB';
     return {
       status: 'OK', source: `ALPACA+${corpSource}`, observedAt,
-      payload: { ...(expirationDate ? { expirationDate } : {}), articles, sources, earnings, lookbackHours: params.lookbackHours, freshnessLimitSeconds: params.freshnessLimitSeconds },
+      payload: { ...(expirationDate ? { expirationDate } : {}), articles, sources, earnings, ...(gaps.length > 0 ? { capabilityGaps: gaps } : {}),
+        lookbackHours: params.lookbackHours, freshnessLimitSeconds: params.freshnessLimitSeconds },
     };
   }
 }

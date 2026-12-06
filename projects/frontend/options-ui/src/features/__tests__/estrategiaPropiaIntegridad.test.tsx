@@ -55,7 +55,7 @@ describe('A.6 · ESTRATEGIA_PROPIA con declaración y cartera independientes (pr
     expect(dto.status).toBe('PASS');
   });
 
-  it('5. CC con acciones libres insuficientes: regla FAIL; global FAIL con costo conocido y UNAVAILABLE sin costo (EP-11)', async () => {
+  it('5. CC con acciones libres insuficientes: regla FAIL; global FAIL con costo conocido y también sin costo (EP-11 1.3.0)', async () => {
     const cc = d1bCcRequest().accountEvidence!;
     const withCost = await evaluateEp(d1bCcRequest({ accountEvidence: { ...cc, availableShares: { ...cc.availableShares!, value: 50 } } }));
     expect(rule(withCost, 'EP-07.availableShares')).toBe('FAIL');
@@ -64,7 +64,7 @@ describe('A.6 · ESTRATEGIA_PROPIA con declaración y cartera independientes (pr
       averageCostPerShare: { ...cc.averageCostPerShare!, value: null } } }));
     expect(rule(noCost, 'EP-07.availableShares')).toBe('FAIL');
     expect(rule(noCost, 'EP-06.costProtection')).toBe('UNAVAILABLE');
-    expect(noCost.status).toBe('UNAVAILABLE');
+    expect(noCost.status).toBe('FAIL'); // EP-11 1.3.0: el costo ausente es independiente y no oculta el incumplimiento demostrado
   });
 
   it('6. CC sin evidencia de acciones libres → UNAVAILABLE con causa; el costo conocido se sigue evaluando', async () => {

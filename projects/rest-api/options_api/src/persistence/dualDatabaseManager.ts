@@ -115,6 +115,13 @@ export const CAPABILITY_LABELS: Readonly<Record<string, string>> = {
   MACRO_SERIES: 'Series macroeconómicas',
 };
 
+/** Estados permitidos por el CHECK de `f2a_order_intents` (database/direct/sixseven-postgres.sql); un valor fuera del conjunto se guarda como UNKNOWN (nunca se envía un estado que el CHECK rechace). */
+const SUPABASE_INTENT_STATUSES = ['CREATED', 'SUBMITTED', 'ACCEPTED', 'FILLED', 'UNKNOWN', 'REJECTED', 'CANCELLED'];
+function toSupabaseIntentStatus(status: unknown): string {
+  const s = String(status ?? '');
+  return SUPABASE_INTENT_STATUSES.includes(s) ? s : 'UNKNOWN';
+}
+
 export class DualDatabaseManager {
   private static instance: DualDatabaseManager;
   private pgPool: Pool | null = null;
@@ -1064,7 +1071,7 @@ export class DualDatabaseManager {
             order_type: intent.orderType || 'LIMIT',
             required_collateral_cents: intent.requiredCollateralCents || 0,
             required_shares: intent.requiredShares || 0,
-            status: intent.status === 'CREATED' ? 'DRAFT' : intent.status === 'ACCEPTED' ? 'PENDING_BROKER' : (['DRAFT', 'PREFLIGHT_PASS', 'PENDING_BROKER', 'FILLED', 'REJECTED', 'UNKNOWN_CIRCUIT_BROKEN'].includes(intent.status) ? intent.status : 'DRAFT'),
+            status: toSupabaseIntentStatus(intent.status),
             broker_order_id: intent.brokerOrderId || null,
             filled_quantity: intent.filledQuantity || 0,
             filled_avg_price_cents: intent.filledAvgPriceCents || null,
@@ -1098,20 +1105,25 @@ export class DualDatabaseManager {
   /**
    * Lista intenciones de orden persistidas desde MongoDB Atlas o Supabase.
    */
-  public async listOrderIntents(accountId?: string): Promise<any[]> {
+  public async listOrderIntents(accountId?: string, scope?: { ownerRef: string; datastore: 'POSTGRES_SUPABASE' | 'MONGODB' }): Promise<any[]> {
     const list: any[] = [];
+    // Con `scope` (sesión verificada) se lee SOLO del almacén seleccionado y SOLO las órdenes de ese dueño; sin respaldo en el otro almacén.
+    const useMongo = !scope || scope.datastore === 'MONGODB';
+    const useSupabase = !scope || scope.datastore === 'POSTGRES_SUPABASE';
 
     // Intenta leer de MongoDB Atlas
     try {
-      const mongoDb = await this.getMongoDb();
+      const mongoDb = useMongo ? await this.getMongoDb() : null;
       if (mongoDb) {
-        const query = accountId ? { $or: [{ accountId }, { accountReference: accountId }] } : {};
+        const base = accountId ? { $or: [{ accountId }, { accountReference: accountId }] } : {};
+        const query = scope ? { $and: [base, { ownerRef: scope.ownerRef }] } : base;
         const docs = await mongoDb.collection('orderIntents').find(query).sort({ createdAt: -1 }).limit(100).toArray();
-        if (Array.isArray(docs) && docs.length > 0) {
+        if (Array.isArray(docs) && (docs.length > 0 || scope)) {
           return docs.map((d) => ({
             id: d.id || d._id?.toString(),
             clientOrderId: d.clientOrderId || d.clientIntentId,
             accountId: d.accountId,
+            ownerRef: d.ownerRef,
             broker: d.broker,
             strategyType: d.strategyType,
             symbol: d.symbol || d.underlyingSymbol,
@@ -1134,14 +1146,17 @@ export class DualDatabaseManager {
           }));
         }
       }
-    } catch {}
+    } catch (e) { if (scope) throw e; }
+    // Con alcance (sesión verificada) un almacén no configurado o que falla se señala con un error: no se devuelve una lista vacía en silencio.
+    if (scope && useMongo) throw new Error('ORDER_STORE_UNAVAILABLE');
 
     // Fallback Supabase
     const supaUrl = this.getSupabaseUrl();
     const supaKey = this.getSupabaseKey();
-    if (supaUrl && supaKey) {
+    if (useSupabase && supaUrl && supaKey) {
       try {
-        const filter = accountId ? `?account_id=eq.${encodeURIComponent(accountId)}&order=created_at.desc&limit=100` : `?order=created_at.desc&limit=100`;
+        const ownerFilter = scope ? `&owner_ref=eq.${encodeURIComponent(scope.ownerRef)}` : '';
+        const filter = (accountId ? `?account_id=eq.${encodeURIComponent(accountId)}&order=created_at.desc&limit=100` : `?order=created_at.desc&limit=100`) + ownerFilter;
         const res = await fetch(`${supaUrl}/f2a_order_intents${filter}`, {
           headers: { 'apikey': supaKey, 'Authorization': `Bearer ${supaKey}` },
           signal: AbortSignal.timeout(1200),
@@ -1153,6 +1168,7 @@ export class DualDatabaseManager {
               id: r.id,
               clientOrderId: r.client_order_id,
               accountId: r.account_id,
+              ownerRef: r.owner_ref,
               broker: r.broker,
               strategyType: r.strategy_type,
               symbol: r.symbol,
@@ -1175,8 +1191,9 @@ export class DualDatabaseManager {
             }));
           }
         }
-      } catch {}
+      } catch (e) { if (scope) throw e; }
     }
+    if (scope) throw new Error('ORDER_STORE_UNAVAILABLE');
 
     return list;
   }

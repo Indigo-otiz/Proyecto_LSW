@@ -8,7 +8,7 @@ const ROOT = process.cwd();
 const DELIVERY_DOCS = [
   'README.md', 'INSTALLATION.md',
   'docs/arquitectura.md', 'docs/api-rest.md', 'docs/estrategias-y-cores.md', 'docs/frontend.md',
-  'docs/persistencia.md', 'docs/configuracion.md', 'docs/pruebas-y-despliegue.md', 'database/direct/README.md',
+  'docs/persistencia.md', 'docs/configuracion.md', 'docs/pruebas-y-despliegue.md', 'docs/guia-brokers-ibkr-webull.md', 'database/direct/README.md',
 ];
 
 function walk(dir: string, accept: (f: string) => boolean, out: string[] = []): string[] {

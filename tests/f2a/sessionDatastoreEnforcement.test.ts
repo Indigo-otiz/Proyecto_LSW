@@ -172,7 +172,7 @@ async function ordersApp() {
   return { app, repo, resolveCredentials };
 }
 const intentBody = (clientOrderId: string) => ({
-  clientOrderId, accountId: ACC, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL261120P00220000',
+  clientOrderId, accountId: ACC, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL301220P00220000',
   orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 22000, limitPriceCents: 350, orderType: 'LIMIT',
 });
 

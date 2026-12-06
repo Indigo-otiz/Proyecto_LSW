@@ -32,7 +32,7 @@ function withAuthorizedStrategyChanges(results: Result[]): Result[] {
   return results.map((r) => {
     if (r.coreId !== 'ESTRATEGIA_PROPIA') return r;
     expect(r.version).toBe(strategyPropiaCore.version);
-    expect(r.version).toBe('1.2.0');
+    expect(r.version).toBe('1.3.0');
     if (r.strategy === 'CASH_SECURED_PUT') {
       const acceptance = r.evidence.find((e) => e.metric === 'EP-10.willingToOwn');
       expect(acceptance && 'outcome' in acceptance).toBe(false);

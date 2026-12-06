@@ -17,13 +17,12 @@ import {
 } from '../confluence/coreProvider';
 import {
   BATCH_SIZE,
-  DELTA_MAX,
-  DELTA_MIN,
-  DTE_MAX,
-  DTE_MIN,
+  DEFAULT_STRATEGY_BANDS,
   INITIAL_SCAN_STATE,
   MAX_FINALISTS,
   MAX_FINALISTS_LIMIT,
+  describeBands,
+  strategyBandsFrom,
   type ChainRowInput,
   type MarketBundle,
   type Opportunity,
@@ -31,6 +30,7 @@ import {
   type ScanState,
   type ScreenerFilters,
   type SortKey,
+  type StrategyBands,
 } from './screenerTypes';
 
 // ------------------------------------------------------------------ máquina de estados
@@ -138,8 +138,10 @@ export interface Candidate {
 }
 
 export interface PickCandidateOptions {
-  /** Si es true (por defecto), exige bandas de ESTRATEGIA_PROPIA (30–45 DTE, |Delta| 0.20–0.35, OTM). */
+  /** Si es true (por defecto), exige bandas de ESTRATEGIA_PROPIA (por defecto 30–45 DTE, |Delta| 0.20–0.35, OTM). */
   requireStrategyPropiaBands?: boolean;
+  /** Banda configurada de Estrategia propia; sin ella rigen los predeterminados del evaluador. */
+  bands?: StrategyBands;
 }
 
 /**
@@ -175,6 +177,7 @@ export function pickCandidate(
 ): Candidate | null {
   const wanted = strategy === 'COVERED_CALL' ? 'CALL' : 'PUT';
   const strict = options?.requireStrategyPropiaBands ?? true;
+  const band = options?.bands ?? DEFAULT_STRATEGY_BANDS;
   let best: Candidate | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
   for (const row of rows) {
@@ -184,8 +187,8 @@ export function pickCandidate(
     const otm = wanted === 'PUT' ? row.strike < spot : row.strike > spot;
 
     if (strict) {
-      if (dte < DTE_MIN || dte > DTE_MAX) continue;
-      if (absDelta < DELTA_MIN || absDelta > DELTA_MAX) continue;
+      if (dte < band.dteMin || dte > band.dteMax) continue;
+      if (absDelta < band.deltaMin || absDelta > band.deltaMax) continue;
       if (!otm) continue;
       const distance = Math.abs(absDelta - 0.25);
       if (distance < bestScore) {
@@ -194,7 +197,7 @@ export function pickCandidate(
       }
     } else {
       // Selección desacoplada: penaliza DTE fuera del intervalo preferente, ITM y lejanía de delta 0.25
-      const dtePenalty = dte < DTE_MIN ? DTE_MIN - dte : dte > DTE_MAX ? dte - DTE_MAX : 0;
+      const dtePenalty = dte < band.dteMin ? band.dteMin - dte : dte > band.dteMax ? dte - band.dteMax : 0;
       const deltaPenalty = Math.abs(absDelta - 0.25);
       const score = (otm ? 0 : 1000) + dtePenalty * 10 + deltaPenalty * 100;
       if (score < bestScore) {
@@ -420,6 +423,7 @@ export async function runStagedScan(
   const selection = deps.selection ?? DEFAULT_SELECTION;
   const stage1Cores = selection.enabled.filter((id) => id !== 'MONTE_CARLO');
   const isStrategyPropiaActive = stage1Cores.includes('ESTRATEGIA_PROPIA');
+  const bands = strategyBandsFrom(deps.coreConfig);
   const confluenceOf = (results: Opportunity['results'], symbol: string, asOf: string) =>
     computeConfluence(results, selection.enabled, selection.weights, { symbol, strategy, asOf });
   const unique = [...new Set(symbols.map((s) => s.trim().toUpperCase()).filter(Boolean))];
@@ -448,7 +452,7 @@ export async function runStagedScan(
         }
         // El contrato provisional solo identifica la carga de feeds. La elegibilidad exacta se
         // decide una vez terminadas las cargas, sobre toda la cadena y con el corte final.
-        const queryRow = pickCandidate(bundle.chain, strategy, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: isStrategyPropiaActive })?.row
+        const queryRow = pickCandidate(bundle.chain, strategy, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: isStrategyPropiaActive, bands })?.row
           ?? bundle.chain.find((row) => row.optionType === (strategy === 'COVERED_CALL' ? 'CALL' : 'PUT')
             && Number.isFinite(row.strike) && row.strike > 0
             && (strategy === 'COVERED_CALL' ? row.strike > bundle.spot!.price : row.strike < bundle.spot!.price));
@@ -463,7 +467,7 @@ export async function runStagedScan(
         const requiresOption = selectionRequiresOption(selection.enabled, strategy);
         if (!queryRow && requiresOption) {
           const reason = isStrategyPropiaActive
-            ? 'Sin contrato en 30–45 DTE con |Delta| 0.20–0.35 en la cadena real'
+            ? `Sin contrato en ${describeBands(bands)} en la cadena real`
             : 'Sin contrato de opciones disponible en la cadena real';
           skipped.push({ symbol, reason: coverage && coverage.state !== 'COMPLETE'
             ? `Sin candidato; búsqueda no exhaustiva: ${coverage.label}. ${coverage.detail}`
@@ -477,11 +481,11 @@ export async function runStagedScan(
           ? await deps.loadSupplementary(symbol, queryContract, bundle.spot.price).catch((error: unknown) => supplementaryFromFeeds(null, error))
           : { supplementary: {}, observedAt: [] as string[] };
         const asOf = evaluationCutoff(bundle.fetchedAt, deps.now ?? (() => new Date().toISOString()), deps.asOf);
-        const candidate = pickCandidate(bundle.chain, strategy, bundle.spot.price, asOf, { requireStrategyPropiaBands: isStrategyPropiaActive });
+        const candidate = pickCandidate(bundle.chain, strategy, bundle.spot.price, asOf, { requireStrategyPropiaBands: isStrategyPropiaActive, bands });
         if (!candidate && requiresOption) {
           const coverage = chainStateOf(bundle);
           const reason = isStrategyPropiaActive
-            ? 'Sin contrato en 30–45 DTE con |Delta| 0.20–0.35 al corte final UTC en la cadena real'
+            ? `Sin contrato en ${describeBands(bands)} al corte final UTC en la cadena real`
             : 'Sin contrato de opciones disponible al corte final UTC en la cadena real';
           skipped.push({ symbol, reason: coverage && coverage.state !== 'COMPLETE'
             ? `Sin candidato al corte final UTC; búsqueda no exhaustiva: ${coverage.label}. ${coverage.detail}`

@@ -1,7 +1,7 @@
 {
  "format": 1,
- "fileCount": 1034,
- "fingerprint": "e87a9d41af60cb83c801aafbbf1e703fb0093fd2ec89d14f9d674ca15f232a1d",
+ "fileCount": 1059,
+ "fingerprint": "2bc711091d5c375943f4fd213f2aea58e2779064b66c3f1a97496b5866a7e359",
  "files": [
   {
    "path": ".editorconfig",
@@ -34,16 +34,16 @@
   {
    "path": "INSTALLATION.md",
    "mode": "100644",
-   "size": 40867,
-   "sha256": "49babad70882caca6d54a4a32e87137cdcb979d544e956c9965c113151ea4345",
-   "origin": "git-blob:884befae3a3025c0163c872c2ee5e0bd7984d7b4"
+   "size": 41351,
+   "sha256": "d7d84d8f02ceba39324a7542e7444bcf66563f2140e0eb026f7da58b6e4c3796",
+   "origin": "git-blob:81e336897c4ac88e344c51ff970f69afbe3dd4e8"
   },
   {
    "path": "README.md",
    "mode": "100644",
-   "size": 10702,
-   "sha256": "f55a622c4826ba4159f5110050148a0788aeef606e9a56d52cbf9696c975c597",
-   "origin": "git-blob:3923bf256a156b544ec4eb1fb7d027c25a6cd527"
+   "size": 11666,
+   "sha256": "b488a7dae24f246f6afde2e7e2f5269af75035b4f083ecc306be231a7244b431",
+   "origin": "git-blob:76e2426d83d5019382c6aadab1353dace501cc92"
   },
   {
    "path": "database/direct/README.md",
@@ -153,9 +153,9 @@
   {
    "path": "docs/api-rest.md",
    "mode": "100644",
-   "size": 5432,
-   "sha256": "cc28b3eb0efaac05be2fa7ba0b5a856caaae41ee9143bea0276a9fdcb9fee74c",
-   "origin": "git-blob:4d2648a0d7a2a24edfa04345e2cea59fc84f9618"
+   "size": 8351,
+   "sha256": "e9d409b73dcabaa2c595dd1a446e0e899af62f12fa15d5d6bcc27407e2eee3fc",
+   "origin": "git-blob:5f8488c095def7114bd8b1340ae8a39d327b1536"
   },
   {
    "path": "docs/api/README.md",
@@ -188,44 +188,51 @@
   {
    "path": "docs/arquitectura.md",
    "mode": "100644",
-   "size": 4325,
-   "sha256": "98d2aec36bb3423dd31d925331c283ce9eb37c1840eae29cc510720f1a1c088e",
-   "origin": "git-blob:a3f8b5efda25c4545361a7d43914462e7dcf1999"
+   "size": 4748,
+   "sha256": "a8e482679e1377514300744aa4e8966e341fd752a61b9e5b16c8e729e87c092b",
+   "origin": "git-blob:103229ab2f72f274eeebf2f8cf34c8dc8ffbf5ec"
   },
   {
    "path": "docs/configuracion.md",
    "mode": "100644",
-   "size": 7879,
-   "sha256": "44d3a85b1e0f1adaa4503df7bfe1099fb73a1144b7c7253d1545d853170b10a0",
-   "origin": "git-blob:e4cf7136bb105fe071b7679c77423ef53aa5413e"
+   "size": 10521,
+   "sha256": "ced4d7ee092d69e8682fb48298a6186de14c5c89b1bbe6f3e1a8f2b3b7a75e0a",
+   "origin": "git-blob:1ae41a72255a5573c76072cd572fe5cabdba4b93"
   },
   {
    "path": "docs/estrategias-y-cores.md",
    "mode": "100644",
-   "size": 5336,
-   "sha256": "932f3b39cf0b03467d3f73e3179fb0936ebe046f4b01fd48d1496a5a0c6d635b",
-   "origin": "git-blob:85ee5c130b64733185ab6c3f9521cefb2acc3ab5"
+   "size": 7711,
+   "sha256": "dc31edd5cd80e4cac344851f443cbd29a9e8f469a577a25694db4b22bbb5e1a8",
+   "origin": "git-blob:b4f334c062dab7b58b28710cacbff13bb5d78b3f"
   },
   {
    "path": "docs/frontend.md",
    "mode": "100644",
-   "size": 2330,
-   "sha256": "e431001de4f02aaa8da87b76533b99f7152e85ed621e3216ba0d726aa3bafb75",
-   "origin": "git-blob:39bc0c088cf8e22ef476003e1d8bb4fea8f521b2"
+   "size": 4503,
+   "sha256": "3669b1ce5626726e4d5e7a4bd315a51b719a9758b2731e0d0d553c649e2e3e6a",
+   "origin": "git-blob:9ecc53466d83cc6353b12f97dc22a836ee8012ac"
+  },
+  {
+   "path": "docs/guia-brokers-ibkr-webull.md",
+   "mode": "100644",
+   "size": 9740,
+   "sha256": "5c569c1eae6d31c5de2383a06cacbaa9a3a71b4fa2fe7d19dd060931c7ea4624",
+   "origin": "git-blob:e4e814162bed796ab76db83365c9b46ef51f0062"
   },
   {
    "path": "docs/persistencia.md",
    "mode": "100644",
-   "size": 5611,
-   "sha256": "ed2cdbfebb3fd1f62cd6a3a501dad0d0a05f40aec4ad530d98e248b781613a80",
-   "origin": "git-blob:f965534139a6c9fd367423fb83b88a0e43a367fd"
+   "size": 6263,
+   "sha256": "d672d93fcbaa130380d4f4f9a1df6d94ebfd2a0bb468149241959952277814a8",
+   "origin": "git-blob:c948e4a6e4e82f272e789cc59334edbbfb881353"
   },
   {
    "path": "docs/pruebas-y-despliegue.md",
    "mode": "100644",
-   "size": 2719,
-   "sha256": "b464975d227baa363593539ba38f6814413a9704787f4d7b39ee135a022281ed",
-   "origin": "git-blob:79e776a6556b31a3ec2ca1bdaec5d97516da36b0"
+   "size": 2901,
+   "sha256": "52f9368a32681c32aebc9abc792b72179c9035e001a0ca4b177fbcbed19f52a2",
+   "origin": "git-blob:f26f0f666b7f8e2566c049c25a19966dbf9ec606"
   },
   {
    "path": "docs/ux/login-approved/INTEGRACION.md",
@@ -279,9 +286,9 @@
   {
    "path": "projects/auxiliary/ibkr-python/worker.py",
    "mode": "100644",
-   "size": 15453,
-   "sha256": "6e5ad9a6437bce6b8efdad9345c1c5a95289aab9bfa744d541dfc9fa451201da",
-   "origin": "git-blob:b44d1ac49603cf022f3d4a7744c29a930c8cf256"
+   "size": 15763,
+   "sha256": "58c0ede3489fe4680237455b21422891901b1d0c6384d7ce35c0a876e258631a",
+   "origin": "git-blob:8d2edabfdc98b6fe5d368c44aece4054ebd7f9e0"
   },
   {
    "path": "projects/frontend/options-ui/.env.example",
@@ -349,9 +356,9 @@
   {
    "path": "projects/frontend/options-ui/src/App.tsx",
    "mode": "100644",
-   "size": 5536,
-   "sha256": "ab87d5f5e59fce73c33b200ba5db433adf642405f4f66dc9e7c25f39ecffc3b1",
-   "origin": "git-blob:16e718f802977048c8f6422820a3d993ff769d75"
+   "size": 5630,
+   "sha256": "5f4851d7dc40df45aa0f0883f379fc86f8d670b1ff16d631a1604c9e21eab1fa",
+   "origin": "git-blob:412ccf0ee538cb3ca37a853f49ed88248e0592f6"
   },
   {
    "path": "projects/frontend/options-ui/src/__tests__/ui.test.tsx",
@@ -396,6 +403,13 @@
    "origin": "git-blob:c0d68e9d762093df36ac93e50948385800cba786"
   },
   {
+   "path": "projects/frontend/options-ui/src/components/HelpTip.tsx",
+   "mode": "100644",
+   "size": 1671,
+   "sha256": "e489db332b8a84d1b5e76c1a6b0c95aeaf847fc8277202b329147435b83cd0d2",
+   "origin": "git-blob:69245026544d1fe0976d5ec3782f0bbcb99bfe09"
+  },
+  {
    "path": "projects/frontend/options-ui/src/components/Navbar.tsx",
    "mode": "100644",
    "size": 11728,
@@ -405,9 +419,9 @@
   {
    "path": "projects/frontend/options-ui/src/components/PreflightModal.tsx",
    "mode": "100644",
-   "size": 15433,
-   "sha256": "78bcc14932f97dcfbf05d682f558c71a161933866483ed804b483dfdbc664693",
-   "origin": "git-blob:20cc9291e8ba59d3e2720c69be899e7c0fd60265"
+   "size": 15452,
+   "sha256": "c4944bf0f042256bf629d8c95d8bd358cd79feaaf540ab3f4fce98f2bc8f3b49",
+   "origin": "git-blob:a713b2150b1a6b2c58987c0670f3c22f10418bd4"
   },
   {
    "path": "projects/frontend/options-ui/src/components/PwaStatus.tsx",
@@ -489,16 +503,16 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/accountAnalysisInputs.test.tsx",
    "mode": "100644",
-   "size": 2199,
-   "sha256": "65860aecc4b9edbc7280525714d16170917f635f2d286ce01eefa8cc22b689a9",
-   "origin": "git-blob:308ff9381e55ad4a59228d3c42ebe319d2d39416"
+   "size": 1979,
+   "sha256": "090cfefc4e47c9a7a80590d929c81ffaf36287444eb920d76f4616cd747df8ac",
+   "origin": "git-blob:a339d2d815580b9b7be2f98c4691fa32127df485"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/accountAnalysisSelection.test.tsx",
    "mode": "100644",
-   "size": 7643,
-   "sha256": "268a79598f44c93b74bfb66b15e90399240c45a476616d1ff158ed1cf16ff857",
-   "origin": "git-blob:8243027c81ddc0d9dce073c525dc0e7ee31bd21d"
+   "size": 7165,
+   "sha256": "dbe32c43bb30016f4b167ec9c6135f76a7c2c09fd7d743cccf95e1a1d874984b",
+   "origin": "git-blob:bb934592012aa4cb24fac471c91f6266209c05f7"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/accountIdentity.test.tsx",
@@ -517,9 +531,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/assumptionsBar.test.tsx",
    "mode": "100644",
-   "size": 10938,
-   "sha256": "66e6bd02b7d58c1e02e4c19a94fab8be40c7c835245eb317b34ced4a76ec6d77",
-   "origin": "git-blob:bb5e4262b5458d1df9a1c1c8fa671a405cb43f61"
+   "size": 5669,
+   "sha256": "e0f596faf42d9faff434a415f5570d9d63e227953c21fccb6e29aa903423b483",
+   "origin": "git-blob:30a459baa366587b2e0f0f4fb67cb496c75f6b40"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/chainDualActions.test.tsx",
@@ -548,6 +562,13 @@
    "size": 19649,
    "sha256": "771af40c38d3104835ba3c7284c97106394b56ea1787eb1889de4f08c3d447ac",
    "origin": "git-blob:64de96a92b813e357ee17b44bd631d4407a9862d"
+  },
+  {
+   "path": "projects/frontend/options-ui/src/features/__tests__/configurarCores.test.tsx",
+   "mode": "100644",
+   "size": 18922,
+   "sha256": "a04bf7534f5fc2d936966e5ee46cbfbb0e9233bef719cd03d00282050d638148",
+   "origin": "git-blob:426dddb3c320d1856c233d32ecf6f2aeb02c003d"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/confluenceAdapter.test.ts",
@@ -587,16 +608,16 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/coreProviderEquivalence.golden.json",
    "mode": "100644",
-   "size": 899681,
-   "sha256": "564314c400643b3285e2514f3c30ad33f807f2654a84122ea1c6051e5afe3438",
-   "origin": "git-blob:479b8ff741d0933902df6ab640000c0ada51df84"
+   "size": 899769,
+   "sha256": "d19095ba121cc79175835f58538d7311009b0ca633a57cc6a11df53753091c6b",
+   "origin": "git-blob:661f6ee6e5ae906e74248d5bac75e64be35ad535"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/coreProviderEquivalence.test.ts",
    "mode": "100644",
    "size": 5524,
-   "sha256": "03357129d030a5298707c47ba6a47bc837d6d5757509a30c7f8df4db49a0be9c",
-   "origin": "git-blob:623c47e2c8f6c8f8fa0d4b6a35ffeec2459c05f8"
+   "sha256": "aadff9776f7bb3a55ca32ba6b5089709927d9a5ab61a91039a0f95850534a31c",
+   "origin": "git-blob:bdfe07e637646fcbb75343837e724c75d567fbd0"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/coreProviderThresholds.test.ts",
@@ -608,23 +629,23 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/coreThresholdsDialog.test.tsx",
    "mode": "100644",
-   "size": 12440,
-   "sha256": "c06ccde75b13d64b0339a0cfe549bc06183b7018c34cfad994b9dfb64651b5ae",
-   "origin": "git-blob:d582060ec6e83c527ce4093bf367c4d563c34770"
+   "size": 12566,
+   "sha256": "becf52a6bebe6f56fcd36b458b79de079eb53359c299f470db6f60d253c8d826",
+   "origin": "git-blob:8edf097bef42d0d603b6263a7ac265855abecb8d"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/coreThresholdsModes.test.tsx",
    "mode": "100644",
-   "size": 9891,
-   "sha256": "c916168d58b8703aef6541f4b5bfbf5562565123df8df8b1caff44ffce7ea44b",
-   "origin": "git-blob:a47a29f5af0bb8a0a99f18fa31f9915d1cbe10da"
+   "size": 17263,
+   "sha256": "0afd91236f0e0c7e8d02714375716c1da19d019ed62f08f7a6f2c6d2ebc53d70",
+   "origin": "git-blob:24963ab940ea34eea908cd58d3174402c15cca95"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/coresIndependence.test.tsx",
    "mode": "100644",
-   "size": 95545,
-   "sha256": "a1ffde6d02d2be129a63734a6661056c526057163130215b918b4f218aef60a4",
-   "origin": "git-blob:9305b491b3ae01f0a98735905907a38df0036840"
+   "size": 95510,
+   "sha256": "878fd708a9b83a5483716246bb363c4d827b7b454ebe0d48b6b71fe44eaf9b20",
+   "origin": "git-blob:cf050239aac3001815deaae5b7937869609d16c4"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/d1bModes.test.tsx",
@@ -643,9 +664,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/declaracionLecturaFallida.test.tsx",
    "mode": "100644",
-   "size": 5015,
-   "sha256": "a61e6f4c83a7440b757db9974235a021597d07614e3bcef9893e9411c298aa5c",
-   "origin": "git-blob:2394d0aba7925dc9742f18384c73b4ec6cc65e6d"
+   "size": 4943,
+   "sha256": "29c873101590f271802b4b520f4257b0af8bd2bb80db357ff9d4b67626bda88f",
+   "origin": "git-blob:7d6107ff6d4471ce74c8eec67052ef91642b621b"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/diagnosticContainment.test.tsx",
@@ -657,16 +678,23 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/estrategiaPropiaActivacion.test.tsx",
    "mode": "100644",
-   "size": 25199,
-   "sha256": "e0651bd5841ccdec473fb148fbe23c13ede67888aa4073e387322fcac4316000",
-   "origin": "git-blob:b9c30ac43d4db0d9590d6eb440d6cc493b508935"
+   "size": 25014,
+   "sha256": "29b10dfccb429c96c7646be1d5425d540394ee12961749b9b31ad6ad03317167",
+   "origin": "git-blob:9e90491e5cd5d21f113d9d3f7e891f826fd85b6d"
+  },
+  {
+   "path": "projects/frontend/options-ui/src/features/__tests__/estrategiaPropiaBandas.test.tsx",
+   "mode": "100644",
+   "size": 19848,
+   "sha256": "b4ba0cbe786120f635790c485a6f2836ca6e6e78d1dfbb1a4306adc8198dc032",
+   "origin": "git-blob:736355bc4063bcccd7e1694c0ba914b5b4c3d1a8"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/estrategiaPropiaIntegridad.test.tsx",
    "mode": "100644",
-   "size": 17269,
-   "sha256": "bb3c5e47a6b513e1f8445ef471fa561e0eecee7793dae0900a5d33d80d62b0bc",
-   "origin": "git-blob:0c91c8952810921525f07627e80894482297f482"
+   "size": 17356,
+   "sha256": "4062f3a0ddaf6e87ddfff2a32e9f3e5c5d01d581699bec8d8a394e5a3dde9e78",
+   "origin": "git-blob:6c3e7faa710c074a3540b4f6099b7596c6fe994a"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/estrategiaPropiaPantallas.test.tsx",
@@ -776,9 +804,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/matrizModo2.test.tsx",
    "mode": "100644",
-   "size": 20406,
-   "sha256": "7ab29c3b27b2f579ce654853d638c40d6ea5d2cce61816ba3e2365ec1f3f8b64",
-   "origin": "git-blob:6d5fe5a7bfcddb2d34086c8acd9b08d3887118cb"
+   "size": 20120,
+   "sha256": "a110aac446191d2d89273f3435db68953dad5383c2219ed12c381d7674d75f3a",
+   "origin": "git-blob:1ddff9462652ff510082dfad1328dd448b0af874"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/matrizModo3.test.tsx",
@@ -790,9 +818,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/matrizPreflight.test.tsx",
    "mode": "100644",
-   "size": 11414,
-   "sha256": "d2d137d2d2a683a4e011e0d3fd1ef160a0a2f7892cf2ace4bf5afdf24a1d0f90",
-   "origin": "git-blob:fbd65f3adc19c4cf1b49798cb967c2d5d33c3ef1"
+   "size": 11711,
+   "sha256": "f45ad51ba640807e897f285800e0f29c75a49261f70b9519c9a37d9beb687607",
+   "origin": "git-blob:77111121e498db5d0b5aa783cb2822992b27bd88"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mcFinalists.test.ts",
@@ -811,16 +839,16 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mode1Declaration.test.tsx",
    "mode": "100644",
-   "size": 11819,
-   "sha256": "94924851fb8b4794121efd0eced0080336a6e7b6948a0520bd0a86a1ef0bc756",
-   "origin": "git-blob:2b4721035e6d97dd5297a7b4e65d63501f590fba"
+   "size": 11633,
+   "sha256": "7ee5bb0b9e4d758fe0161d33638bba3241ebb48e98926f72e304e350c1368b06",
+   "origin": "git-blob:dab4320d740c9e15a3b76ffe060e18efd9676046"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mode1Presentation.test.tsx",
    "mode": "100644",
    "size": 11969,
-   "sha256": "477b76c8026396513c185f45ae4da22199b13de58ab980da82b4feb060fd929c",
-   "origin": "git-blob:23421918acba9dbed5058f3e13112a7f9a4c558e"
+   "sha256": "e62cb2beba33bcddd2dce1e026ee348aa5249f2c1bb652c7d76d3756c77bbb86",
+   "origin": "git-blob:2a50bb2766b157c3d53f683763de016cac6ae210"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mode1Ranking.test.tsx",
@@ -839,23 +867,30 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mode1to2Transfer.test.tsx",
    "mode": "100644",
-   "size": 6485,
-   "sha256": "c8d73cd300c579f919211c6ee10673f06b7aef99ae9c942c2402457b01823216",
-   "origin": "git-blob:40b53d5d1d4b8c5caacedd3951483ae03d05d237"
+   "size": 6210,
+   "sha256": "b1c6a23c70160086db0eb0d4360843d04c12ec0d5ddec12b0b985916e3345226",
+   "origin": "git-blob:fed9577e7e4c859243e5c962ac51feb1326cc773"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mode2DeclarationEvidence.test.tsx",
    "mode": "100644",
-   "size": 5169,
-   "sha256": "bc534c2262a010d37f5b4c431f46e50e5dadd11e9008568802433e2481196466",
-   "origin": "git-blob:810e089e73253eccd0aff86c35a2aa5447ae1316"
+   "size": 4875,
+   "sha256": "efa8f9ac92251f111b0a75aaea36bad75cf16c32ef48b80efcdfee74ae03da55",
+   "origin": "git-blob:1097ba313c9f423aed9b2524b323ef9926fd92a5"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mode2Presentation.test.tsx",
    "mode": "100644",
-   "size": 22295,
-   "sha256": "c584b7e654b2a636474ad6ce57306919fee28b4a3ce479ec9b43269baa2532a6",
-   "origin": "git-blob:36686d653ae66aecec93ab320951f313485028df"
+   "size": 20248,
+   "sha256": "4714044aa1daa16137dbf50e522b7ada7239f3cfd00540ee54e15eac5e378e06",
+   "origin": "git-blob:dcdcca08fc611018a6680fd35e761ca4fb3b10e9"
+  },
+  {
+   "path": "projects/frontend/options-ui/src/features/__tests__/mode2Sections.test.tsx",
+   "mode": "100644",
+   "size": 6303,
+   "sha256": "76fabeb20b6ef89ec5c9e98f810f11b66937ebc58e5fd172a0f95265a2c4b275",
+   "origin": "git-blob:2d38a710e29231fe8b572eaf4d1416cf6c632261"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/mode3Presentation.test.tsx",
@@ -874,9 +909,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/modes.test.tsx",
    "mode": "100644",
-   "size": 21655,
-   "sha256": "7ff4ba67c7a45ce177efa60588fe2b743c195145135cacc4841484fc1a0deb25",
-   "origin": "git-blob:8245eb6e53afe140cbe6e192ba00687d55d7c706"
+   "size": 21663,
+   "sha256": "943a6a8626e088956525469b64c0052aa7cd4d4464a51a215ec353a4da87f51b",
+   "origin": "git-blob:d31807aba7d471bc1d170d77a692d57f3fdec0ae"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/navigation.test.tsx",
@@ -891,6 +926,13 @@
    "size": 10418,
    "sha256": "d0f80498b0d2218950887558dc2a49361e79fa3c8a3e3caaaede1e1a0636cb3f",
    "origin": "git-blob:00fccba25c1f8a569bc5551b1a5f8a1236b515d3"
+  },
+  {
+   "path": "projects/frontend/options-ui/src/features/__tests__/ordenesPaperD1Ui.test.tsx",
+   "mode": "100644",
+   "size": 19316,
+   "sha256": "489e32994a2b94b1594a95a213dde07a91006e32fd280299f07063b82b60114e",
+   "origin": "git-blob:423bb44447bb9822c54779d40e8a1c366af52d56"
   },
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/portfolioLogic.test.ts",
@@ -935,6 +977,13 @@
    "origin": "git-blob:aed26682e84eaab1ed56875cba281d4a9ddd2707"
   },
   {
+   "path": "projects/frontend/options-ui/src/features/__tests__/redisenoModos12.test.tsx",
+   "mode": "100644",
+   "size": 3912,
+   "sha256": "49a095ed9217be771191f3d9ea2f76dc4f9e01e95b110e54e728209e78f2ac18",
+   "origin": "git-blob:576153b9039367bc07e8482876143e0ec823d1e5"
+  },
+  {
    "path": "projects/frontend/options-ui/src/features/__tests__/scanEngine.test.ts",
    "mode": "100644",
    "size": 24690,
@@ -977,6 +1026,13 @@
    "origin": "git-blob:a73a547aa095d82aee0b5cf1f799b21f9f97de66"
   },
   {
+   "path": "projects/frontend/options-ui/src/features/__tests__/unavailableCauses.test.ts",
+   "mode": "100644",
+   "size": 1724,
+   "sha256": "ffb5a7f2d9afe7a5e7caa2e7e1e39ee4238b9776b8d5c26e5d933744811363ce",
+   "origin": "git-blob:debac89cb51d49fef8326280d6343028e85a26d3"
+  },
+  {
    "path": "projects/frontend/options-ui/src/features/__tests__/watchlistQuotes.test.tsx",
    "mode": "100644",
    "size": 19295,
@@ -1007,9 +1063,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/__tests__/zeroTransmission.test.tsx",
    "mode": "100644",
-   "size": 5609,
-   "sha256": "2390624b6351084a68252117c8a386eb60873ba3fddfe3449ac3f7e4de140ffc",
-   "origin": "git-blob:0398a58a630ff5df84465d480e5799cbb389ddd7"
+   "size": 5589,
+   "sha256": "d90f410efe7ac7cc6b03e9b0177b786bcfb87ec0c8f572808749acda5ab1fcac",
+   "origin": "git-blob:1ceedebc108ab035f11798e3cafb978aebb029b9"
   },
   {
    "path": "projects/frontend/options-ui/src/features/backtest/HistoricalSimulationPanel.tsx",
@@ -1056,9 +1112,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/confluence/ConfluenceToggles.tsx",
    "mode": "100644",
-   "size": 8446,
-   "sha256": "8fc506714ae8e02535caa18be1ee63c9842be6796118635932085f7d4ffde2b8",
-   "origin": "git-blob:4d7cc5046f2846b916b260503e867bc8b817f941"
+   "size": 11787,
+   "sha256": "0a93560d113cc9853197a12343256deccea09d0b0ec4b44240c90f0f309f40c8",
+   "origin": "git-blob:afb8fae828ff0c4db50b845f0d7a8afb08c437cb"
   },
   {
    "path": "projects/frontend/options-ui/src/features/confluence/CoreThresholdsContext.tsx",
@@ -1070,9 +1126,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/confluence/CoreThresholdsDialog.tsx",
    "mode": "100644",
-   "size": 13302,
-   "sha256": "43637ef4d37a688557d67c9afac88b91c7f5537b635ed61c94997242277666fe",
-   "origin": "git-blob:b3edcef17af867b9943276bcbb6d3ac67f73bce5"
+   "size": 18181,
+   "sha256": "12d539c9506d670f2403f50bc0fef2cc3392554c2c09c37306b1a153f75867be",
+   "origin": "git-blob:52c36bf7ee4c2fd4ffbe9cfaef8c4009cf84cb30"
   },
   {
    "path": "projects/frontend/options-ui/src/features/confluence/confluenceAdapter.ts",
@@ -1091,16 +1147,16 @@
   {
    "path": "projects/frontend/options-ui/src/features/confluence/coreProvider.ts",
    "mode": "100644",
-   "size": 38867,
-   "sha256": "4c3644d07f10f4d72a45b93eb245dad450cbc543e03b03abace935eb4ebfa20f",
-   "origin": "git-blob:7066c17a7452e97637ea9b558fe8392a8665f27d"
+   "size": 40938,
+   "sha256": "711c788fce3d9e6788780d9867dd03e71e0e9a2821c610292f222fdaf0be4625",
+   "origin": "git-blob:629a03071764da6fe488f5e404d1a38bd1f7a41d"
   },
   {
    "path": "projects/frontend/options-ui/src/features/confluence/coreThresholds.ts",
    "mode": "100644",
-   "size": 7286,
-   "sha256": "e28e565f376a83a2e14cc618e80115a48dc1f16dcc3194c371b7d19e0a60dcd3",
-   "origin": "git-blob:d5917d036bdcbbabd65e58c171f64845e1f04202"
+   "size": 13669,
+   "sha256": "68e02c6740fc04eba1d5541db00084d80edf126aead8fb713fc16231ded8a8c8",
+   "origin": "git-blob:e20a45f781e7cc725fe4f8a32be5193ba67e091b"
   },
   {
    "path": "projects/frontend/options-ui/src/features/confluence/monteCarloWorker.ts",
@@ -1119,9 +1175,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/explainer/AiExplainerDrawer.tsx",
    "mode": "100644",
-   "size": 2300,
-   "sha256": "6efb91bd97619cab492bdb5f1105232b132b097a3158bf0d9e3f0a7ebae9744f",
-   "origin": "git-blob:3451b8b031935600dbe6d4d29c96254d0a290b15"
+   "size": 2281,
+   "sha256": "ea45aa23bceb19d37472bde5fff91a33fc04e9e09c11ee11b7a6e50ddb714376",
+   "origin": "git-blob:59ef0dc8b692da0ebc949eba6fc0e976e0fbf6e5"
   },
   {
    "path": "projects/frontend/options-ui/src/features/explainer/explainerText.ts",
@@ -1133,9 +1189,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/screener/AssetDetailMode2.tsx",
    "mode": "100644",
-   "size": 102162,
-   "sha256": "2c977f173c747e04b71a95a0158b3b5db2cc2ba1240491220ce55d55702c5a9b",
-   "origin": "git-blob:058de8688872e1575a99666c8a9629961ec6c162"
+   "size": 98030,
+   "sha256": "1261ef013fd13acf288f836b2817f2c51f45a13b6fd9fb18fe2433b1309b2551",
+   "origin": "git-blob:5c3c934816cc8972bdf6613e4c547d947bb395ed"
   },
   {
    "path": "projects/frontend/options-ui/src/features/screener/CoreDiagnosisCard.tsx",
@@ -1152,11 +1208,18 @@
    "origin": "git-blob:5599972099f0e4882d937fe476fe65a2c17b7a62"
   },
   {
+   "path": "projects/frontend/options-ui/src/features/screener/Mode2Sections.tsx",
+   "mode": "100644",
+   "size": 7485,
+   "sha256": "7b4d55a968f7f50a19859c50788f0c3ef3fb2cf22e80c28736b4f4a34fff72be",
+   "origin": "git-blob:a6048e0e39a15bf2afa56980913a5a0439b7dbb8"
+  },
+  {
    "path": "projects/frontend/options-ui/src/features/screener/OpportunityScreenerMode1.tsx",
    "mode": "100644",
-   "size": 51931,
-   "sha256": "156543d6fef472acdd7d3f330baad8056c964e4071de78ce7d8b0c67ebbb24a5",
-   "origin": "git-blob:16bda4c74d4e5a84024d2ce08b82e9c812bddd4b"
+   "size": 50680,
+   "sha256": "275d60bbfabaa2ff012b0a32a4af29ce0803c3415f80316c94f2bf93fdaa3e17",
+   "origin": "git-blob:261f34506d8bf369dded3891bc3c440a318417a4"
   },
   {
    "path": "projects/frontend/options-ui/src/features/screener/OrderPreviewModal.tsx",
@@ -1168,16 +1231,16 @@
   {
    "path": "projects/frontend/options-ui/src/features/screener/StrategyRecommenderMode3.tsx",
    "mode": "100644",
-   "size": 52502,
-   "sha256": "2d8aa95ada19680fa6f3146885bfc51b3b0d58c7ce2bc315943e8d6e3113f122",
-   "origin": "git-blob:ac870f9e4044ad99a9a70cc25882025684366e15"
+   "size": 52637,
+   "sha256": "2096b26cf541382088564785c718a7bdbe9ee37ef462068059e3a787558ec94a",
+   "origin": "git-blob:363a4789ec693316d54088676a4a382614499a46"
   },
   {
    "path": "projects/frontend/options-ui/src/features/screener/accountAnalysisInputs.tsx",
    "mode": "100644",
-   "size": 20337,
-   "sha256": "daa49195a3c0afb720c8e6b37fe88c0965430688f560c3e813fb2b1d6ee55a2a",
-   "origin": "git-blob:1d70c1d26ca0e753efa2b4940fec1530e998d01e"
+   "size": 15436,
+   "sha256": "438282df1b84cfb67e80bce0c9ab9955ced72dc9af2eeb3d94606b12fe3bb949",
+   "origin": "git-blob:de25a9c5b36c1003880170e597ec5aaec1a27ac3"
   },
   {
    "path": "projects/frontend/options-ui/src/features/screener/evidenceOutcome.ts",
@@ -1203,9 +1266,9 @@
   {
    "path": "projects/frontend/options-ui/src/features/screener/marketLoader.ts",
    "mode": "100644",
-   "size": 10050,
-   "sha256": "6f9ed699aa54932a43f622cd01b3308f2db95627f9a7fd94b7375e31b7de710f",
-   "origin": "git-blob:6c41aad59ed545f7eec7f19452eb8c1a676994e2"
+   "size": 10317,
+   "sha256": "ee5f2fdc7fab4027201d614dfa02354551a11cec876c5d6c524410affc870dcf",
+   "origin": "git-blob:14c38f96d489265e48ab88440e3a9392c2cdc187"
   },
   {
    "path": "projects/frontend/options-ui/src/features/screener/portfolioLogic.ts",
@@ -1224,16 +1287,23 @@
   {
    "path": "projects/frontend/options-ui/src/features/screener/scanEngine.ts",
    "mode": "100644",
-   "size": 27279,
-   "sha256": "99c38d206d166a8f9160efe9e69c9da911a6a3a3cdc7e28653455ec293f5cc75",
-   "origin": "git-blob:97c1ee333e5f1ae02666668c5171a124aa931e2d"
+   "size": 27584,
+   "sha256": "2d988e7da8d1db2635a6b2695b1e457975eb9cbc796d5cb85fd2f9f585593cfd",
+   "origin": "git-blob:d570b6b758882fdd03165f9904530e01bc5fac97"
   },
   {
    "path": "projects/frontend/options-ui/src/features/screener/screenerTypes.ts",
    "mode": "100644",
-   "size": 6476,
-   "sha256": "bb2c7d95047e9ce25d6060f86dfff7933f75a369500dbb3f1e6a94430384b0bf",
-   "origin": "git-blob:a0000fa4a49d530622287569001ddd6d143f7f7b"
+   "size": 7980,
+   "sha256": "cb88ffa74526817992af176da4e93a267552aa07404f953ab4c8fd1feeab8aa7",
+   "origin": "git-blob:bc8f97e654386b4bcbc717e11cfbe59c564ab887"
+  },
+  {
+   "path": "projects/frontend/options-ui/src/features/screener/unavailableCauses.ts",
+   "mode": "100644",
+   "size": 1663,
+   "sha256": "244cdf30f4e7d02ed3cb69530463ed06b5ae9e69f71b9e73192ce71415a4c82a",
+   "origin": "git-blob:56c490a950273e19e51691cf653494363dcbc921"
   },
   {
    "path": "projects/frontend/options-ui/src/features/screener/watchlistStore.ts",
@@ -1245,9 +1315,16 @@
   {
    "path": "projects/frontend/options-ui/src/features/trading/BrokerTradingHub.tsx",
    "mode": "100644",
-   "size": 35019,
-   "sha256": "678ca8fe898f6724e288a10ca919190f73e90cead822adeade1276277966f4c7",
-   "origin": "git-blob:5032156a06cd71d034a9bc31185523bdfa7a2755"
+   "size": 53745,
+   "sha256": "e0565760d2b2a8651dcd461706c56c5dee7adddb92eacbeb98b230561971bd3b",
+   "origin": "git-blob:607367f50087d8c8681751fd301cf7ad4dc1d019"
+  },
+  {
+   "path": "projects/frontend/options-ui/src/features/trading/orderParamsFromOpportunity.ts",
+   "mode": "100644",
+   "size": 1995,
+   "sha256": "4562b2acd52ec9c223834175f1317c5ed572eed9c55eebbf549ab97f416c0dd6",
+   "origin": "git-blob:6a318d9c05c2b5b7508feb59a1a41ae9345e3a04"
   },
   {
    "path": "projects/frontend/options-ui/src/index.css",
@@ -1273,9 +1350,9 @@
   {
    "path": "projects/frontend/options-ui/src/screens/AnalysisView.tsx",
    "mode": "100644",
-   "size": 7786,
-   "sha256": "d47871a7304034378c4a0e02dac246abb28a6a3dabe0d41e3c83a5200ddeafdf",
-   "origin": "git-blob:a9bf2eb4e6a7d93fed79955f94ce2aef7df34468"
+   "size": 8041,
+   "sha256": "fa5bc7edcb3cc560ebec82e8e761994dd9e116c85cdf66805cc30f98f9a45515",
+   "origin": "git-blob:104b36ff0e6108857d3f82ecc41c8a4187c9bd80"
   },
   {
    "path": "projects/frontend/options-ui/src/screens/AuthScreen.tsx",
@@ -1308,9 +1385,9 @@
   {
    "path": "projects/frontend/options-ui/src/screens/PortfolioView.tsx",
    "mode": "100644",
-   "size": 14636,
-   "sha256": "25fe836ff14ca21b98e8aec0e916de1d38d1f94b45be4639d461705032838d85",
-   "origin": "git-blob:4c4ba826473d20ba28ded8c38a70002e58f75dba"
+   "size": 15150,
+   "sha256": "a46ff3a5370449a4e0538c5c3ec34f51ace8f98c32172624f5b3f41da4cff598",
+   "origin": "git-blob:03cd1931cfb8e206c7ebee55f985fbf2c24c72b0"
   },
   {
    "path": "projects/frontend/options-ui/src/screens/WatchlistView.tsx",
@@ -1350,9 +1427,9 @@
   {
    "path": "projects/frontend/options-ui/src/services/api.ts",
    "mode": "100644",
-   "size": 60965,
-   "sha256": "d2eede540b5cdc23badcc58c6132df87fb5c0cb2f7109a65c0d2964cb2c04226",
-   "origin": "git-blob:06b66a588334df43e77673e13d6de5b8eb146039"
+   "size": 61409,
+   "sha256": "688c082b49475ff4a837f15f62f7f3bc3a255165b3f8b753d7bce60e302775aa",
+   "origin": "git-blob:4c61cfe319bc56c0e037fef0dbf288bad2a7939d"
   },
   {
    "path": "projects/frontend/options-ui/src/services/buildMode.ts",
@@ -2211,9 +2288,9 @@
   {
    "path": "projects/packages/quant-core/src/cores/index.ts",
    "mode": "100644",
-   "size": 1292,
-   "sha256": "9876b0d032d35af9b127bd7848428961a62a25c2a5f001b754c42b0cf0623654",
-   "origin": "git-blob:76b1d5c5bda76f1fc5397ef81d55b8df3dc0a36c"
+   "size": 1323,
+   "sha256": "1d9d87ee97f32fd30894df43fe5cd5534b4cf49f94605325f95278759838b90c",
+   "origin": "git-blob:6ab12231bb01d06883a6a3fcf77a4f6dcbd08120"
   },
   {
    "path": "projects/packages/quant-core/src/cores/indicadores/acceptance.test.mts",
@@ -2449,9 +2526,9 @@
   {
    "path": "projects/packages/quant-core/src/cores/institucional/evaluator.ts",
    "mode": "100644",
-   "size": 26994,
-   "sha256": "a7b42ba5362153d624fb38dd9a423ccf2264d0cafe86ecba8b7a6b6e662c345f",
-   "origin": "git-blob:7656e08f8e1a88f0cb3074d395670fb9b79fb136"
+   "size": 27061,
+   "sha256": "66affb92431387e795d1c8ab0e81c83b7ffd52c02a1f083c337c7d38e4d2ce1e",
+   "origin": "git-blob:970d26470d0ed2d8920e90e5060f947031e8b5f8"
   },
   {
    "path": "projects/packages/quant-core/src/cores/institucional/index.ts",
@@ -2463,9 +2540,16 @@
   {
    "path": "projects/packages/quant-core/src/cores/institucional/input.ts",
    "mode": "100644",
-   "size": 26284,
-   "sha256": "f0560861342b9bc50e3afe28e9bac42ebb72ae9b47cb8df35fa34fd5f8020c72",
-   "origin": "git-blob:f7d28fb46be5a65a5cbf79259cba7fdc787e422b"
+   "size": 26710,
+   "sha256": "22170c0449d148cae1ae6454799752477dec380ca528ea5252dda25c26aafae8",
+   "origin": "git-blob:36373b4bd4402fd8e84291300d6689e4d9d28c56"
+  },
+  {
+   "path": "projects/packages/quant-core/src/cores/institucional/marketCalendar.ts",
+   "mode": "100644",
+   "size": 1309,
+   "sha256": "f79e90cccd8a720c7424e14e98c2af38e6f2a361d07f33a6b0b167a3bd519184",
+   "origin": "git-blob:62df2a1462608837e510a6c8eeeee6f9e21af3d1"
   },
   {
    "path": "projects/packages/quant-core/src/cores/institucional/maxPain.ts",
@@ -2694,16 +2778,16 @@
   {
    "path": "projects/packages/quant-core/src/cores/noticias/input.test.mts",
    "mode": "100644",
-   "size": 6670,
-   "sha256": "9947592247e2aa90fd8a896f14d7619a427bbddc3cee3496c02ae487b50e64e4",
-   "origin": "git-blob:9f4bb2fd9341cdc85843b136c209f9496d607afa"
+   "size": 7639,
+   "sha256": "0ae0b586bdda74dc8a79e89fdf2846eb6aa0fb7e21acfd2e3b15969cbf2eb0eb",
+   "origin": "git-blob:c99729bb112dc6cff6b9af34fe688b85f43fd941"
   },
   {
    "path": "projects/packages/quant-core/src/cores/noticias/input.ts",
    "mode": "100644",
-   "size": 12529,
-   "sha256": "67d6f476726e78b908b570b78a3b2d96c3e91e4a66446dff956ae28fb78d2162",
-   "origin": "git-blob:9d6e310237c33b05679214d009c1323e6f2fda3f"
+   "size": 12847,
+   "sha256": "36c1ae061373764c2cc0674f7e790cd7b1e62436f9eec4ca8bc38a2db55c7d10",
+   "origin": "git-blob:6249248c6b8aeb6e87b6b5716b9440eeac73b2e2"
   },
   {
    "path": "projects/packages/quant-core/src/cores/noticias/lexicon.ts",
@@ -2785,9 +2869,9 @@
   {
    "path": "projects/packages/quant-core/src/cores/noticias/unify.ts",
    "mode": "100644",
-   "size": 3925,
-   "sha256": "bdf8afc7b7708b82805d2d9bcffe38b4420af4d730fe9ace2a13e16b84d97b39",
-   "origin": "git-blob:b0a95fd8d3003aa620ac6311d34e6f5614e6be4a"
+   "size": 3933,
+   "sha256": "4a65637ccdbdd9d95fcda7be4c994044b2735c14288691482cabf010c18805e6",
+   "origin": "git-blob:5523da4856664fc8eac3dba37ffed94a2b239f7e"
   },
   {
    "path": "projects/packages/quant-core/src/cores/noticias/vitest.config.mts",
@@ -2834,30 +2918,30 @@
   {
    "path": "projects/packages/quant-core/src/cores/strategyPropia/evaluator.ts",
    "mode": "100644",
-   "size": 6056,
-   "sha256": "15de24a6a0d4f74258ee7a6248330f1cf61f98d13f16fb1e9eca3b8306058cbc",
-   "origin": "git-blob:664fc3266e98f9541ce97a19e6399d251ab4f9ce"
+   "size": 7399,
+   "sha256": "559d222b86406bf5cb94c600a9845913d3aef87ba2329251cef8f01dcc16e911",
+   "origin": "git-blob:70c54f33eafb6e3b4e205c5b8725e7e7bef79b48"
   },
   {
    "path": "projects/packages/quant-core/src/cores/strategyPropia/index.ts",
    "mode": "100644",
-   "size": 482,
-   "sha256": "be12bc58b35547c6fc0747ba8c677ce50a7cba2c556d3e3046353583d2959c26",
-   "origin": "git-blob:60ecb1595376756d25f63dfa8e93e358cd9373c8"
+   "size": 542,
+   "sha256": "f4388f2c78d1eb5eabbfc7ea46c0e29a8522d166b505d5f9d3870fd52c1b4825",
+   "origin": "git-blob:cad95e9ab4e5408f1c9734d5db585a03a6b1559b"
   },
   {
    "path": "projects/packages/quant-core/src/cores/strategyPropia/input.ts",
    "mode": "100644",
-   "size": 13534,
-   "sha256": "7a9849b99649722c1f127a231a3e6355c11c098fc6b3c2f4f71406650a956ed3",
-   "origin": "git-blob:0658adf40e04cdc11945f96907e63178f92ae759"
+   "size": 14940,
+   "sha256": "7ad9da7abbc3534f6dbe467c5c7c34950b4a03487bfa79d2b0f6710c11182899",
+   "origin": "git-blob:712e893105b6839007da1bb62f9c5b9bc61e65b0"
   },
   {
    "path": "projects/packages/quant-core/src/cores/strategyPropia/rules.ts",
    "mode": "100644",
-   "size": 6793,
-   "sha256": "7745f51dbecf3487b9ae5f75034bc66745f8cda14aa837be5c46f7f7f29e8588",
-   "origin": "git-blob:a092e2614fb1c432cc2b353c715dc1e6bdb75dfb"
+   "size": 7713,
+   "sha256": "fbd62fafefbd37a77fa5e6cc7443a8db81a589ef070259ca87eb4f659dbea47e",
+   "origin": "git-blob:2e5aad689b08e41d5a40b6fdc88493cd39636caf"
   },
   {
    "path": "projects/packages/quant-core/src/cores/tecnico/evaluator.ts",
@@ -3275,9 +3359,9 @@
   {
    "path": "projects/rest-api/options_api/.env.example",
    "mode": "100644",
-   "size": 4659,
-   "sha256": "54e43e4cff6eff12946dafbd470785d6bef63c639b7425f670efc119eb081842",
-   "origin": "git-blob:0790c916a66b880f6e098855b61536410f63eaf5"
+   "size": 5090,
+   "sha256": "011474d75dc07930f16413a056e523fce65c62e9aa7642e3cd5c066d6d0cef7f",
+   "origin": "git-blob:0c6b568df0427005d93f3ce45aad2fc947d024af"
   },
   {
    "path": "projects/rest-api/options_api/README.md",
@@ -3317,9 +3401,9 @@
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/alpaca/alpacaPaperAdapter.ts",
    "mode": "100644",
-   "size": 13098,
-   "sha256": "0560f22be2ff904aa869048e707284fe91cdbc1cc5c8fcce9e8e22d8549e9047",
-   "origin": "git-blob:3c517841ae6b10d85084d9d657d63fff360498be"
+   "size": 13884,
+   "sha256": "9f59c2b31a428b426e19362246bd1cab2fd94b954b4fe0def9fd67c7270841da",
+   "origin": "git-blob:3a9299e5df30d58f969b688e13aec5ba6ed5f70b"
   },
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/alpaca/credentials.ts",
@@ -3387,9 +3471,9 @@
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/ibkr/ibkrTwsBrokerAdapter.ts",
    "mode": "100644",
-   "size": 13721,
-   "sha256": "cf01699950fe0fb22ee4e181f2723845ad23aad83ec92c19546560657b061e29",
-   "origin": "git-blob:6a713350c30d4cc5cb8320749e280750532bb417"
+   "size": 14698,
+   "sha256": "5b4b5206c451706017ad411ef392796df8e17b8b19a3c2ebb7265bc3511fa5b5",
+   "origin": "git-blob:305bf482dbb5293e475d2739eb0b2a5a4c7e989b"
   },
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/ibkr/ibkrUnifiedBrokerAdapter.ts",
@@ -3401,9 +3485,9 @@
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/ibkr/trading/pythonWorkerTransport.ts",
    "mode": "100644",
-   "size": 10072,
-   "sha256": "54172157a3f236570bb2fd5fdcd67f8bd51f4f5457cd1912cc989ada8e008cf1",
-   "origin": "git-blob:bc08f11e0f21b3eefac3a2a753c80b4a3aad7be8"
+   "size": 10275,
+   "sha256": "f0c44971f1a0d92e02d13ca33841ced8c3da80636ff3b74bf2937784b033e1aa",
+   "origin": "git-blob:aaafef5c54551a7b4d1910264369871fd8f1767e"
   },
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/index.ts",
@@ -3436,9 +3520,9 @@
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/webull/webullPaperAdapter.ts",
    "mode": "100644",
-   "size": 33878,
-   "sha256": "e2e682ec7bda6ae4edecc306d2dd3466896cd8c0bce23b945a87b32132f87c2a",
-   "origin": "git-blob:fb987ea74063ac49708c88f31fe55eb8697d706d"
+   "size": 36221,
+   "sha256": "c8c1f941aa41368aa541ed50daa215e683ec9cbff19e6d5440f081b516e81059",
+   "origin": "git-blob:4628f5b643e1d57a8b931266080898b8062185be"
   },
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/webull/webullSandboxService.ts",
@@ -3471,9 +3555,9 @@
   {
    "path": "projects/rest-api/options_api/src/bootstrapV2.ts",
    "mode": "100644",
-   "size": 17268,
-   "sha256": "2106c69a6707c19ee6359dc62f6d9740dcd17bfe546037859ec38d33d1417614",
-   "origin": "git-blob:cebebbf7534bb23157511e47c1c15471744f930e"
+   "size": 19631,
+   "sha256": "f1db5a6892caee99d835921e48a1d5ac5efea2602dcebae68a7d81c1cb54e1e2",
+   "origin": "git-blob:7a604c6daf1481606265dad8c06065cc77ce8ddb"
   },
   {
    "path": "projects/rest-api/options_api/src/composition/composeJournalPorts.ts",
@@ -3506,9 +3590,9 @@
   {
    "path": "projects/rest-api/options_api/src/config/envLoader.ts",
    "mode": "100644",
-   "size": 2867,
-   "sha256": "0ad0b0c7dc7a09a0748f6b725f0854724430e7f24d0d4438b011c2a805015ee0",
-   "origin": "git-blob:be1d703debe28f1bab48a2969622e3f4bbca2998"
+   "size": 4770,
+   "sha256": "4f890aa0ceec42b6bf52970154bf997e3f1df0735eadd388a5cc0336ed1dd253",
+   "origin": "git-blob:3aa1f39a6d34adb1d75853761932beec779ec612"
   },
   {
    "path": "projects/rest-api/options_api/src/config/lifecycle.ts",
@@ -3618,9 +3702,9 @@
   {
    "path": "projects/rest-api/options_api/src/controllers/f2a/orderIntentController.ts",
    "mode": "100644",
-   "size": 22785,
-   "sha256": "d18ba3bb3b169f39ddf02eb2fa26e1e85c1211d9440af063e6bb2555dac12b44",
-   "origin": "git-blob:6eaffe555521eeae0992cd0369dd5dfbd364d7c8"
+   "size": 30037,
+   "sha256": "d03da2ae26a186afc4a302f87585d56b9a5e03a2921028ee374250626d2686ab",
+   "origin": "git-blob:85739f7112373f587ef6dce6db85149a636f3579"
   },
   {
    "path": "projects/rest-api/options_api/src/controllers/f2a/simulationController.ts",
@@ -3919,9 +4003,9 @@
   {
    "path": "projects/rest-api/options_api/src/persistence/dualDatabaseManager.ts",
    "mode": "100644",
-   "size": 89246,
-   "sha256": "0e4b79e19522b56a136ac97513f0026a1fef191c5dacc0f613cf4d14a163872e",
-   "origin": "git-blob:7cfe66ddb7df3b7f1885322822d9cd67addf0a61"
+   "size": 90526,
+   "sha256": "415a6ab82adb51ffc51d6d6d1e168180c482e90e8b087531b1394d576f27ac5d",
+   "origin": "git-blob:71c6ee898cde580620518f1aefd95dd716cb8227"
   },
   {
    "path": "projects/rest-api/options_api/src/persistence/marketCredentialsRepository.ts",
@@ -4080,9 +4164,9 @@
   {
    "path": "projects/rest-api/options_api/src/routes/v2/index.ts",
    "mode": "100644",
-   "size": 8601,
-   "sha256": "7c4d61b87a108648fb29382a2fa5cc61e5bfba58798c716522e538b4cbaa73ee",
-   "origin": "git-blob:2f4434318f337c07e805341b5fce3022e2d108fb"
+   "size": 8772,
+   "sha256": "181ff3dc30c6472aa87f837e09e9d7bcfceadb92ed05b0c6bce606b4f5cd13c4",
+   "origin": "git-blob:63b83a8354aee52ef90aff8760412719f94a6b89"
   },
   {
    "path": "projects/rest-api/options_api/src/routes/v2/marketDataRoutes.ts",
@@ -4101,9 +4185,9 @@
   {
    "path": "projects/rest-api/options_api/src/routes/v2/transmissionGate.ts",
    "mode": "100644",
-   "size": 1386,
-   "sha256": "79ee42582891cae539c397b562ca80ce00d504d8cb20d16ead5214cf78eb9d9b",
-   "origin": "git-blob:5cd8a56de906fe64e4edd5c3cfb8eeacab2526da"
+   "size": 1923,
+   "sha256": "5a8e4b0b5a5db8b68edaaa4394deac0c52cb01d7c4cb05a44f52335ff33ba126",
+   "origin": "git-blob:5e63d150438f02ad9292e7abfd3e06b8c167900f"
   },
   {
    "path": "projects/rest-api/options_api/src/security/accessToken.ts",
@@ -4150,16 +4234,23 @@
   {
    "path": "projects/rest-api/options_api/src/services/brokers/accountVerificationService.ts",
    "mode": "100644",
-   "size": 5943,
-   "sha256": "e8d41c761058fb0841a94e71b4cc43a9352f325fc95fd98f38abcf12f8ce1725",
-   "origin": "git-blob:37a237eceebc28e2331358842a9c164afb6e0b8b"
+   "size": 6181,
+   "sha256": "2b6993213c7d3ee95ad29244b4f15f81cd2e3be29323b87ac09f616303e53969",
+   "origin": "git-blob:35b96e3e7538014f85c7072677d9a82af3ac320c"
   },
   {
    "path": "projects/rest-api/options_api/src/services/brokers/alpacaAnalysisEvidence.ts",
    "mode": "100644",
-   "size": 10061,
-   "sha256": "be3dce77036a56922482e9ee7c1e08a5f7dfe9ff18e861e433151384ddf38c29",
-   "origin": "git-blob:7078ca455092445996e969ab0f71a975ea173d90"
+   "size": 6523,
+   "sha256": "5992ee0647beb0cbedd2e04d7dbeaad040b57f6d9ebbdb612fbf44a08e38bd1b",
+   "origin": "git-blob:dcc7823efe6b2e833154d435f7a41e332df4d20c"
+  },
+  {
+   "path": "projects/rest-api/options_api/src/services/brokers/alpacaCapacity.ts",
+   "mode": "100644",
+   "size": 12306,
+   "sha256": "6c4a489402174c85e8804e13768b7d63d16250d80f38ba963e5babc24ba300ec",
+   "origin": "git-blob:d171b9b09ac6c061d60f3d3ead83c862c729712e"
   },
   {
    "path": "projects/rest-api/options_api/src/services/brokers/brokerReadService.ts",
@@ -4197,6 +4288,13 @@
    "origin": "git-blob:861f02972582a4c33da9de9a98bff13414ae5202"
   },
   {
+   "path": "projects/rest-api/options_api/src/services/f2a/brokerPreflightReaders.ts",
+   "mode": "100644",
+   "size": 14883,
+   "sha256": "0cea987fb6d93a647c90d81363d780eddf13c3b02b5f7193e06c679b2c49f2ef",
+   "origin": "git-blob:069843460ad4f13201b20f639113971a3e95adca"
+  },
+  {
    "path": "projects/rest-api/options_api/src/services/f2a/cashRules.ts",
    "mode": "100644",
    "size": 1023,
@@ -4227,9 +4325,9 @@
   {
    "path": "projects/rest-api/options_api/src/services/f2a/coreFeeds.ts",
    "mode": "100644",
-   "size": 51084,
-   "sha256": "ddbfaf7ee6f41f0499a2507d796f793701f74f37c21eade163fdbf7eb5aecdbf",
-   "origin": "git-blob:d535ba5b1f8f07b5fbce179182ad54a6501e80a3"
+   "size": 53347,
+   "sha256": "ee0b8fffc11d663370cbf7feb5b2358bc5bc817b39a0b23f151e8a1bd3caeeb5",
+   "origin": "git-blob:a477e101fd77b7fe67d8555fec8c3795b273ad04"
   },
   {
    "path": "projects/rest-api/options_api/src/services/f2a/cspMarketService.ts",
@@ -4311,9 +4409,9 @@
   {
    "path": "projects/rest-api/options_api/src/services/f2a/isolated/isolatedOrdersRoot.ts",
    "mode": "100644",
-   "size": 9319,
-   "sha256": "4fe1b3c9003b6f01942d6f2f4f8c372601c01b03de9f8a1041f3d0485cf0aef8",
-   "origin": "git-blob:9d79414c05c66900829e5228205adaa3a1f470b6"
+   "size": 9604,
+   "sha256": "c1a1df719728eb34059df45141608fcbc737df97c7f11bb760c6d5013bd285d2",
+   "origin": "git-blob:7870a79febe512211c9b8ef4b3b96cb825545ede"
   },
   {
    "path": "projects/rest-api/options_api/src/services/f2a/optionLifecycleService.ts",
@@ -4323,25 +4421,39 @@
    "origin": "git-blob:3857a2242af7b51e660b6533fe5c008eb1bb598e"
   },
   {
+   "path": "projects/rest-api/options_api/src/services/f2a/optionOrderRules.ts",
+   "mode": "100644",
+   "size": 4559,
+   "sha256": "1a33b5591395ba64155f8ab356adddb07063a92b8d87a8354aee6ff612bafabe",
+   "origin": "git-blob:d572979e1419a8948f78e3e227746a453c50c31c"
+  },
+  {
+   "path": "projects/rest-api/options_api/src/services/f2a/optionsOrderPreflight.ts",
+   "mode": "100644",
+   "size": 16363,
+   "sha256": "d8840cffd5d1a3eb3273200115d18e05a3b7907a6f7ca95aefc1e5ee44907eb1",
+   "origin": "git-blob:6f501fc6466f6ee32ab91e85e392cba2af869288"
+  },
+  {
    "path": "projects/rest-api/options_api/src/services/f2a/orderExecutionService.ts",
    "mode": "100644",
-   "size": 45040,
-   "sha256": "7a473aa37ba274cec97b8f967d7013c10ac7b76a0f1501fa4fb1360e0223af02",
-   "origin": "git-blob:880529c88343deb1994936d552123d52e9dc63f2"
+   "size": 45723,
+   "sha256": "1b7d3328f7ac5be2ebb7e35f6b03e644b12eefcd394821320023bc8e40255ecf",
+   "origin": "git-blob:cce12878815481aa5342ebfab6f6ebc1f00deced"
   },
   {
    "path": "projects/rest-api/options_api/src/services/f2a/orderIntentCore.ts",
    "mode": "100644",
-   "size": 10086,
-   "sha256": "71c84ded654d52eb13f1d768b0080a1fbcd307ded033102bad447d8699402399",
-   "origin": "git-blob:29e77eaf85c9340f80f194bfffd337309e64c845"
+   "size": 10630,
+   "sha256": "812b44ee6ebec6e19789997891327785b503e564e4000ce28ed5567155ea7326",
+   "origin": "git-blob:5a86ab3e7c960ab55044ce0dd926ee56e2639c48"
   },
   {
    "path": "projects/rest-api/options_api/src/services/f2a/orderIntentService.ts",
    "mode": "100644",
-   "size": 3258,
-   "sha256": "3ed6dea7cf58a22739cc36398cb96e23f4ab1d5e6512671d885f9ad9e4c0088c",
-   "origin": "git-blob:7f569cf8856e06c9ff14716123d0e7579c9928eb"
+   "size": 4068,
+   "sha256": "32ac1f9c9292f39be13f7e756fa81fc37dd20174b2f14492c5f991da1ae88a2b",
+   "origin": "git-blob:6415d6a1bba6dd5058df7092f7f7987c32f68d6f"
   },
   {
    "path": "projects/rest-api/options_api/src/services/f2a/providerQuota.ts",
@@ -4360,9 +4472,9 @@
   {
    "path": "projects/rest-api/options_api/src/services/f2a/sharedPersistencePort.ts",
    "mode": "100644",
-   "size": 2985,
-   "sha256": "8d382a1ea00eda4d5e3596e03ab493c624f43d70a6a50f5fd6ff4c694a49f07b",
-   "origin": "git-blob:025e6238c13ae676f8618f8c387708cef3b1c734"
+   "size": 3100,
+   "sha256": "317a163d0d9f2c7119dd0e38991a015d1626484a1656fea37c052c7514b01dc9",
+   "origin": "git-blob:6b4b04a906f1eac156ee92dac41721ef2d687103"
   },
   {
    "path": "projects/rest-api/options_api/src/services/f2a/simulationService.ts",
@@ -4542,9 +4654,9 @@
   {
    "path": "scripts/dev.mjs",
    "mode": "100644",
-   "size": 18510,
-   "sha256": "207fbe5141e68f13fde82a15755336ff5c9d7a406b5ae96cd2a1952ffecf9199",
-   "origin": "git-blob:c8b0525fb9260bbd6151544cb5abde57d0fe8014"
+   "size": 18960,
+   "sha256": "26ff3c2aba9aef110fd8f54429908e622e6da65d83cfa6003707f6916178405e",
+   "origin": "git-blob:1feb57adcc19e2fd42a8aa74bdb36d376c8fcebf"
   },
   {
    "path": "scripts/direct-scripts/generate.mjs",
@@ -4601,6 +4713,13 @@
    "size": 2724,
    "sha256": "6581769175e2c5bbb0da2bea014dc26b57b39f1ce18096ea82968c01eb62bfcb",
    "origin": "git-blob:1a897b1a0188ca327461cbe78c2ff15ab5384964"
+  },
+  {
+   "path": "scripts/local/api-con-brokers.mjs",
+   "mode": "100644",
+   "size": 4095,
+   "sha256": "5337faa5117fe5bb2a4f87e4b6af5949cc6b3ef81bd17fcfe4312c2a2c39e52a",
+   "origin": "git-blob:e2b2c55e8d205db7d13dd8a49cbdf48032cb2f09"
   },
   {
    "path": "scripts/provider-verifier/fixtures.mjs",
@@ -5081,9 +5200,9 @@
   {
    "path": "tests/docs/documentation.test.ts",
    "mode": "100644",
-   "size": 9822,
-   "sha256": "df2bb9f3a4ab5720706718fc27ef082eaf7a371196ab8563a6f0c00d29007524",
-   "origin": "git-blob:e251679ddf6c121da56c7610aa42c80ae64c687d"
+   "size": 9858,
+   "sha256": "64ea71be97d77a4b42bf84b7627467d0ab6a3ea9f5209aeff55d26aaff6d7563",
+   "origin": "git-blob:c121928b6a6203bc6d23eee557dcce39167fb483"
   },
   {
    "path": "tests/e2e/defaultStartup.test.ts",
@@ -5187,8 +5306,8 @@
    "path": "tests/f2a/alpacaCspApi.test.ts",
    "mode": "100644",
    "size": 12013,
-   "sha256": "87e96107041401f2e27499ac571c0350962f0877c043ccf8a91fc03dc8d6ed05",
-   "origin": "git-blob:0acc4333a3806ffca5af1538c60755f1de9cfb18"
+   "sha256": "5ac6f4119d2f935d606aabedb3348ed5d762083b8c135860e9553dbd57df44bf",
+   "origin": "git-blob:7fcb4e24722ab9b7a2288149f2519581829ed866"
   },
   {
    "path": "tests/f2a/alpacaPaperAdapter.test.ts",
@@ -5200,9 +5319,9 @@
   {
    "path": "tests/f2a/alpacaPaperJournal.test.ts",
    "mode": "100644",
-   "size": 13063,
-   "sha256": "15217a6a113f046e60a87050f33cdd4404ed888d77751389ef60e2ee333c5090",
-   "origin": "git-blob:26ee4d8a80f4de9f24571e79f75580b1690c789e"
+   "size": 13192,
+   "sha256": "6b6b9885f00cc6430a1061ca2a96389d6e86b65c06d2279ded03d456d6858b6a",
+   "origin": "git-blob:7ded5418dd8422159fc7924337971552d5a4a50f"
   },
   {
    "path": "tests/f2a/alpacaPaperReader.test.ts",
@@ -5236,8 +5355,22 @@
    "path": "tests/f2a/brokerOrderIntegrity.test.ts",
    "mode": "100644",
    "size": 25502,
-   "sha256": "3d386782f09025f125346c39fb444a43b422f70b3288f36850e676be97f7377a",
-   "origin": "git-blob:fd7f500ff86645cda8135c4a90f84fcb38cda3f2"
+   "sha256": "986da78b9fccf593042ed05700c86fd6fb7fc75b9d7b3c688d96ed048c14d3ed",
+   "origin": "git-blob:1f796321378d4c377e2cc58e9025dac1b6d02113"
+  },
+  {
+   "path": "tests/f2a/brokerPreflightReaders.test.ts",
+   "mode": "100644",
+   "size": 14014,
+   "sha256": "bc78212a58e66178e28ae9c9acd5abad1bb5a3a3aaa8b2de13ddea044e1a2818",
+   "origin": "git-blob:14f7174a726b17cbb786c534bdde0568731bd9cd"
+  },
+  {
+   "path": "tests/f2a/brokerReadersHardening.test.ts",
+   "mode": "100644",
+   "size": 8787,
+   "sha256": "46da58963c820facf4ca348bdb7bfc2dd0147082efa5b3738f4eb4917660d16e",
+   "origin": "git-blob:03a07cf25bcdd13158cff735a5ff02bde146db7f"
   },
   {
    "path": "tests/f2a/brokerReadonlyMapping.rescue.test.ts",
@@ -5305,9 +5438,9 @@
   {
    "path": "tests/f2a/coreFeeds.test.ts",
    "mode": "100644",
-   "size": 68393,
-   "sha256": "77326a5919dd905575986ecdc88e1edf79c2f2db18e21859dd840a6ac4e784b8",
-   "origin": "git-blob:fd9a75d2563d12ef0a52d7655fc0ee7e7090e502"
+   "size": 73689,
+   "sha256": "bbf9c4df004e338353896e461bc277b5d73704fb11c4e0ddc1c4b24f285c54ed",
+   "origin": "git-blob:0d39a62671a2254e290965354cf04f1debd54d07"
   },
   {
    "path": "tests/f2a/costBasis.test.ts",
@@ -5340,9 +5473,9 @@
   {
    "path": "tests/f2a/ds1ReconcileGuard.test.ts",
    "mode": "100644",
-   "size": 14308,
-   "sha256": "f6eb69e81069a2172d311ca5aed9bf01c0aab1a5fff8fe5c600fae8321472fa0",
-   "origin": "git-blob:4f997d3064ea8495572eb04fc4b9a2fa3766b502"
+   "size": 14439,
+   "sha256": "f88c235c1a4f16ad15b7bd3c0d1b2b0960e416ff4708d0189096f3cce98f81d2",
+   "origin": "git-blob:db8124d022ace118b48fe4ebc2e97d1c8038ac33"
   },
   {
    "path": "tests/f2a/dualDatabaseLazyQueries.test.ts",
@@ -5355,8 +5488,8 @@
    "path": "tests/f2a/externalOrdersAndCoveredCall.test.ts",
    "mode": "100644",
    "size": 9465,
-   "sha256": "ed95d6aa81492a1913d9238c7d101fa6a622edb9ce060b8f751abcf841a9f1ce",
-   "origin": "git-blob:cf0632300a81c55fc64bbe62ba815f11cd01345f"
+   "sha256": "dc30994423926f57475e3d2c2c9925e202a47aaf6c6964210559bce291b789c0",
+   "origin": "git-blob:137b34c5b01e75deed55d848d35978f4490a8b7e"
   },
   {
    "path": "tests/f2a/feedProviderResolver.test.ts",
@@ -5432,15 +5565,15 @@
    "path": "tests/f2a/ibkrTradingApi.test.ts",
    "mode": "100644",
    "size": 16301,
-   "sha256": "65788cb8501af3c885de7f8a7d445e4742f2a5488a7290b98dcc3bada0f85c6b",
-   "origin": "git-blob:e0ae1c92b6afbde8504d4788cfbf1895a26b4af9"
+   "sha256": "3d0963c96a8615cd3a9c86cbc41abd6e4d0c52f395777e6acab7925b5272c0d2",
+   "origin": "git-blob:dc00a9570ff87103c3c0d8d5379b310d849a0c75"
   },
   {
    "path": "tests/f2a/integrationPhase2.test.ts",
    "mode": "100644",
-   "size": 11694,
-   "sha256": "22fe2a9d4e79208a403d63403067fa64ae3afac5b694237462415f7cca6a6fb4",
-   "origin": "git-blob:613994106ff0e75b88ef07608159ca76e29df121"
+   "size": 11801,
+   "sha256": "9f367141ecff7cd186c7896c7bafdcb9d981ae122cc25608f9f6293879b28d04",
+   "origin": "git-blob:66f2f6bc722fb58b6963f07c8f9c9b1c4749523a"
   },
   {
    "path": "tests/f2a/isolatedJournalComposition.test.ts",
@@ -5452,9 +5585,9 @@
   {
    "path": "tests/f2a/isolatedOrdersS3.test.ts",
    "mode": "100644",
-   "size": 43580,
-   "sha256": "a7cc31e0c0941e02c493e072260338b99bba8ba3b5d60937ca8ac9b855e25941",
-   "origin": "git-blob:a0321642f5501387af96690c73aee17506d50d99"
+   "size": 43711,
+   "sha256": "07855a9bdf95428f78302dae334976247bc2c196e25688f50044c616922931cb",
+   "origin": "git-blob:0c9ae5fe4c122459c220441260ac51972b104214"
   },
   {
    "path": "tests/f2a/isolatedRootGraph.test.ts",
@@ -5462,6 +5595,13 @@
    "size": 3096,
    "sha256": "37793aa621fd4424060ff0116cd3848cafc82824e2e9f94775f2c03af2a2dad4",
    "origin": "git-blob:9340eb6d5b7709df15feb66fe53994868edad94c"
+  },
+  {
+   "path": "tests/f2a/listadoEstrictoPersistido.test.ts",
+   "mode": "100644",
+   "size": 9696,
+   "sha256": "138b6093a6ab2cbfe3ebab9790b7d8da0c82674e65e3581f53e5938ea81c418d",
+   "origin": "git-blob:dfab99dcbb71e984689598a0af53879f1897c784"
   },
   {
    "path": "tests/f2a/marketCredentialsRealPaths.test.ts",
@@ -5529,9 +5669,9 @@
   {
    "path": "tests/f2a/multibrokerCollateralVerification.test.ts",
    "mode": "100644",
-   "size": 38926,
-   "sha256": "a1d42ecdc406cf71ff3a8ba8f5d85d6c37f90414b91b93226b9103d8e09dfd25",
-   "origin": "git-blob:49057e3db39ce17d2d12fd850db8090633448de6"
+   "size": 38983,
+   "sha256": "78279c6e78133f0a805af21c2f39ca40b4ddb38d45807eb40c05ed207a9433e9",
+   "origin": "git-blob:db5fa02aa9911f9012fc7ec98b346ff8eab9642a"
   },
   {
    "path": "tests/f2a/multibrokerExecution.test.ts",
@@ -5548,6 +5688,27 @@
    "origin": "git-blob:324d9b026427d6df5d5bea1539120e8d16f7086a"
   },
   {
+   "path": "tests/f2a/ordenesAbiertasCapacidad.test.ts",
+   "mode": "100644",
+   "size": 6468,
+   "sha256": "c6a02d3ffe0b817f84f7d2aef95c80c11f82dff521d63dcf0c2379a0853ca22d",
+   "origin": "git-blob:8835cf69826b8ff1700b891c647aea0a30c42e44"
+  },
+  {
+   "path": "tests/f2a/ordenesPaperD1Intencion.test.ts",
+   "mode": "100644",
+   "size": 8451,
+   "sha256": "0d3461ef005af526a5c81215d4797017261ddbb0ba6a5c5a0955dcce5a09656d",
+   "origin": "git-blob:c28aef719a41c69f69cab2f6ab6bfadcd58551fe"
+  },
+  {
+   "path": "tests/f2a/ordenesPaperD1Preflight.test.ts",
+   "mode": "100644",
+   "size": 23417,
+   "sha256": "3b019b81f1412ba95b504fbbdf0df7648a5525245cc2370aef10589b98aa9ffc",
+   "origin": "git-blob:c90211a9a630e41d0028ba2577bf4d7f95421308"
+  },
+  {
    "path": "tests/f2a/orderActionMapping.test.ts",
    "mode": "100644",
    "size": 3180,
@@ -5557,23 +5718,23 @@
   {
    "path": "tests/f2a/orderCancellationAndChannel.test.ts",
    "mode": "100644",
-   "size": 27616,
-   "sha256": "af365c7642a0a662a1ac088cdbea4c3fafdf1ae44c92a9f6bace6ea3909ccb51",
-   "origin": "git-blob:1a8551fc650fadccffddb80fa1df286bc46986e9"
+   "size": 27752,
+   "sha256": "8905da87bcbede42228d021b2427973cb39aac396aa31a7d190237c05073e54b",
+   "origin": "git-blob:4dc661654eb9399a64f576a9790157030a20a2b2"
   },
   {
    "path": "tests/f2a/orderCustody.test.ts",
    "mode": "100644",
-   "size": 11903,
-   "sha256": "b7afe78bef4044080bb42cd340df861dca2305e1aae48a9760aa7666bb701de7",
-   "origin": "git-blob:443613b0ce35c24a2eea2fba5c5b32797a7e59fe"
+   "size": 12010,
+   "sha256": "aae9bc4b1ae7afaff2a7600bce9991d95537ea71e48b489947c3b5bf2f582df3",
+   "origin": "git-blob:8d4b9f8046fd8081cb4af7b4ec4be4d1fc7b5cf4"
   },
   {
    "path": "tests/f2a/orderIntentApi.test.ts",
    "mode": "100644",
-   "size": 10651,
-   "sha256": "58707a132b3abcf107b268fe417222cb16c19a404fc796161a45fe2d27e72e76",
-   "origin": "git-blob:fae105fd12f1fdfbc07e955cc11766cbee70e91d"
+   "size": 10708,
+   "sha256": "6218249c31b223cc3afc7a202598e9d10759b97e01e22c7b42362532888459bc",
+   "origin": "git-blob:5cf0d9556b21e736d556c84a9e5140f5c1f955ba"
   },
   {
    "path": "tests/f2a/orderIntentRepository.test.ts",
@@ -5585,9 +5746,9 @@
   {
    "path": "tests/f2a/orderPipelineAndOwnership.test.ts",
    "mode": "100644",
-   "size": 10122,
-   "sha256": "2e83ed45ae20a77ccb58385e9763ade8fe2aeeca1f71c582f494bb351f96e78c",
-   "origin": "git-blob:661380ea04bde22e7afc70a4977ddc1da29ed0eb"
+   "size": 10229,
+   "sha256": "e6310fc397a4b42ff2fbd9ba99794f79e7da75f8c9ba985b45d21c6d39b9a8f5",
+   "origin": "git-blob:6c49f4f359aca9132e51ee5d3378e1a9bef6217d"
   },
   {
    "path": "tests/f2a/ownedAccountReader.test.ts",
@@ -5641,9 +5802,9 @@
   {
    "path": "tests/f2a/s3Correcciones.test.ts",
    "mode": "100644",
-   "size": 14032,
-   "sha256": "ec366cbeba9f424fc9e9880be1f9de7fe9af5013cb20499c3a78c29a1453107e",
-   "origin": "git-blob:677d536f02c4231a5bb6ff88bbfb705cacd37293"
+   "size": 14430,
+   "sha256": "ce8d939feb2bfd3c3bfafe7ce46fdbdf6f00bfc06a95139447fbc0d658add88d",
+   "origin": "git-blob:441b7475514f197c07d56e273a7e298f769ceeae"
   },
   {
    "path": "tests/f2a/secEdgarAdapter.test.ts",
@@ -5663,8 +5824,8 @@
    "path": "tests/f2a/sessionDatastoreEnforcement.test.ts",
    "mode": "100644",
    "size": 14589,
-   "sha256": "3dbc91728a7706ae876bde461ca53c968a9093e0ecd172dc8435038f81fb14fa",
-   "origin": "git-blob:21b46447fad9b0e749b9dc919a449715f7f1eb5b"
+   "sha256": "320d3de1dd2a796f0eda5416864972e6fada729b9d8d3c1c9b3c15c08abd50b3",
+   "origin": "git-blob:8ab36d685621319c9df5036779fd86ac4a4e2ec0"
   },
   {
    "path": "tests/f2a/sessionTokenV2.test.ts",
@@ -5695,6 +5856,13 @@
    "origin": "git-blob:d419dda1aca5d009812df904b5756a0c5cda68e5"
   },
   {
+   "path": "tests/f2a/support/optionsPolicyDouble.ts",
+   "mode": "100644",
+   "size": 1160,
+   "sha256": "2f067496b6d8b0bfaeb02517a34aa4ab415990246873387afb7f12dd41fc473b",
+   "origin": "git-blob:524dd6a39671198d09fc06edbb13866f6770e0b6"
+  },
+  {
    "path": "tests/f2a/updateProviderCredentialsHttp.test.ts",
    "mode": "100644",
    "size": 24113,
@@ -5719,8 +5887,8 @@
    "path": "tests/f2a/webullPaperAdapter.test.ts",
    "mode": "100644",
    "size": 16130,
-   "sha256": "89226dbb309047fdb20a763d55f9680806eb930743d8296890f10c91264a385c",
-   "origin": "git-blob:87c7b32aec0cf8d65f9deedd9f8f71d76a589711"
+   "sha256": "83efdadbc59d73333a65bf72ec21570307d23064cacf738e5330bf65b39fbf1a",
+   "origin": "git-blob:d91b068e092f5cd32940eeeff5a25c2e1bda5891"
   },
   {
    "path": "tests/fills/boundaries.test.ts",
@@ -6222,9 +6390,9 @@
   {
    "path": "tests/quant-core/cores/equivalence/c05Equivalence.golden.json",
    "mode": "100644",
-   "size": 68530,
-   "sha256": "cc136423ac8d45b2776454b0fa2ee434e61df93dbbe69c9312298954b216d971",
-   "origin": "git-blob:4a607926079d4e795efefabad9fcb329f5580d22"
+   "size": 68662,
+   "sha256": "df0a4da7b99263c75a9830c03990b6a6bb9951bb7f41b2cd5452328842b674db",
+   "origin": "git-blob:9dd382590938309d1821f29ad2d655314f000011"
   },
   {
    "path": "tests/quant-core/cores/equivalence/c05Equivalence.test.ts",
@@ -6320,9 +6488,9 @@
   {
    "path": "tests/quant-core/cores/institucional/marketSession.test.ts",
    "mode": "100644",
-   "size": 4053,
-   "sha256": "40c519335b19deede457aa403a60559e0b4eeb1031afa0a8166435fc9865035c",
-   "origin": "git-blob:324aab0959dbb4a43e6386b36220df64a8507cf4"
+   "size": 5859,
+   "sha256": "f75acdad9039be95e7210f57c6c0fd0fa59ecb8aa5d66c9c44870ae4c594e984",
+   "origin": "git-blob:5bc2d1e4a8ddb8200794c145e2192d352224db63"
   },
   {
    "path": "tests/quant-core/cores/institucional/maxPain.test.ts",
@@ -6376,9 +6544,16 @@
   {
    "path": "tests/quant-core/cores/observations/strategyObservations.test.ts",
    "mode": "100644",
-   "size": 13524,
-   "sha256": "aa98aede3f50db38f577ef7b55c66486ac84efbe613a5ecf6336185d28510579",
-   "origin": "git-blob:de3dc520a6e7e2208d99a9a3b9ef8f5f615cb687"
+   "size": 13964,
+   "sha256": "37786747f112ed748f13d13e953da034063aa533261e3fa3e6d6d62a16155ed1",
+   "origin": "git-blob:cc1c45546c17033ab2e9ac64c10b1464e84900b1"
+  },
+  {
+   "path": "tests/quant-core/cores/strategyPropia/bands.test.ts",
+   "mode": "100644",
+   "size": 5412,
+   "sha256": "a8244b47b1c24221965c57fab8ec25f9852a40ba4b04e6ce1c7777e6b2ea8618",
+   "origin": "git-blob:0b53b05439d8efa62588908a5157ee1f2c734104"
   },
   {
    "path": "tests/quant-core/cores/strategyPropia/evaluator.test.ts",
@@ -6397,9 +6572,9 @@
   {
    "path": "tests/quant-core/cores/strategyPropia/independentFields.test.ts",
    "mode": "100644",
-   "size": 14466,
-   "sha256": "dce3cfadae7d1e6d85e16f501868ec95496d7065087b83c74303ccb99a67c5d9",
-   "origin": "git-blob:e89ef6fd26d3d0b7116fe7921b9eb2ac837aa861"
+   "size": 16796,
+   "sha256": "64587a8d962c9ade48fe127793c15f13e64fa398ef6cd3b009c956d7f1e3aabc",
+   "origin": "git-blob:e96df416154862845dc47ed8571b0c56d3f8e368"
   },
   {
    "path": "tests/quant-core/cores/strategyPropia/input.test.ts",
@@ -7041,9 +7216,9 @@
   {
    "path": "tests/rescue/alpacaAnalysisEvidence.test.ts",
    "mode": "100644",
-   "size": 11688,
-   "sha256": "42cd41178984bed5eca2f2bb56710c8539678a0ee2964195760a9f6a6aa425df",
-   "origin": "git-blob:3fcfdb4ccc6c73cbdf90d6f07b635d472e9e610e"
+   "size": 13991,
+   "sha256": "a2ee33b5d5712e4ab8044dde4940b3e9fba806de256694f3bb10ab6ff330f8cf",
+   "origin": "git-blob:fb399394faa50a566c38b2a0f8545f4f84e531e4"
   },
   {
    "path": "tests/rest.test.ts",
@@ -7181,9 +7356,9 @@
   {
    "path": "tests/surface/runtime-surface.fixture.json",
    "mode": "100644",
-   "size": 81343,
-   "sha256": "0048e5a56290a80434a0ed3f06484aba0aedb23292f1dfb0887ba9dbe410f076",
-   "origin": "git-blob:1f89ea87e863950bf22cb16bfb3c6e775d9d61ae"
+   "size": 82548,
+   "sha256": "096d9ebb66183d201ce6d1a20ef063e3ffac658b22dbb4f1b89d4fc0a86591d8",
+   "origin": "git-blob:acfb09dd31c72020979d41110e9efed25bba0c0c"
   },
   {
    "path": "tests/surface/runtimeSurface.test.ts",

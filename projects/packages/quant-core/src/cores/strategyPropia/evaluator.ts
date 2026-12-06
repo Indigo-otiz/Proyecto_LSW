@@ -5,19 +5,30 @@ import { evaluateStrategyRules } from './rules.js';
 /**
  * 1.1.0: EP-16/EP-17 independent declaration (CSP) and cost basis (CC) observations.
  * 1.2.0: the CSP assignment acceptance is an order-confirmation condition outside the [EP-11] aggregation.
+ * 1.3.0: a demonstrated failure is conclusive when the only missing evidence is the independent account/portfolio
+ *        evidence (cash, free shares, cost basis); the missing evidence is still reported, never hidden.
  */
-export const STRATEGY_PROPIA_VERSION = '1.2.0';
+export const STRATEGY_PROPIA_VERSION = '1.3.0';
+
+/** Rules fed only by the account/portfolio observation (independent of market, technical, fundamental and policy). */
+const PORTFOLIO_RULES: ReadonlySet<string> = new Set(['EP-07.availableCash', 'EP-07.availableShares', 'EP-06.costProtection']);
+const isPortfolioIssue = (path: string): boolean => /^(account|declaration|costBasis)(\.|$)/.test(path);
 
 /**
- * Evaluate an explicit snapshot. UNAVAILABLE dominates known failures whenever
- * any required observation/policy is missing, invalid or stale. No external I/O.
+ * Evaluate an explicit snapshot. The profile is a conjunction of required rules, so one demonstrated FAIL decides the
+ * result even if independent portfolio evidence is missing. Any other missing, invalid or stale input (market, technical,
+ * fundamental, policy, identity) keeps UNAVAILABLE dominant, because it can cast doubt on the failing rule itself. No I/O.
  */
 export function evaluateStrategyPropia(context: CoreEvaluationContext): CoreResultDTO {
   const input = validateStrategyInput(context);
   const result = evaluateStrategyRules(input);
   const incomplete = result.issues.length > 0 || result.checks.some(check => check.outcome === 'UNAVAILABLE');
   const passed = !incomplete && result.checks.every(check => check.outcome === 'PASS' || check.outcome === 'NOT_APPLICABLE');
-  const status = incomplete ? 'UNAVAILABLE' : passed ? 'PASS' : 'FAIL';
+  const demonstratedFail = result.checks.some(check => check.outcome === 'FAIL');
+  const onlyPortfolioMissing = result.issues.every(issue => isPortfolioIssue(issue.path))
+    && result.checks.every(check => check.outcome !== 'UNAVAILABLE' || PORTFOLIO_RULES.has(check.metric));
+  const conclusiveFail = incomplete && demonstratedFail && onlyPortfolioMissing;
+  const status = conclusiveFail ? 'FAIL' : incomplete ? 'UNAVAILABLE' : passed ? 'PASS' : 'FAIL';
   const evidence: CoreEvidence[] = [...result.checks.map(item => ({ ...item })), ...result.operational];
 
   function record(metric: string, value: number | string | undefined, threshold: string, interpretation: string): void {
@@ -64,7 +75,7 @@ export function evaluateStrategyPropia(context: CoreEvaluationContext): CoreResu
     source: 'LocalEngine',
     freshnessSeconds: (Date.parse(input.identity.evaluatedAt) - Date.parse(input.identity.asOf)) / 1000,
     status, score: passed ? 1 : 0, confidence: incomplete ? 0 : 1, signal: passed ? 'SELL' : 'NONE',
-    explanation: `${status}: ${incomplete ? 'Evaluación incompleta; revisar razones y evidencia.' : passed ? 'Todas las reglas del perfil inicial cumplen.' : 'Datos completos; alguna regla incumple.'} Score expresa cumplimiento y confidence completitud, nunca probabilidad de beneficio.`,
+    explanation: `${status}: ${conclusiveFail ? 'Incumplimiento demostrado con evidencia válida; además falta evidencia de cartera independiente (no oculta el incumplimiento), revisar razones y evidencia.' : incomplete ? 'Evaluación incompleta; revisar razones y evidencia.' : passed ? 'Todas las reglas del perfil inicial cumplen.' : 'Datos completos; alguna regla incumple.'} Score expresa cumplimiento y confidence completitud, nunca probabilidad de beneficio.`,
     limitations: [
       'Score binario de cumplimiento; confidence solo indica completitud de evidencia validada, no certeza de mercado.',
       'freshnessSeconds mide la edad del corte asOf; la antigüedad de cada observación está en evidence.',

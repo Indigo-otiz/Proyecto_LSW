@@ -350,7 +350,11 @@ export class OrderExecutionService {
         }
         if (options?.datastore && (account as any).datastore !== options.datastore) {
           if (this.accountLookup || (account as any).datastore) {
-            throw new CollateralNotVerifiedError('La cuenta de broker no pertenece al almacén de la sesión actual.');
+            // Con procedencia de otro almacén sí es una pertenencia distinta. Sin procedencia (cuenta cargada al crear la intención
+            // sin almacén) la revalidación contra la base activa no la acreditó: la causa es el saldo sin verificar con el broker.
+            throw new CollateralNotVerifiedError((account as any).datastore
+              ? 'La cuenta de broker no pertenece al almacén de la sesión actual.'
+              : 'La cuenta de broker no pudo revalidarse contra el almacén de la sesión: su saldo no está verificado con el broker. Verifíquela con «Sincronizar Saldo en Vivo con Broker» en Cartera y vuelva a preparar la orden.');
           }
         }
         if (!isPlaceholderOwner) {
@@ -866,7 +870,8 @@ export class OrderExecutionService {
     }
 
     const credentials: BrokerCredentials = {
-      apiKey: params.apiKey || params.accountNumber || (params.channel === 'TWS' ? 'AUTO' : 'detected'),
+      // TWS: `apiKey` de la pantalla es el host, nunca la cuenta; la cuenta es `accountNumber` (o 'AUTO').
+      apiKey: params.channel === 'TWS' ? (params.accountNumber || 'AUTO') : (params.apiKey || params.accountNumber || 'detected'),
       secretKey: params.secretKey || 'detected',
       baseUrl: params.channel === 'GATEWAY'
         ? (params.gatewayUrl || (params.host?.startsWith('http') ? params.host : 'http://localhost:5000'))

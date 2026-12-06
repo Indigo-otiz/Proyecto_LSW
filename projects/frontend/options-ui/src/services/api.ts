@@ -814,7 +814,7 @@ export class ApiClient {
   }
 
   /** Paso de revisión/confirmación: el servidor emite el resumen y un token de confirmación atado a la orden; no transmite. */
-  async confirmOrderIntent(intentId: string): Promise<{ success: boolean; data?: { confirmationToken: string; expiresInSeconds: number; summary: Record<string, unknown> }; error?: string; status?: number }> {
+  async confirmOrderIntent(intentId: string): Promise<{ success: boolean; data?: { confirmationToken?: string; expiresInSeconds?: number; summary?: Record<string, unknown>; preflight?: unknown }; error?: string; status?: number; code?: string }> {
     return this.orderStep(`/orders/intents/${encodeURIComponent(intentId)}/confirm`, {});
   }
 
@@ -823,13 +823,18 @@ export class ApiClient {
     return this.orderStep(`/orders/intents/${encodeURIComponent(intentId)}/submit`, { confirmationToken, ...(ibkrChannel ? { ibkrChannel } : {}) });
   }
 
+  /** Consulta/concilia el estado de una orden ya transmitida con el broker (lectura en el broker; no envía ni cancela). */
+  async reconcileOrderIntent(intentId: string): Promise<{ success: boolean; data?: any; error?: string; status?: number; code?: string }> {
+    return this.orderStep(`/orders/intents/${encodeURIComponent(intentId)}/reconcile`, {});
+  }
+
   private async orderStep(path: string, body: unknown): Promise<{ success: boolean; data?: any; error?: string; status?: number; code?: string }> {
     if(typeof navigator !== 'undefined' && navigator.onLine === false) return {success:false,error:'Sin conexión: no se permiten órdenes offline.',status:503,code:'OFFLINE_ORDER_BLOCKED'};
     try {
       const res = await fetch(`${this.apiBase}${path}`, { method: 'POST', headers: this.headers(), body: JSON.stringify(body) });
       const json = await res.json().catch(() => ({}));
       if (res.ok) return { success: true, data: json.data };
-      return { success: false, error: json.error?.message || json.message || 'Error al procesar la orden', status: res.status, code: json.error?.code };
+      return { success: false, error: json.error?.message || json.message || 'Error al procesar la orden', status: res.status, code: json.error?.code, ...(json.data ? { data: json.data } : {}) };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Error de conexión con el backend' };
     }

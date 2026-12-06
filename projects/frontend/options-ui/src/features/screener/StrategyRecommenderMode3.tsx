@@ -24,7 +24,7 @@ import {
   type StrategyObservations,
 } from '../confluence/coreProvider';
 import { accountReadFailureText, declarationOnlyEvidence, fieldReasons, hasAnalysisReader, readAnalysisEvidence } from './accountAnalysisInputs';
-import type { ChainRowInput, MarketBundle, Opportunity } from './screenerTypes';
+import { strategyBandsFrom, type ChainRowInput, type MarketBundle, type Opportunity } from './screenerTypes';
 import type { CoreSelection } from './ranking';
 import {
   buildConnectedSnapshot,
@@ -294,6 +294,7 @@ export const StrategyRecommenderMode3: React.FC<StrategyRecommenderMode3Props> =
     iaSeq.current += 1;
     // [UMB-ED-06]: la configuración de umbrales se fija al iniciar la evaluación.
     const coreConfig = thresholds.config;
+    const bands = strategyBandsFrom(coreConfig);
     const targetSym = sym;
     const targetAccountId = accountId;
     const targetStrat = strat ?? (recommendation?.recommended === 'COVERED_CALL' ? 'COVERED_CALL' : 'CASH_SECURED_PUT');
@@ -306,7 +307,7 @@ export const StrategyRecommenderMode3: React.FC<StrategyRecommenderMode3Props> =
         setAutonomousResults({ symbol: sym, strategy: targetStrat, results: [], asOf: now?.() ?? new Date().toISOString(), evaluatedContract: null });
         return;
       }
-      const loader = loadMarket ?? ((s: string) => loadMarketBundle(api, s, now ?? (() => new Date().toISOString())));
+      const loader = loadMarket ?? ((s: string) => loadMarketBundle(api, s, now ?? (() => new Date().toISOString()), null, bands));
       const bundle = await loader(sym);
       if (mine !== coreSeq.current || targetSym !== symbol.trim().toUpperCase()) return;
       let contract: OptionContractSnapshot | null = null;
@@ -333,11 +334,11 @@ export const StrategyRecommenderMode3: React.FC<StrategyRecommenderMode3Props> =
               && r.expiration === targetExp,
           ) ?? null;
         } else if (hasStrike) {
-          // Coincidencia de strike con contrato operable (priorizando cercanía a DTE 30–45)
+          // Coincidencia de strike con contrato operable (priorizando cercanía a la banda DTE vigente)
           const strikeRows = bundle.chain.filter(
             (r) => isOperable(r) && Math.abs(r.strike - userStrike) < 0.001,
           );
-          selectedRow = pickCandidate(strikeRows, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: false })?.row
+          selectedRow = pickCandidate(strikeRows, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: false, bands })?.row
             ?? strikeRows[0]
             ?? null;
         } else if (hasExp) {
@@ -345,8 +346,8 @@ export const StrategyRecommenderMode3: React.FC<StrategyRecommenderMode3Props> =
           const expRows = bundle.chain.filter(
             (r) => isOperable(r) && r.expiration === targetExp,
           );
-          selectedRow = pickCandidate(expRows, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: isStrategyPropia })?.row
-            ?? pickCandidate(expRows, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: false })?.row
+          selectedRow = pickCandidate(expRows, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: isStrategyPropia, bands })?.row
+            ?? pickCandidate(expRows, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: false, bands })?.row
             ?? expRows[0]
             ?? null;
         }
@@ -364,8 +365,8 @@ export const StrategyRecommenderMode3: React.FC<StrategyRecommenderMode3Props> =
           }
         } else {
           // Selección automática cuando el usuario no especificó ni strike ni vencimiento
-          row = pickCandidate(bundle.chain, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: isStrategyPropia })?.row
-            ?? pickCandidate(bundle.chain, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: false })?.row
+          row = pickCandidate(bundle.chain, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: isStrategyPropia, bands })?.row
+            ?? pickCandidate(bundle.chain, targetStrat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: false, bands })?.row
             ?? bundle.chain.find((r) => isOperable(r)
               && (targetStrat === 'COVERED_CALL' ? r.strike > bundle.spot!.price : r.strike < bundle.spot!.price))
             ?? null;

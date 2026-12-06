@@ -56,9 +56,21 @@ export class AlpacaPaperBrokerAdapter implements BrokerAdapterPort, BrokerReadPo
   }
 
   /** Fixed PAPER GET allowlist for analytical evidence; never an order preflight. */
-  async readAnalysisResource(credentials: BrokerCredentials, resource: 'account' | 'positions' | 'orders?status=open&limit=500&nested=true'): Promise<Response> {
-    if (!['account', 'positions', 'orders?status=open&limit=500&nested=true'].includes(resource)) throw new Error('ANALYSIS_RESOURCE_NOT_ALLOWED');
+  async readAnalysisResource(credentials: BrokerCredentials, resource: 'account' | 'positions' | 'orders?status=open&limit=500&nested=true' | 'clock'): Promise<Response> {
+    if (!['account', 'positions', 'orders?status=open&limit=500&nested=true', 'clock'].includes(resource)) throw new Error('ANALYSIS_RESOURCE_NOT_ALLOWED');
     return this.fetchFn('https://paper-api.alpaca.markets/v2/' + resource, {
+      method: 'GET', redirect: 'error', signal: AbortSignal.timeout(15_000), headers: this.getHeaders(credentials),
+    });
+  }
+
+  /**
+   * [BRK-10] (v2-ordenes-paper-desde-modos, D1): consulta de solo lectura de UN contrato de opción en el API PAPER
+   * (`GET /v2/options/contracts/{símbolo}`), para comprobar en el preflight que existe, está activo y es negociable.
+   * Host PAPER fijo y símbolo OCC validado: nunca escribe ni acepta otro recurso.
+   */
+  async readOptionContract(credentials: BrokerCredentials, occSymbol: string): Promise<Response> {
+    if (!/^[A-Z]{1,6}\d{6}[CP]\d{8}$/.test(occSymbol)) throw new Error('OPTION_CONTRACT_SYMBOL_NOT_ALLOWED');
+    return this.fetchFn('https://paper-api.alpaca.markets/v2/options/contracts/' + occSymbol, {
       method: 'GET', redirect: 'error', signal: AbortSignal.timeout(15_000), headers: this.getHeaders(credentials),
     });
   }

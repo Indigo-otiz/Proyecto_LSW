@@ -4,7 +4,8 @@ export interface AccountItem {id:string;broker:string;accountNumber:string;alias
 export interface RegisteredUser {id:string;globalUserId:string;email:string;displayName:string;role:string;accounts:AccountItem[];}
 export interface CapabilityItem {capability:string;categoryName:string;activeProviderCode:string;activeProviderName:string;supportedProviders:{code:string;displayName:string}[];}
 export interface ProviderItem {id:string;code:string;displayName:string;enabled:boolean;adapterKey:string;capabilities:string[];isDefault?:boolean;}
-export interface ListedOrder {id?:string;clientOrderId?:string;}
+export interface ListedOrder {id?:string;clientOrderId?:string;ownerRef?:string|null;}
+export interface OrderListScope {ownerRef:string;datastore:Datastore;}
 export interface AddAccountInput {email:string;datastore:Datastore;broker:'ALPACA'|'WEBULL'|'IBKR';accountNumber:string;alias:string;environment?:string;totalCashUSD?:number;apiKey?:string;secretKey?:string;}
 export interface SharedPersistencePort {
  registerBilateral(email:string,password:string,displayName:string):Promise<{globalUserId:string;pgSuccess:boolean;mongoSuccess:boolean;user:RegisteredUser}>;
@@ -19,7 +20,7 @@ export interface SharedPersistencePort {
  setActiveMarketProvider(capability:string,providerCode:string,datastore:Datastore):Promise<{success:boolean;message:string}>;
  getCatalogByKey(key:string,datastore:Datastore):Promise<unknown>;
  getAllCatalogs(datastore:Datastore):Promise<unknown[]>;
- listOrderIntents(accountId?:string):Promise<ListedOrder[]>;
+ listOrderIntents(accountId?:string,scope?:OrderListScope):Promise<ListedOrder[]>;
 }
 const unavailable=async():Promise<never>=>{throw new Error('Persistence port not configured');};
 export const UNCONFIGURED_SHARED_PERSISTENCE:SharedPersistencePort=Object.freeze({

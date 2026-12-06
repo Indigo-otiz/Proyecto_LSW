@@ -59,6 +59,8 @@ export interface V2Dependencies {
   isolatedOrders?: { router: Router; legacyBlock: RequestHandler };
   /** Compuerta P-1: si se informa, las rutas que transmiten solo atienden cuando devuelve true. */
   transmissionGate?: () => boolean;
+  /** Habilitación acotada de intenciones (ver `createTransmissionGate`). */
+  scopedIntentRoutes?: boolean;
 }
 
 export function createIaRateLimiter(options: { maxRequestsPerWindow?: number; windowMs?: number } = {}): RequestHandler {
@@ -122,7 +124,7 @@ export function createV2Router(deps: V2Dependencies): Router {
   });
 
   if (deps.isolatedOrders) router.use(deps.isolatedOrders.legacyBlock);
-  if (deps.transmissionGate) router.use(createTransmissionGate(deps.transmissionGate));
+  if (deps.transmissionGate) router.use(createTransmissionGate(deps.transmissionGate, deps.scopedIntentRoutes ? { scopedIntentRoutes: true } : {}));
 
   router.use('/orders', deps.isolatedOrders ? deps.isolatedOrders.router : createOrderIntentRouter(deps.orderIntentController));
   if (deps.marketDataController) {

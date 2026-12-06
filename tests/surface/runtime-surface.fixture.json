@@ -1264,6 +1264,7 @@
    "CC_TREND_POLICY",
    "CoreRegistry",
    "INDICADORES_DEFAULT_PARAMETERS",
+   "STRATEGY_PROPIA_DEFAULT_BANDS",
    "USER_MODIFIED_POLICY_SUFFIX",
    "calculateConfluenceScore",
    "classifyCcTrend",
@@ -1409,6 +1410,14 @@
    "referenceSessionOf",
    "validateInstitutionalInput",
    "validateInstitutionalPolicy"
+  ],
+  "projects/packages/quant-core/dist/cores/institucional/marketCalendar.js": [
+   "CALENDAR_COVERAGE",
+   "EARLY_CLOSE_DATES",
+   "MARKET_HOLIDAYS",
+   "isEarlyClose",
+   "isMarketHoliday",
+   "isWithinCalendarCoverage"
   ],
   "projects/packages/quant-core/dist/cores/institucional/maxPain.js": [
    "cashLossAt",
@@ -1611,12 +1620,14 @@
    "evaluateStrategyPropia"
   ],
   "projects/packages/quant-core/dist/cores/strategyPropia/index.js": [
+   "STRATEGY_PROPIA_DEFAULT_BANDS",
    "evaluateStrategyPropia",
    "strategyPropiaCore"
   ],
   "projects/packages/quant-core/dist/cores/strategyPropia/input.js": [
    "EvaluationIdentitySchema",
    "ExpirationDateSchema",
+   "STRATEGY_PROPIA_DEFAULT_BANDS",
    "calculateDte",
    "validateStrategyInput"
   ],
@@ -2047,7 +2058,10 @@
    "getGeminiApiKey",
    "getGeminiModel",
    "getGeminiTimeoutMs",
+   "getLocalOptionsBrokers",
    "getOrderJournalMode",
+   "getOsLaunchEnvironment",
+   "isAlpacaPaperOptionsScopeEnabled",
    "isOrderTransmissionEnabled",
    "loadEnvironment"
   ],
@@ -2539,6 +2553,10 @@
    "AlpacaAnalysisEvidenceService",
    "AnalysisEvidenceError"
   ],
+  "projects/rest-api/options_api/dist/services/brokers/alpacaCapacity.js": [
+   "computeAlpacaCapacity",
+   "usdCents"
+  ],
   "projects/rest-api/options_api/dist/services/brokers/brokerReadService.js": [
    "BrokerReadService",
    "BrokerReadUnavailableError"
@@ -2554,6 +2572,14 @@
   ],
   "projects/rest-api/options_api/dist/services/f2a/bilateralAuthService.js": [
    "BilateralAuthService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/brokerPreflightReaders.js": [
+   "createIbkrAnalysisReader",
+   "createIbkrPreflightReader",
+   "createWebullAnalysisReader",
+   "createWebullPreflightReader",
+   "ibkrToReads",
+   "webullToReads"
   ],
   "projects/rest-api/options_api/dist/services/f2a/cashRules.js": [
    "cashCentsFromStored",
@@ -2641,6 +2667,19 @@
   ],
   "projects/rest-api/options_api/dist/services/f2a/optionLifecycleService.js": [
    "OptionLifecycleService"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/optionOrderRules.js": [
+   "OptionIntentRuleError",
+   "assertOptionIntentRules",
+   "isOptionIntent",
+   "newYorkSessionDate",
+   "parseOcc"
+  ],
+  "projects/rest-api/options_api/dist/services/f2a/optionsOrderPreflight.js": [
+   "OPTIONS_ENABLED_BROKERS",
+   "OPTIONS_MIN_LEVEL",
+   "OptionsOrderPreflight",
+   "createAlpacaPreflightReader"
   ],
   "projects/rest-api/options_api/dist/services/f2a/orderExecutionService.js": [
    "AccountLockedUnknownOrderError",

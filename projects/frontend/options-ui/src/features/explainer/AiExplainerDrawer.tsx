@@ -24,7 +24,7 @@ export const AiExplainerDrawer: React.FC<AiExplainerDrawerProps> = ({ symbol, st
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="text-sm font-semibold text-ss-text">Explicación cualitativa (IA_EXPLAINER)</span>
+        <span className="text-sm font-semibold text-ss-text">Resumen del Analisis</span>
         <Badge variant="outline" size="sm">voto en confluencia: {narrative.confluenceVote}</Badge>
       </button>
       {open && (

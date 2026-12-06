@@ -22,8 +22,8 @@ const BASE_LIMITATIONS = [
   'El modelo de Max Pain es una aproximación teórica de liquidación en vencimiento y no representa una fuerza gravitatoria certera ni una predicción garantizada sobre el precio spot futuro.',
   'Score y confidence miden cumplimiento de perfil analítico y completitud/frescura de datos; no representan la Probabilidad de Beneficio (PoP), reservada para el Core 7 Monte Carlo.',
   'Los umbrales provienen de la política suministrada por el llamador; el evaluador no puede autenticar su aprobación y no aplica valores predeterminados. No se simulan flujos dark pool ni órdenes institucionales sin datos verificables.',
-  // INS-13-C: la limitación es permanente mientras no exista calendario bursátil (tarea abierta de ins04).
-  'La sesión bursátil de referencia se resuelve con el horario regular de Nueva York y SIN calendario de festivos ni cierres anticipados: un festivo entre semana puede señalar como referencia un día sin sesión, y en una jornada de medio día el mercado se declara abierto después de su cierre real.',
+  // INS-13-C: calendario NYSE verificado solo para 2026–2027 (marketCalendar.ts); fuera de esa cobertura rige el horario regular.
+  'La sesión bursátil de referencia usa el calendario NYSE de festivos y cierres anticipados cubierto únicamente entre 2026-01-01 y 2027-12-31; fuera de esa cobertura se resuelve con el horario regular de Nueva York, SIN calendario de festivos ni cierres anticipados, y un festivo entre semana puede señalar como referencia un día sin sesión.',
 ];
 
 /**

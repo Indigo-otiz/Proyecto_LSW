@@ -15,6 +15,7 @@ import type { OrderJournalRouter } from '../../../journal/orderJournalRouter.js'
 import type { Datastore } from '../../../journal/types.js';
 import { OrderIntentController } from '../../../controllers/f2a/orderIntentController.js';
 import type { StrictAccess } from '../../../controllers/f2a/orderIntentController.js';
+import type { OptionsOrderPolicy } from '../../../controllers/f2a/orderIntentController.js';
 import { createOrderIntentRouter } from '../../../routes/f2a/orderIntentRoutes.js';
 import { OrderExecutionService, OrderOutcomeUncertainError, TransmissionClosedError } from '../orderExecutionService.js';
 import type { CoveredShareReader, TransmissionGuard } from '../orderExecutionService.js';
@@ -33,6 +34,8 @@ export interface IsolatedOrdersDeps {
   shareReader?: CoveredShareReader;
   clock?: () => string;
   idGenerator?: () => string;
+  /** D1 (v2-ordenes-paper-desde-modos): política de órdenes de opción; sin ella, fallo cerrado y lista vacía. */
+  optionsOrderPolicy?: OptionsOrderPolicy;
   accountLookup?: (accountId: string, options?: { datastore?: Datastore | undefined; ownerId?: string | undefined } | undefined) => Promise<{ id: string; cashSource?: string | undefined; totalCashUSD?: number | undefined; broker: string; accountNumber: string; userId?: string | undefined; ownerEmail?: string | undefined; environment?: string | undefined; isActive?: boolean | undefined; reservedCollateralUSD?: number | undefined } | null> | undefined;
 }
 
@@ -126,7 +129,7 @@ export function createIsolatedOrdersRouter(deps: IsolatedOrdersDeps): Router {
               })
           : undefined
       );
-      const controller = new OrderIntentController(intents, execution, deps.runtimeSettings ?? EMPTY_RUNTIME_SETTINGS, { requireV2: true, signingKey: key, resolveCredentials: deps.resolveCredentials });
+      const controller = new OrderIntentController(intents, execution, deps.runtimeSettings ?? EMPTY_RUNTIME_SETTINGS, { requireV2: true, signingKey: key, resolveCredentials: deps.resolveCredentials }, deps.optionsOrderPolicy ?? {});
 
       // 4. La revisión nunca sale al cliente.
       const json = res.json.bind(res);

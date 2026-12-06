@@ -7,8 +7,8 @@ const read = vi.fn(async (_id: string, symbol: string) => ({
   evidence: { snapshotId: 's', accountId: 'a', symbol, currency: 'USD', origin: 'CONNECTED_ACCOUNT', cashBasis: 'BROKER', willingToOwn: null },
   portfolio: {}, commitments: { status: 'COMPLETE' }, source: 'ALPACA_PAPER_BROKER_RESPONSE', limitations: [], observedAt: 'x', authorization: 'ANALYSIS_ONLY_NOT_ORDER_PREFLIGHT',
 }));
-const state = { broker: 'WEBULL_PAPER', sessionAccountId: null as string | null, accounts: [
-  { id: 'webull-1', broker: 'WEBULL_PAPER', accountNumber: 'WB123456' },
+const state = { broker: 'OTRO_BROKER', sessionAccountId: null as string | null, accounts: [
+  { id: 'otro-1', broker: 'OTRO_BROKER', accountNumber: 'WB123456' },
   { id: 'alpaca-1', broker: 'ALPACA_PAPER', accountNumber: 'PA987654' },
   { id: 'ibkr-1', broker: 'IBKR_GATEWAY', accountNumber: 'DU111111' },
 ] as Array<{ id: string; broker: string; accountNumber: string }> };
@@ -24,11 +24,9 @@ import { useAccountAnalysisInputs } from '../screener/accountAnalysisInputs';
 let hook: ReturnType<typeof useAccountAnalysisInputs>;
 function Probe({ strategy = 'CASH_SECURED_PUT', symbol = 'MSFT', ...props }: { showAccountSelector?: boolean; strategy?: CoreStrategy; symbol?: string }) {
   hook = useAccountAnalysisInputs({ now: () => '2026-11-20T00:00:00.000Z', ...props });
-  return <>{hook.renderControls(strategy)}{hook.renderOwnStatus({ strategy, symbol })}</>;
+  return <>{hook.renderControls(strategy)}</>;
 }
-/** El selector de cuenta vive en la edición desplegable (RSC-UI-01). */
-const openEditor = () => fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
-afterEach(() => { cleanup(); read.mockClear(); state.broker = 'WEBULL_PAPER'; state.sessionAccountId = null; });
+afterEach(() => { cleanup(); read.mockClear(); state.broker = 'OTRO_BROKER'; state.sessionAccountId = null; });
 
 describe('[RSC-ACC-01] cuenta de análisis: la de la sesión, sin cambiar de broker (Modos 1 y 2)', () => {
   it('con Webull activo no se lee ninguna cuenta de otro broker: saldo y acciones quedan no disponibles y se dice por qué', async () => {
@@ -40,18 +38,16 @@ describe('[RSC-ACC-01] cuenta de análisis: la de la sesión, sin cambiar de bro
     expect(out?.evidence).toMatchObject({ availableCash: null, availableShares: null, averageCostPerShare: null, willingToOwn: null });
     expect(String(out?.evidence.unavailableReason)).toMatch(/no tiene lector de cartera/);
     expect(read).not.toHaveBeenCalled(); // no se consulta Alpaca en nombre de Webull
-    expect(hook.activeAccountId).toBe('webull-1');
+    expect(hook.activeAccountId).toBe('otro-1');
     expect(hook.analysisAccountId).toBeUndefined();
-    expect(hook.portfolioReader).toEqual({ status: 'NO_READER', label: 'WEBULL_PAPER …3456' });
-    expect(screen.getByTestId('account-read-status').textContent).toMatch(/WEBULL_PAPER …3456.*no tiene lector de cartera.*no se consultan los de otro broker/s);
-    expect(screen.getByTestId('assumptions-summary').textContent).not.toMatch(/Datos de cartera|ALPACA|WEBULL/);
+    expect(hook.portfolioReader).toEqual({ status: 'NO_READER', label: 'OTRO_BROKER …3456' });
+    expect(screen.getByTestId('account-read-status').textContent).toMatch(/OTRO_BROKER …3456.*no tiene lector de cartera.*no se consultan los de otro broker/s);
   });
   it('sin selector de cuenta cuando la sesión tiene una sola cuenta de su broker', () => {
     state.broker = 'ALPACA_PAPER';
     render(<Probe />);
-    openEditor();
     expect(screen.queryByLabelText('Cuenta para el análisis')).toBeNull();
-    expect(screen.getByLabelText('Contratos de análisis')).toBeDefined(); // los supuestos siguen editables
+    expect(screen.queryByLabelText('Contratos de análisis')).toBeNull(); // los supuestos ya no se editan en pantalla
   });
   it('con Alpaca activo se lee esa cuenta, sin avisos', async () => {
     state.broker = 'ALPACA_PAPER';
@@ -83,7 +79,6 @@ describe('[RSC-ACC-01] cuenta de análisis: la de la sesión, sin cambiar de bro
       expect(out?.evidence).toMatchObject({ availableCash: null, availableShares: null });
       expect(hook.portfolioReader.status).toBe('AMBIGUOUS');
       expect(screen.getByTestId('account-ambiguous').textContent).toMatch(/no identifica cuál de las 2 cuentas ALPACA_PAPER.*no se lee ninguna/);
-      openEditor();
       const select = screen.getByLabelText('Cuenta para el análisis') as HTMLSelectElement;
       expect(Array.from(select.options).map((o) => o.value)).toEqual(['', 'alpaca-1', 'alpaca-2']); // solo cuentas del broker de la sesión
       fireEvent.change(select, { target: { value: 'alpaca-2' } });
@@ -94,9 +89,7 @@ describe('[RSC-ACC-01] cuenta de análisis: la de la sesión, sin cambiar de bro
   });
   it('el Modo 3 no muestra el selector ni el aviso', () => {
     render(<Probe showAccountSelector={false} />);
-    openEditor();
     expect(screen.queryByLabelText('Cuenta para el análisis')).toBeNull();
-    expect(screen.getByTestId('assumptions-summary').textContent).not.toContain('Datos de cartera:');
     expect(screen.queryByRole('note')).toBeNull();
   });
 });

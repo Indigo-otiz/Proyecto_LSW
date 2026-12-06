@@ -78,3 +78,28 @@ describe('C05 sesión de referencia (INS-07, INS-13)', () => {
     expect(referenceSessionOf('2026-07-13T12:00:00.000Z')).toEqual({ date: '2026-07-10', isOpen: false });
   });
 });
+
+describe('C05 sesión bursátil — calendario NYSE 2026–2027 (INS-13-C)', () => {
+  it('Acción de Gracias 2026-11-26 no es sesión: la referencia es el 25 y el mercado figura cerrado', () => {
+    expect(referenceSessionOf('2026-11-26T15:00:00.000Z')).toEqual({ date: '2026-11-25', isOpen: false });
+    expect(referenceSessionOf('2026-11-26T20:30:00.000Z')).toEqual({ date: '2026-11-25', isOpen: false });
+  });
+  it('el viernes 2026-11-27 cierra a las 13:00 ET (18:00Z) y deja de estar abierto después', () => {
+    expect(iso(marketCloseOf('2026-11-27'))).toBe('2026-11-27T18:00:00.000Z');
+    expect(referenceSessionOf('2026-11-27T17:59:00.000Z')).toEqual({ date: '2026-11-27', isOpen: true });
+    expect(referenceSessionOf('2026-11-27T18:00:00.000Z')).toEqual({ date: '2026-11-27', isOpen: false });
+  });
+  it('un lunes posterior a un festivo retrocede al viernes hábil (2026-01-19 → 2026-01-16)', () => {
+    expect(referenceSessionOf('2026-01-19T15:00:00.000Z')).toEqual({ date: '2026-01-16', isOpen: false });
+    expect(referenceSessionOf('2026-01-20T13:00:00.000Z')).toEqual({ date: '2026-01-16', isOpen: false });
+  });
+  it('Navidad y su víspera: 12-24 cierra 13:00 ET (18:00Z) y 12-25 no es sesión', () => {
+    expect(iso(marketCloseOf('2026-12-24'))).toBe('2026-12-24T18:00:00.000Z');
+    expect(referenceSessionOf('2026-12-25T15:00:00.000Z')).toEqual({ date: '2026-12-24', isOpen: false });
+  });
+  it('un día normal conserva el cierre regular y fuera de la cobertura rige el horario regular', () => {
+    expect(iso(marketCloseOf('2026-11-25'))).toBe('2026-11-25T21:00:00.000Z');
+    expect(iso(marketCloseOf('2028-11-24'))).toBe('2028-11-24T21:00:00.000Z');
+    expect(referenceSessionOf('2028-01-17T15:00:00.000Z')).toEqual({ date: '2028-01-17', isOpen: true });
+  });
+});

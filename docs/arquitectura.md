@@ -20,7 +20,7 @@ Dependencias permitidas: `options-api` y `options-ui` dependen de `contracts` y 
 - **Routes** (`src/routes`): solo declaran rutas y middleware. Las rutas v1 (`/api/v1/health`) y v2 (`/api/v2/**`) se montan en `src/app.ts`.
 - **Middleware** (`src/middleware`): contexto de petición (`requestId`), analizador JSON con límite configurable (`JSON_PAYLOAD_MAX_BYTES`, 1 MiB por defecto), cabeceras CORS permisivas de desarrollo, 404 y manejo de errores con respuestas uniformes.
 - **Controllers**: validan entrada con los esquemas de `contracts` y delegan.
-- **Services**: orquestan casos de uso (órdenes, simulaciones, cuentas, datos de mercado, ciclo de vida, IA). No contienen consultas ni matemática inline.
+- **Services**: orquestan casos de uso (órdenes, simulaciones, cuentas, datos de mercado, ciclo de vida, IA). No contienen consultas ni matemática inline. En órdenes de opciones, las reglas puras de la intención (`optionOrderRules`), el preflight de solo lectura (`optionsOrderPreflight`, con lectores de IBKR y Webull en `brokerPreflightReaders`) y el cálculo de capacidad de Alpaca (`alpacaCapacity`, compartido con la evidencia de análisis) son piezas separadas; la compuerta de transmisión se aplica en las rutas y el alcance por broker y estrategia en el controlador.
 - **Repositorios y persistencia**: puertos en `src/repositories` y `src/database`; la persistencia dual (`DualDatabaseManager`) abstrae PostgreSQL (vía PostgREST de Supabase) y MongoDB y elige el almacén por petición (ver [persistencia](persistencia.md)).
 - **Adaptadores** (`src/adapters`): brokers (Alpaca, Webull, IBKR) restringidos a destinos PAPER/sandbox y adaptadores de datos de mercado ([documentación de brokers](../projects/rest-api/options_api/src/adapters/brokers/README.md)).
 

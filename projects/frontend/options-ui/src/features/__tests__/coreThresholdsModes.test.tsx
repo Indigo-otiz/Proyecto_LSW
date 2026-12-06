@@ -144,12 +144,122 @@ describe('UMB-ED-07-A resultados heredados del escaneo', () => {
 });
 
 describe('UMB-ED-01-B Modo 1: lista propia de cores', () => {
-  it('solo FUNDAMENTAL, INSTITUCIONAL e INDICADORES ofrecen «Configurar»', () => {
+  it('los siete cores con umbrales soportados ofrecen «Configurar»; IA no', () => {
     mount(<CoreThresholdsProvider><OpportunityScreenerMode1 provider={new LocalCoreEvaluationProvider()} now={now}
       loadMarket={async (s) => bundle(s, 90)} /></CoreThresholdsProvider>);
     for (const id of ALL) {
-      const expected = ['FUNDAMENTAL', 'INSTITUCIONAL', 'INDICADORES'].includes(id);
+      const expected = ['ESTRATEGIA_PROPIA', 'TECNICO', 'INDICADORES', 'FUNDAMENTAL', 'INSTITUCIONAL', 'NOTICIAS', 'MONTE_CARLO'].includes(id);
       expect(within(screen.getByTestId(`core-${id}`)).queryByRole('button', { name: /Configurar umbrales/ }) !== null, id).toBe(expected);
     }
   });
+});
+
+describe('«Configurar» de los cores nuevos en los tres modos', () => {
+  const configure = (coreId: string, key: string, value: string) => {
+    fireEvent.click(screen.getByTestId(`configure-${coreId}`));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(within(dialog).getByTestId(`threshold-field-${key}`)).getByRole('spinbutton'), { target: { value } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+  };
+  const expectButtons = (inside?: HTMLElement) => {
+    for (const id of ALL) {
+      const has = (inside ? within(inside).queryByTestId(`configure-${id}`) : screen.queryByTestId(`configure-${id}`)) !== null;
+      expect(has, id).toBe(id !== 'IA');
+    }
+  };
+
+  it('Modo 2: siete cores con «Configurar» en la confluencia; Monte Carlo configurado llega al evaluador', async () => {
+    const real = new LocalCoreEvaluationProvider();
+    const requests: CoreEvaluationRequest[] = [];
+    const provider = { id: real.id, evaluate: vi.fn(async (r: CoreEvaluationRequest) => { requests.push(r); return real.evaluate(r); }) };
+    mount(<CoreThresholdsProvider><AssetDetailMode2 initialSymbol="AAPL" provider={provider} loadMarket={async (s) => bundle(s, 90)} now={now}
+      autoLoad={false} /></CoreThresholdsProvider>);
+    expectButtons(screen.getByTestId('confluence-panel'));
+    configure('MONTE_CARLO', 'minPoP', '0.85');
+    fireEvent.click(screen.getByRole('button', { name: 'Evaluar' }));
+    await waitFor(() => expect(provider.evaluate).toHaveBeenCalled());
+    expect(requests.at(-1)!.coreConfig).toEqual({ MONTE_CARLO: { minPoP: 0.85 } });
+  }, 60000);
+
+  it('Modo 3: siete cores con «Configurar» en su lista; Noticias configurada llega al evaluador', async () => {
+    const opp = await (async () => {
+      const out = await runStagedScan(['AAPL'], 'CASH_SECURED_PUT', { ...DEFAULT_FILTERS, minConfluencePct: 0 },
+        { loadMarket: async (s: string) => bundle(s, 90), provider: new LocalCoreEvaluationProvider(), selection: { enabled: ['INDICADORES'], weights: {} }, maxFinalists: 5, now, asOf: ASOF } as never,
+        () => undefined);
+      return out.opportunities[0]!;
+    })();
+    const real = new LocalCoreEvaluationProvider();
+    const requests: CoreEvaluationRequest[] = [];
+    const provider = { id: real.id, evaluate: vi.fn(async (r: CoreEvaluationRequest) => { requests.push(r); return real.evaluate(r); }) };
+    mount(<CoreThresholdsProvider><StrategyRecommenderMode3 analysisContext={{ opportunity: opp, selection: { enabled: ['INDICADORES'], weights: {} } }}
+      provider={provider} loadMarket={async (s) => bundle(s, 90)} now={now} accountsOverride={[]} /></CoreThresholdsProvider>);
+    fireEvent.click(screen.getByText('Configurar cores participantes…'));
+    expectButtons();
+    configure('NOTICIAS', 'lookbackHours', '24');
+    fireEvent.click(screen.getByRole('button', { name: /Evaluar cores analíticos/ }));
+    await waitFor(() => expect(provider.evaluate).toHaveBeenCalled());
+    expect(requests.at(-1)!.coreConfig).toEqual({ NOTICIAS: { lookbackHours: 24 } });
+  }, 60000);
+
+  it('Modo 1: la configuración de un core nuevo viaja con el escaneo y a la etapa Monte Carlo', async () => {
+    const real = new LocalCoreEvaluationProvider();
+    const requests: CoreEvaluationRequest[] = [];
+    const provider = { id: real.id, evaluate: vi.fn(async (r: CoreEvaluationRequest) => { requests.push(r); return real.evaluate(r); }) };
+    mount(<CoreThresholdsProvider><OpportunityScreenerMode1 provider={provider} now={now} loadMarket={async (s) => bundle(s, 90)} /></CoreThresholdsProvider>);
+    fireEvent.click(screen.getByText(/Análisis que participan/));
+    expectButtons(screen.getByTestId('core-selector'));
+    configure('TECNICO', 'pivotLeft', '2');
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar escaneo/ }));
+    await waitFor(() => expect(provider.evaluate).toHaveBeenCalled(), { timeout: 30000 });
+    expect(requests.every((r) => JSON.stringify(r.coreConfig) === JSON.stringify({ TECNICO: { pivotLeft: 2 } }))).toBe(true);
+  }, 90000);
+});
+
+describe('Estrategia propia: DTE y Delta configurados llegan al evaluador desde los tres modos', () => {
+  const BANDS = { dteMin: 35, dteMax: 50, deltaMin: 0.25, deltaMax: 0.3 };
+  const configureBands = () => {
+    fireEvent.click(screen.getByTestId('configure-ESTRATEGIA_PROPIA'));
+    const dialog = screen.getByRole('dialog');
+    for (const [key, value] of Object.entries(BANDS)) {
+      fireEvent.change(within(within(dialog).getByTestId(`threshold-field-${key}`)).getByRole('spinbutton'), { target: { value: String(value) } });
+    }
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+  };
+  const spyProvider = () => {
+    const real = new LocalCoreEvaluationProvider();
+    const requests: CoreEvaluationRequest[] = [];
+    return { requests, provider: { id: real.id, evaluate: vi.fn(async (r: CoreEvaluationRequest) => { requests.push(r); return real.evaluate(r); }) } };
+  };
+
+  it('Modo 2', async () => {
+    const { provider, requests } = spyProvider();
+    mount(<CoreThresholdsProvider><AssetDetailMode2 initialSymbol="AAPL" provider={provider} loadMarket={async (s: string) => bundle(s, 90)} now={now} autoLoad={false} /></CoreThresholdsProvider>);
+    configureBands();
+    fireEvent.click(screen.getByRole('button', { name: 'Evaluar' }));
+    await waitFor(() => expect(provider.evaluate).toHaveBeenCalled());
+    expect(requests.at(-1)!.coreConfig).toEqual({ ESTRATEGIA_PROPIA: BANDS });
+  }, 60000);
+
+  it('Modo 3', async () => {
+    const out = await runStagedScan(['AAPL'], 'CASH_SECURED_PUT', { ...DEFAULT_FILTERS, minConfluencePct: 0 },
+      { loadMarket: async (s: string) => bundle(s, 90), provider: new LocalCoreEvaluationProvider(), selection: { enabled: ['INDICADORES'], weights: {} }, maxFinalists: 5, now, asOf: ASOF } as never, () => undefined);
+    const { provider, requests } = spyProvider();
+    mount(<CoreThresholdsProvider><StrategyRecommenderMode3 analysisContext={{ opportunity: out.opportunities[0]!, selection: { enabled: ['ESTRATEGIA_PROPIA'], weights: {} } }}
+      provider={provider} loadMarket={async (s: string) => bundle(s, 90)} now={now} accountsOverride={[]} /></CoreThresholdsProvider>);
+    fireEvent.click(screen.getByText('Configurar cores participantes…'));
+    configureBands();
+    fireEvent.click(screen.getByRole('button', { name: /Evaluar cores analíticos/ }));
+    await waitFor(() => expect(provider.evaluate).toHaveBeenCalled());
+    expect(requests.at(-1)!.coreConfig).toEqual({ ESTRATEGIA_PROPIA: BANDS });
+  }, 60000);
+
+  it('Modo 1: el escaneo usa la banda configurada al iniciarlo', async () => {
+    const { provider, requests } = spyProvider();
+    mount(<CoreThresholdsProvider><OpportunityScreenerMode1 provider={provider} now={now} loadMarket={async (s: string) => bundle(s, 90)} /></CoreThresholdsProvider>);
+    fireEvent.click(screen.getByText(/Análisis que participan/));
+    configureBands();
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar escaneo/ }));
+    await waitFor(() => expect(provider.evaluate).toHaveBeenCalled(), { timeout: 30000 });
+    expect(requests.every((r) => JSON.stringify(r.coreConfig) === JSON.stringify({ ESTRATEGIA_PROPIA: BANDS }))).toBe(true);
+  }, 90000);
 });

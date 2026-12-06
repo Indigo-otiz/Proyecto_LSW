@@ -17,6 +17,7 @@ import { CspMarketController } from '../../projects/rest-api/options_api/src/con
 import { CspMarketService } from '../../projects/rest-api/options_api/src/services/f2a/cspMarketService.js';
 import { DualDatabaseManager } from '../../projects/rest-api/options_api/src/persistence/dualDatabaseManager.js';
 import { getRuntimeSettings, parseConfiguration } from '../../projects/rest-api/options_api/src/config/configuration.js';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 // INTEGRACIÓN CONJUNTA (#64/#65/#66/#67/#68) con DOBLES: ningún broker, base ni proveedor real.
 const KEY = 'synthetic-session-signing-key-001';
@@ -57,14 +58,14 @@ async function world() {
     proofSource: 'TEST_DOUBLE',
     onVerified: async (r) => { await cash.getAccountCashSummary(r.accountId); await cash.applyVerifiedBalance(r.accountId, r.balances!.cashCents); },
   });
-  const orders = new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials: store.resolveAccountCredentials });
+  const orders = new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials: store.resolveAccountCredentials }, pipelineTestOptionsPolicy());
   const app = express();
   app.use(express.json());
   app.use('/orders', createOrderIntentRouter(orders));
   app.use('/auth', createAuthRouter(new Proxy({}, { get: () => (_q: unknown, r: any) => r.status(204).end() }) as any, KEY, new AccountVerificationController(verification)));
   return { app, repo, alpaca, used, cash, exec };
 }
-const intent = (accountId: string, id: string) => ({ clientOrderId: id, accountId, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL261120P00100000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 10000, limitPriceCents: 250, orderType: 'LIMIT' });
+const intent = (accountId: string, id: string) => ({ clientOrderId: id, accountId, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL301220P00100000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 10000, limitPriceCents: 250, orderType: 'LIMIT' });
 
 describe('recorrido integrado: verificar → saldo BROKER → confirmar → transmitir (con dobles)', () => {
   it('sin verificar, el colateral no se aprueba (DEFAULT); tras verificar la cuenta propia sí, con SUS credenciales', async () => {
@@ -124,7 +125,7 @@ describe('proveedor de mercado ≠ broker de trading', () => {
     const seen: Array<Record<string, string>> = [];
     vi.stubGlobal('fetch', vi.fn(async (_u: string, init?: { headers?: Record<string, string> }) => {
       seen.push(init?.headers ?? {});
-      return new Response(JSON.stringify({ snapshots: { AAPL261120C00225000: { latestQuote: { bp: 3, ap: 3.1 } }, AAPL261120P00225000: { latestQuote: { bp: 2, ap: 2.1 } } } }), { status: 200 });
+      return new Response(JSON.stringify({ snapshots: { AAPL301220C00225000: { latestQuote: { bp: 3, ap: 3.1 } }, AAPL301220P00225000: { latestQuote: { bp: 2, ap: 2.1 } } } }), { status: 200 });
     }));
     const credsRepo = {
       async getGeneralMarketCredentials(code: string) {

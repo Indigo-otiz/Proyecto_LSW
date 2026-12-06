@@ -766,6 +766,39 @@ export class WebullPaperBrokerAdapter implements BrokerAdapterPort, BrokerReadPo
     }
   }
 
+  /** Lista CRUDA de posiciones (incluye opciones y cualquier instrumento) para verificar capacidad. Solo lectura. */
+  async readRawPositions(credentials: BrokerCredentials): Promise<any[]> {
+    const accountId = await this.resolveTradingAccountId(credentials);
+    let raw: any;
+    try { raw = await this.readAccountData('/trading/assets/positions/list', { account_id: String(accountId) }, credentials); }
+    catch { raw = await this.readAccountData('/trading/positions/list', { account_id: String(accountId) }, credentials); }
+    // Forma desconocida ⇒ error: un put corto en una forma no reconocida no puede leerse como «sin posiciones».
+    const list = [raw, raw?.positions, raw?.data, raw?.items, raw?.data?.positions, raw?.data?.items].find(Array.isArray);
+    if (!list) throw new Error('Webull: forma de respuesta de posiciones no reconocida');
+    return list;
+  }
+
+  /** Lista CRUDA de órdenes (todas, con su estado original). Solo lectura. */
+  async readRawOrders(credentials: BrokerCredentials): Promise<any[]> {
+    const accountId = await this.resolveTradingAccountId(credentials);
+    // Ruta oficial de órdenes abiertas (Webull OpenAPI): GET /trading/orders/open-orders/list. Desde 2026-09-05 pagina por cursor
+    // (`{ data, pagination_key }`). Forma desconocida, cursor que no avanza o demasiadas páginas ⇒ error (nunca «sin órdenes»).
+    const MAX_PAGES = 20;
+    const all: any[] = [];
+    let key: string | undefined;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const raw = await this.readAccountData('/trading/orders/open-orders/list', { account_id: String(accountId), ...(key ? { pagination_key: key } : {}) }, credentials);
+      const list = [raw, raw?.orders, raw?.data, raw?.items, raw?.data?.orders, raw?.data?.items].find(Array.isArray);
+      if (!list) throw new Error('Webull: forma de respuesta de órdenes abiertas no reconocida');
+      all.push(...list);
+      const next = raw && !Array.isArray(raw) && typeof raw === 'object' ? raw.pagination_key : undefined;
+      if (next === undefined || next === null || next === '') return all;
+      if (typeof next !== 'string' || next === key) throw new Error('Webull: cursor de paginación de órdenes abiertas no válido');
+      key = next;
+    }
+    throw new Error('Webull: demasiadas páginas de órdenes abiertas');
+  }
+
   /** Posiciones de acciones del subyacente para validación de Covered Calls y ventas spot. */
   async getPositions(credentials: BrokerCredentials): Promise<{ provenance: 'BROKER_RESPONSE'; positions: BrokerPosition[] }> {
     const accountId = await this.resolveTradingAccountId(credentials);

@@ -1,7 +1,8 @@
 import type { CoreResultDTO, CoreStrategy } from '@sixseven/contracts';
 import type { CandleSeries, OptionContractSnapshot, SpotSnapshot } from '../confluence/coreProvider';
 import type { ConfluenceState } from '../confluence/confluenceTypes';
-import type { CoreThresholdConfig } from '../confluence/coreThresholds';
+import { STRATEGY_PROPIA_DEFAULT_BANDS } from '@sixseven/quant-core/cores';
+import { editableValues, type CoreThresholdConfig } from '../confluence/coreThresholds';
 
 /** Universo líquido oficial (Plan Maestro): ETFs Tier 1 y mega-caps. */
 export const TIER1_ETFS: readonly string[] = ['SPY', 'QQQ', 'IWM', 'DIA'];
@@ -15,10 +16,23 @@ export const DIVIDEND_DEFENSIVE_UNIVERSE: readonly string[] = ['JNJ', 'PG', 'KO'
 export const GROWTH_TECH_UNIVERSE: readonly string[] = ['AVGO', 'CRM', 'ADBE', 'NFLX', 'INTC', 'QCOM', 'ORCL', 'CSCO', 'NOW', 'AMD'];
 
 /** Ventana de vencimiento y banda de Delta de la estrategia (Plan Maestro sec. 7). */
-export const DTE_MIN = 30;
-export const DTE_MAX = 45;
-export const DELTA_MIN = 0.2;
-export const DELTA_MAX = 0.35;
+// Predeterminados tomados del evaluador de Estrategia propia: el screener y el core usan la misma banda de forma coherente.
+export const DTE_MIN = STRATEGY_PROPIA_DEFAULT_BANDS.dteMin;
+export const DTE_MAX = STRATEGY_PROPIA_DEFAULT_BANDS.dteMax;
+export const DELTA_MIN = STRATEGY_PROPIA_DEFAULT_BANDS.deltaMin;
+export const DELTA_MAX = STRATEGY_PROPIA_DEFAULT_BANDS.deltaMax;
+
+/** Banda vigente de selección: la que el usuario configuró para Estrategia propia o, si no, los predeterminados. Delta en magnitud. */
+export interface StrategyBands { dteMin: number; dteMax: number; deltaMin: number; deltaMax: number }
+export const DEFAULT_STRATEGY_BANDS: StrategyBands = Object.freeze({ dteMin: DTE_MIN, dteMax: DTE_MAX, deltaMin: DELTA_MIN, deltaMax: DELTA_MAX });
+export function strategyBandsFrom(config: CoreThresholdConfig | undefined): StrategyBands {
+  const v = editableValues('ESTRATEGIA_PROPIA', config);
+  return { dteMin: v.dteMin ?? DTE_MIN, dteMax: v.dteMax ?? DTE_MAX, deltaMin: v.deltaMin ?? DELTA_MIN, deltaMax: v.deltaMax ?? DELTA_MAX };
+}
+/** Delta con dos decimales cuando corresponde (0.20) y sin redondear valores más finos (0.255). */
+export const formatDelta = (n: number): string => (Math.abs(n * 100 - Math.round(n * 100)) < 1e-9 ? n.toFixed(2) : String(n));
+/** Texto de la banda para mensajes: «30–45 DTE con |Delta| 0.20–0.35». */
+export const describeBands = (b: StrategyBands): string => `${b.dteMin}–${b.dteMax} DTE con |Delta| ${formatDelta(b.deltaMin)}–${formatDelta(b.deltaMax)}`;
 export const BATCH_SIZE = 3; // 2–4 activos por tanda
 export const MAX_FINALISTS = 5; // por defecto = Top 5
 /** Tope absoluto: los finalistas siguen al Top pedido al iniciar el escaneo (5 o 10). */

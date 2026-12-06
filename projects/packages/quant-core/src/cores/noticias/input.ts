@@ -13,7 +13,7 @@ export const MAX_LOOKBACK_HOURS = 720;
 export const ERROR_CODE_PATTERN = /^[A-Z0-9_]{1,64}$/;
 export const PROVIDER_PATTERN = /^[A-Z][A-Z0-9_]{0,31}(:[A-Za-z0-9._-]{1,64})?$/;
 
-export type SourceKind = 'ALPACA' | 'FINNHUB' | 'RSS';
+export type SourceKind = 'ALPACA' | 'FINNHUB' | 'FMP' | 'RSS';
 export type SourceState = 'OK' | 'UNAVAILABLE';
 export type EarningsStatus = 'SCHEDULED' | 'NONE_SCHEDULED' | 'UNKNOWN';
 export type EarningsTiming = 'BMO' | 'AMC' | 'UNKNOWN';
@@ -122,9 +122,13 @@ export function utcDateOf(instant: string): string {
   return new Date(Date.parse(instant)).toISOString().slice(0, 10);
 }
 
-/** Clasifica el nombre de fuente; solo se admiten las fuentes de la matriz §5. */
+/**
+ * Clasifica el nombre de fuente; solo se admiten las fuentes de la matriz §5 y FMP, el proveedor del calendario de earnings
+ * que el catálogo ya admite para CORPORATE_ACTIONS (FmpAdapter). FMP se declara como fuente consultada (OK o UNAVAILABLE) pero
+ * no publica noticias. Los nombres de capacidad del catálogo (NEWS, CORPORATE_ACTIONS) nunca son una fuente.
+ */
 export function sourceKindOf(source: string): SourceKind | undefined {
-  if (source === 'ALPACA' || source === 'FINNHUB' || source === 'RSS') return source;
+  if (source === 'ALPACA' || source === 'FINNHUB' || source === 'FMP' || source === 'RSS') return source;
   if (/^RSS:[A-Za-z0-9._-]{1,64}$/.test(source)) return 'RSS';
   return undefined;
 }

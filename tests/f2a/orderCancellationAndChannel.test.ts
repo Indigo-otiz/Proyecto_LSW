@@ -11,6 +11,7 @@ import { IbkrUnifiedBrokerAdapter } from '../../projects/rest-api/options_api/sr
 import { IbkrTwsBrokerAdapter } from '../../projects/rest-api/options_api/src/adapters/brokers/ibkr/ibkrTwsBrokerAdapter.js';
 import { IbkrGatewayBrokerAdapter } from '../../projects/rest-api/options_api/src/adapters/brokers/ibkr/ibkrGatewayAdapter.js';
 import { issueAccessToken } from '../../projects/rest-api/options_api/src/security/accessToken.js';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 // DOBLES (L0–L1). Sin brokers reales ni credenciales reales. No es certificación de broker.
 const KEY = 'synthetic-session-signing-key-001';
@@ -26,7 +27,7 @@ async function seed(over: Partial<BrokerOrderIntent> = {}, cancel: BrokerAdapter
   const now = '2026-11-17T12:00:00.000Z';
   const intent = await repo.create({
     id: 'int-1', clientOrderId: 'order-cancel-1', accountId: ACC, ownerRef: 'a@x.com', broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL',
-    optionSymbol: 'AAPL261120P00220000', orderAction: 'SELL_TO_OPEN', contractsCount: 3, strikeCents: 22000, limitPriceCents: 350, orderType: 'LIMIT',
+    optionSymbol: 'AAPL301220P00220000', orderAction: 'SELL_TO_OPEN', contractsCount: 3, strikeCents: 22000, limitPriceCents: 350, orderType: 'LIMIT',
     requiredCollateralCents: 0, requiredShares: 0, status: 'ACCEPTED', brokerOrderId: 'BRK-1', filledQuantity: 0, filledAvgPriceCents: null,
     lastErrorMessage: null, createdAt: now, updatedAt: now, ...over,
   } as BrokerOrderIntent);
@@ -241,7 +242,7 @@ describe('4.9 ruta de cancelación: autenticada y solo del dueño', () => {
     const resolveCredentials = vi.fn(async (p: { email: string }) => (p.email === 'a@x.com' ? { ok: true as const, credentials: { apiKey: 'K_A', secretKey: 'S' } } : { ok: false as const, reason: 'ACCOUNT_NOT_OWNED' as const }));
     const app = express();
     app.use(express.json());
-    app.use('/orders', createOrderIntentRouter(new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials })));
+    app.use('/orders', createOrderIntentRouter(new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials }, pipelineTestOptionsPolicy())));
     expect((await request(app).post('/orders/intents/int-1/cancel').send({})).status).toBe(401);
     expect((await request(app).post('/orders/intents/int-1/cancel').set(bearer('b@x.com')).send({})).status).toBe(404);
     expect(port.cancelOrder).not.toHaveBeenCalled();
@@ -269,9 +270,9 @@ describe('5.1 canal IBKR explícito en la ejecución (TWS y Gateway no se mezcla
     const resolveCredentials = vi.fn(async () => ({ ok: true as const, credentials: { apiKey: 'DU111', secretKey: 'S' } }));
     const app = express();
     app.use(express.json());
-    app.use('/orders', createOrderIntentRouter(new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials })));
+    app.use('/orders', createOrderIntentRouter(new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials }, pipelineTestOptionsPolicy())));
     const create = async (clientOrderId: string) => {
-      const c = await request(app).post('/orders/intents').set(bearer('a@x.com')).send({ clientOrderId, accountId: ACC, broker: 'IBKR', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL261120P00220000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 22000, limitPriceCents: 350, orderType: 'LIMIT' });
+      const c = await request(app).post('/orders/intents').set(bearer('a@x.com')).send({ clientOrderId, accountId: ACC, broker: 'IBKR', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL301220P00220000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 22000, limitPriceCents: 350, orderType: 'LIMIT' });
       const id = c.body.data.id as string;
       const conf = await request(app).post(`/orders/intents/${id}/confirm`).set(bearer('a@x.com')).send({});
       return { id, token: conf.body.data.confirmationToken as string };

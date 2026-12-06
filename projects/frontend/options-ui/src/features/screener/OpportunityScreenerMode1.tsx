@@ -4,7 +4,7 @@ import type { CoreId, CoreStrategy } from '@sixseven/contracts';
 import { useApp } from '../../context/AppContext';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
-import { IconAlert, IconInfo } from '../../components/icons';
+import { HelpTip } from '../../components/HelpTip';
 import type { ICoreEvaluationProvider } from '../confluence/coreProvider';
 import { createBrowserProvider } from '../confluence/workerPlugins';
 import { CORE_IDS, CORE_LABELS, MAX_CORE_WEIGHT } from '../confluence/confluenceTypes';
@@ -16,6 +16,8 @@ import { supplementaryFromFeeds } from './feedAdapter';
 import { DEFAULT_SELECTION, TOP_N_OPTIONS, rankOpportunities, sameSelection, type CoreSelection, type RankedRow, type TopN } from './ranking';
 import { useMediaQuery } from '../../components/auth/LoginVisual';
 import { runMonteCarloStage, runStagedScan, scanReducer, type ScanDeps } from './scanEngine';
+import type { OrderPreviewParams } from './OrderPreviewModal';
+import { orderParamsFromOpportunity } from '../trading/orderParamsFromOpportunity';
 import {
   DEFAULT_FILTERS,
   INITIAL_SCAN_STATE,
@@ -27,12 +29,15 @@ import {
   type Opportunity,
   type ScreenerFilters,
   type SortKey,
+  strategyBandsFrom,
 } from './screenerTypes';
 import { deleteWatchlist, loadWatchlists, normalizeSymbols, saveWatchlist, type Watchlist } from './watchlistStore';
 
 export interface OpportunityScreenerMode1Props {
   /** Abre el análisis detallado (Modo 2) con la MISMA selección de cores y pesos del ranking. */
   onSelectOpportunity?: (opportunity: Opportunity, selection: CoreSelection) => void;
+  /** [ORD-UI-01] Preparar la orden de una oportunidad en la Mesa de Órdenes compartida (sin transmitir). */
+  onPrepareOrder?: (params: OrderPreviewParams) => void;
   /** Inyectables para pruebas. */
   provider?: ICoreEvaluationProvider;
   loadMarket?: (symbol: string) => Promise<MarketBundle>;
@@ -86,6 +91,7 @@ const ModeIntro: React.FC<{ mode: string; title: string; text: string; steps: re
 
 export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> = ({
   onSelectOpportunity,
+  onPrepareOrder,
   provider = defaultProvider,
   loadMarket,
   accountBySymbol,
@@ -107,8 +113,6 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
   const [selection, setSelection] = useState<CoreSelection>(() => ({
     enabled: DEFAULT_SELECTION.enabled.filter((id) => id !== OWN || initialOwnEnabled !== false), weights: {},
   }));
-  // «Estrategia propia · Opcional»: panel desplegable con qué evalúa y qué queda pendiente de EP-10.
-  const [ownOpen, setOwnOpen] = useState(false);
   const [scanSelection, setScanSelection] = useState<CoreSelection | null>(null);
   const [topN, setTopN] = useState<TopN>(5);
   // Top vigente al iniciar el escaneo: define cuántos finalistas de Monte Carlo se simulan.
@@ -183,7 +187,7 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
     setScanCoreConfig(params.coreConfig);
     setScanTopN(params.topN);
     setCompleteError(null);
-    const loader = loadMarket ?? ((s: string) => loadMarketBundle(api, s, () => new Date().toISOString()));
+    const loader = loadMarket ?? ((s: string) => loadMarketBundle(api, s, () => new Date().toISOString(), null, strategyBandsFrom(params.coreConfig)));
     const seen: Record<string, ChainStateView> = {};
     const loadedAccounts = new Map<string, import('../confluence/coreProvider').AccountEvidence | null>();
     const tracked = async (s: string) => {
@@ -308,6 +312,9 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
               : { title: 'Búsqueda terminada', detail: `${visible.length} ${visible.length === 1 ? 'oportunidad mostrada' : 'oportunidades mostradas'} en el orden vigente.`, tone: 'gain' };
   const enabledCount = selection.enabled.length;
   const analyze = (o: Opportunity) => onSelectOpportunity?.(o, selection);
+  // [ORD-UI-01] Mismo flujo de orden que los Modos 2 y 3; los contratos de la oportunidad y la cantidad de los supuestos.
+  const prepareParams = (o: Opportunity) => orderParamsFromOpportunity(o, accountInputs.assumptions.contractQuantity, now ? now() : new Date().toISOString());
+  const prepare = onPrepareOrder ? (o: Opportunity) => { const p = prepareParams(o); if (p) onPrepareOrder(p); } : undefined;
 
   return (
     <section className="min-w-0 space-y-5" aria-label="Buscar oportunidades" data-testid="mode1">
@@ -332,8 +339,8 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
             </select>
           </label>
           <div ref={universeRef} hidden={universeChoices <= 1} className="min-w-0 space-y-1 [&_select]:w-full [&_select]:min-w-0 [&_select]:py-1.5 [&_select]:text-ss-text [&_label]:min-w-0" data-testid="universe-question">
-            <p className="font-semibold text-ss-text">¿En qué empresas quieres buscar?</p>
-            <p className="text-[11px] text-ss-muted">Selecciona el conjunto de activos que SIXSEVEN revisará para encontrar oportunidades. Los filtros y «Mostrar» se aplican después, sobre ese conjunto.</p>
+            <p className="flex items-center gap-1.5 font-semibold text-ss-text">¿En qué empresas quieres buscar?
+              <HelpTip label="Ayuda: universo de búsqueda" text="Selecciona el conjunto de activos que SIXSEVEN revisará para encontrar oportunidades. Los filtros y «Mostrar» se aplican después, sobre ese conjunto." /></p>
         <label className="flex flex-col gap-1">
           <span className="text-ss-muted">Universo</span>
           <select aria-label="Universo" className="rounded border border-ss-border bg-ss-bg px-2 py-1" value={universe} onChange={(e) => setUniverse(e.target.value)}>
@@ -376,14 +383,14 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
               <span className="tabular-nums text-ss-muted" data-testid="cores-enabled-count">{enabledCount} de {CORE_IDS.length} habilitados · editar pesos</span>
             </summary>
             <div className="space-y-2 border-t border-ss-border/70 p-3">
-              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
                 {CORE_IDS.map((id) => (
-                  <li key={id} className="flex min-w-0 items-center justify-between gap-2" data-testid={`core-${id}`}>
+                  <li key={id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_6.5rem_auto] items-center gap-2" data-testid={`core-${id}`}>
                     <label className="flex min-w-0 items-center gap-2">
                       <input type="checkbox" checked={selection.enabled.includes(id)} onChange={() => toggleCore(id)} aria-label={`Incluir ${CORE_LABELS[id]}`} />
                       <span className="truncate">{CORE_LABELS[id]}</span>
                     </label>
-                    <span className="flex shrink-0 items-center gap-1"><ConfigureCoreButton coreId={id} thresholds={thresholds} /></span>
+                    <span className="flex flex-wrap items-center gap-1"><ConfigureCoreButton coreId={id} thresholds={thresholds} compact /></span>
                     <label className="flex shrink-0 items-center gap-1">
                       <span className="text-ss-muted">Peso</span>
                       <input type="number" min={0} max={MAX_CORE_WEIGHT} step={0.5} value={selection.weights[id] ?? 1} onChange={(e) => setWeight(id, e.target.value)}
@@ -416,32 +423,6 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
             </div>
           )}
         </div>
-        <details className="min-w-0 rounded border border-ss-border/70 text-xs" data-testid="own-strategy-panel" open={ownOpen}
-          onToggle={(e) => setOwnOpen((e.currentTarget as HTMLDetailsElement).open)}>
-          <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2">
-            <span className="font-semibold text-ss-text">Estrategia propia · Opcional</span>
-            <Badge size="sm" variant={ownEnabled ? 'brand' : 'outline'}>{ownEnabled ? 'Habilitada' : 'No participa'}</Badge>
-          </summary>
-          <div className="min-w-0 space-y-3 border-t border-ss-border/70 p-3">
-            <p className="text-ss-text">Complementa el análisis con tus reglas. Puedes desmarcarla en la lista de análisis; no cambia el universo de empresas que se buscan.</p>
-            {!ownEnabled && <p className="text-ss-muted" data-testid="own-strategy-off">Estrategia propia no participará en esta búsqueda.</p>}
-            {accountInputs.renderOwnStatus({ strategy: filters.strategy })}
-            <p className={`flex items-start gap-1.5 ${accountBySymbol || accountInputs.analysisAccountId ? 'text-ss-text' : 'text-ss-warning'}`} data-testid="own-strategy-account">
-              {accountBySymbol || accountInputs.analysisAccountId
-                ? <><IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0" />Cuenta de la sesión: {accountInputs.portfolioReader.label} (solo lectura al buscar).</>
-                : <><IconAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />{accountInputs.portfolioReader.status === 'NO_READER'
-                  ? `La cuenta de tu sesión (${accountInputs.portfolioReader.label}) no tiene lector de cartera: Estrategia propia quedará «sin datos» por efectivo y acciones.`
-                  : accountInputs.portfolioReader.status === 'AMBIGUOUS'
-                    ? 'La sesión no identifica cuál de tus cuentas usar: elígela en «Editar»; mientras tanto Estrategia propia quedará «sin datos».'
-                    : 'Sin cuenta de la sesión con lector (Alpaca PAPER): Estrategia propia quedará «sin datos».'}</>}
-            </p>
-            <p className="flex items-start gap-1.5 text-ss-muted"><IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              {filters.strategy === 'CASH_SECURED_PUT'
-                ? 'Se comprueba al buscar: efectivo verificado por el broker de tu sesión y un contrato de opción operable. Si faltan, el resultado será «sin datos», no una aprobación.'
-                : 'Se comprueba al buscar: acciones libres y costo promedio de la cuenta de tu sesión, y un contrato de opción operable. Si faltan, el resultado será «sin datos», no una aprobación.'}
-            </p>
-          </div>
-        </details>
       </section>
 
       {/* Paso 2 · Buscar (acción principal) y estado (M1UX-03) */}
@@ -543,6 +524,8 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
                       <td className="w-28 px-2 py-2" data-testid={`stage-${o.symbol}`}><StageBadges row={row} chain={chainStates[o.symbol]} /></td>
                       <td className="px-2 py-2">
                         <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); analyze(o); }} aria-label={`Analizar ${o.symbol} en Modo 2`}>Analizar</Button>
+                        {prepare && <Button size="sm" variant="outline" disabled={!prepareParams(o)} title={prepareParams(o) ? undefined : 'Sin contrato vigente con prima de la cadena: no se puede preparar una orden.'}
+                          onClick={(e) => { e.stopPropagation(); prepare(o); }} aria-label={`Preparar orden de ${o.symbol}`}>Preparar orden</Button>}
                       </td>
                     </tr>
                   );
@@ -558,7 +541,7 @@ export const OpportunityScreenerMode1: React.FC<OpportunityScreenerMode1Props> =
         ) : (
           <ol className="min-w-0 space-y-3" data-testid="opportunity-cards" aria-label="Oportunidades">
             {visible.map((row, index) => (
-              <OpportunityCard key={row.opportunity.id} row={row} rank={index + 1} chain={chainStates[row.opportunity.symbol]} onAnalyze={analyze} />
+              <OpportunityCard key={row.opportunity.id} row={row} rank={index + 1} chain={chainStates[row.opportunity.symbol]} onAnalyze={analyze} {...(prepare ? { onPrepare: prepare, canPrepare: (o: Opportunity) => Boolean(prepareParams(o)) } : {})} />
             ))}
             {visible.length === 0 && (
               <li className="rounded-lg border border-ss-border bg-ss-panel px-3 py-8 text-center text-xs text-ss-muted" data-testid="empty-table">
@@ -658,7 +641,7 @@ const StageBadges: React.FC<{ row: RankedRow; chain?: ChainStateView }> = ({ row
 );
 
 /** Tarjeta móvil: métricas clave visibles; el resto, con procedencia, en un detalle accesible (sin depender de `title`). */
-const OpportunityCard: React.FC<{ row: RankedRow; rank: number; chain?: ChainStateView; onAnalyze: (o: Opportunity) => void }> = ({ row, rank, chain, onAnalyze }) => {
+const OpportunityCard: React.FC<{ row: RankedRow; rank: number; chain?: ChainStateView; onAnalyze: (o: Opportunity) => void; onPrepare?: (o: Opportunity) => void; canPrepare?: (o: Opportunity) => boolean }> = ({ row, rank, chain, onAnalyze, onPrepare, canPrepare }) => {
   const { opportunity: o, summary } = row;
   const metric = (label: string, value: string) => (
     <div className="min-w-0"><dt className="text-[10px] uppercase tracking-wide text-ss-subtle">{label}</dt><dd className="font-semibold tabular-nums text-ss-text">{value}</dd></div>
@@ -702,6 +685,7 @@ const OpportunityCard: React.FC<{ row: RankedRow; rank: number; chain?: ChainSta
         </dl>
       </details>
       <Button size="sm" variant="primary" className="mt-3 w-full justify-center" onClick={() => onAnalyze(o)} aria-label={`Analizar ${o.symbol} en Modo 2`}>Analizar</Button>
+      {onPrepare && <Button size="sm" variant="outline" className="mt-2 w-full justify-center" disabled={!canPrepare?.(o)} onClick={() => onPrepare(o)} aria-label={`Preparar orden de ${o.symbol}`}>Preparar orden</Button>}
     </li>
   );
 };

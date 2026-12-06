@@ -154,7 +154,9 @@ def trade_payload(trade):
             "auxPrice": order.auxPrice if order.auxPrice not in (None, 0) else None,
             "status": status.status, "filled": status.filled, "remaining": status.remaining,
             "avgFillPrice": status.avgFillPrice if status.avgFillPrice not in (None, 0) else None,
-            **contract_fields(contract)}
+            **contract_fields(contract),
+            "multiplier": getattr(contract, "multiplier", "") or "",
+            "currency": getattr(contract, "currency", "") or ""}
 
 
 def execute(action, params, ib):
@@ -177,7 +179,9 @@ def execute(action, params, ib):
             raise WorkerFailure("UPSTREAM_UNEXPECTED_RESPONSE")
         return {"items": [{"position": item.position, "averageCost": item.averageCost,
                             "marketPrice": item.marketPrice, "marketValue": item.marketValue,
-                            "unrealizedPNL": item.unrealizedPNL, **contract_fields(item.contract)}
+                            "unrealizedPNL": item.unrealizedPNL, **contract_fields(item.contract),
+                            "multiplier": getattr(item.contract, "multiplier", "") or "",
+                            "currency": getattr(item.contract, "currency", "") or ""}
                            for item in portfolio if item.account == account_id]}
     if action in ("orders", "order"):
         ib.reqAllOpenOrders()

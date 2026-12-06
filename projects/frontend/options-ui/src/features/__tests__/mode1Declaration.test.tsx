@@ -68,16 +68,19 @@ describe('Modo 1: Estrategia propia sin activación (rev. 5)', () => {
     expect(screen.queryByLabelText('Incluir AAPL en Estrategia propia')).toBeNull();
     expect(screen.queryByTestId('own-scope-count')).toBeNull();
     expect(screen.queryByRole('button', { name: /Activar Estrategia propia/ })).toBeNull();
-    expect(screen.getByTestId('own-auto-scope').textContent).toContain('Evalúa cada oportunidad con su símbolo y su contrato');
-    expect(screen.getByTestId('own-ep10-pending').textContent).toContain('es una condición de la orden');
-    expect(screen.getByTestId('own-analysis-only').textContent).toContain('no crea ni envía órdenes');
+    // La tarjeta explicativa «Estrategia propia · Opcional» ya no existe; el core sigue en el selector.
+    expect(screen.queryByTestId('own-strategy-panel')).toBeNull();
+    expect(screen.queryByTestId('own-auto-scope')).toBeNull();
+    expect(screen.queryByTestId('own-ep10-pending')).toBeNull();
+    expect(screen.queryByTestId('own-analysis-only')).toBeNull();
+    expect(screen.queryByText('Estrategia propia · Opcional')).toBeNull();
+    expect(ownBox()).toBeTruthy();
   });
   it('sin incluirla: Estrategia propia no participa y no se lee la cuenta', async () => {
     const provider = await mount();
     expect(ownBox().checked).toBe(true); // rev. 9: inicia seleccionada; aquí la persona la desmarca
     includeOwn();
     expect(ownBox().checked).toBe(false);
-    expect(screen.getByTestId('own-strategy-off').textContent).toBe('Estrategia propia no participará en esta búsqueda.');
     await scan();
     expect(ownAsked(provider)).toBe(false);
     expect(readEvidence).not.toHaveBeenCalled();
@@ -106,25 +109,21 @@ describe('Modo 1: Estrategia propia sin activación (rev. 5)', () => {
     expect(ownBox().checked).toBe(true);
     fireEvent.change(screen.getByLabelText('Estrategia'), { target: { value: 'COVERED_CALL' } });
     expect(ownBox().checked).toBe(true);
-    expect(screen.getByTestId('own-cc-trend-auto').textContent).toContain('Tendencia CC automática'); // [D1-05] rev. 7
     fireEvent.change(screen.getByLabelText('Estrategia'), { target: { value: 'CASH_SECURED_PUT' } });
     expect(ownBox().checked).toBe(true);
   });
 });
 
-describe('Modo 1: barra de supuestos (RSC-UI-01)', () => {
-  it('abrir y cerrar la edición no invalida el escaneo, no evalúa cores ni lee la cuenta', async () => {
+describe('Modo 1: sin tarjeta de supuestos', () => {
+  it('no hay tarjeta, botón Editar, campo ni desplegable; el escaneo usa los valores internos (1 contrato, $0.00)', async () => {
     const provider = await mount();
     await scan();
-    const evaluations = provider.evaluate.mock.calls.length;
-    const reads = readEvidence.mock.calls.length;
-    const edit = screen.getByRole('button', { name: 'Editar' });
-    fireEvent.click(edit);
-    fireEvent.keyDown(screen.getByLabelText('Contratos de análisis'), { key: 'Escape' });
-    fireEvent.click(screen.getByText('De dónde salen estos datos'));
+    expect(screen.queryByLabelText('Supuestos del análisis')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    expect(screen.queryByLabelText('Contratos de análisis')).toBeNull();
+    expect(screen.queryByText('De dónde salen estos datos')).toBeNull();
     expect(screen.getByTestId('scan-status').textContent).toContain('COMPLETE');
-    expect(provider.evaluate.mock.calls.length).toBe(evaluations);
-    expect(readEvidence.mock.calls.length).toBe(reads);
+    expect(provider.evaluate.mock.calls.some(([r]) => r.assumptions?.contractQuantity === 1 && r.assumptions?.totalFees === 0)).toBe(true);
   });
   it('permite alternar entre los universos predefinidos (Líquido, Defensivo y Tech)', async () => {
     await mount();
@@ -148,7 +147,7 @@ describe('Modo 1: Estrategia propia opcional en Covered Call', () => {
     fireEvent.change(screen.getByLabelText('Estrategia'), { target: { value: 'COVERED_CALL' } });
     expect(ownBox().checked).toBe(true);
     expect(screen.queryByLabelText('Tendencia CC manual')).toBeNull(); // [D1-05] automática
-    expect(screen.getByTestId('own-strategy-panel').textContent).toContain('acciones libres y costo promedio');
+    expect(screen.queryByTestId('own-strategy-panel')).toBeNull();
     await scan();
     expect(ownAsked(provider)).toBe(true);
     const req = provider.evaluate.mock.calls.map(([r]) => r).filter((r) => !r.only || r.only.includes('ESTRATEGIA_PROPIA')).at(-1)!;

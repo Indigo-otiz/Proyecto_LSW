@@ -7,6 +7,56 @@ import { IconClose } from '../../components/icons';
 import type { OptionQuote } from '../../types';
 import type { OrderPreviewParams } from '../screener/OrderPreviewModal';
 
+/** Vista del preflight de solo lectura que devuelve el servidor en `/confirm` (D1: [BRK-07/08/10], [ORD-UI-02]). */
+export interface PreflightView {
+  passed: boolean;
+  code?: string;
+  message: string;
+  checks?: Array<{ id: string; ok: boolean; detail: string }>;
+  capacity?: { kind: 'CASH' | 'SHARES'; required: number; verified: number | null; unit: 'USD_CENTS' | 'SHARES'; source: string; observedAt: string };
+  optionsLevel?: { required: number | null; reported: number | null; field: string };
+  /** Horario informado por el broker en la confirmación (informativo). */
+  market?: { isOpen: boolean; nextOpen: string | null; nextClose: string | null; observedAt: string; source: string };
+  observedAt?: string;
+}
+
+/** Resultado de la transmisión tal como lo informa el servidor/broker. «NOT_SENT» = la solicitud nunca salió de SIXSEVEN. */
+export interface SubmitResultView {
+  kind: 'RECEIVED' | 'REJECTED' | 'NOT_SENT' | 'UNCONFIRMED';
+  intentId: string;
+  occSymbol: string;
+  at: string;
+  brokerOrderId?: string | undefined;
+  rawStatus?: string | undefined;
+  reasonCode?: string | undefined;
+  detail?: string | undefined;
+  market?: PreflightView['market'] | undefined;
+}
+
+/** Estados de Alpaca de una orden recibida que aún no se ha ejecutado (en cola o pendiente de apertura). */
+const QUEUED_BROKER_STATUSES = new Set(['new', 'accepted', 'pending_new', 'accepted_for_bidding', 'held']);
+
+/** [ORD-UI-05] Texto de la causa informada por el servidor; nunca ofrece habilitar la transmisión. */
+export function causeText(code?: string): string {
+  switch (code) {
+    case 'TRANSMISSION_DISABLED': return 'Transmisión no disponible: la compuerta P-1 del servidor está cerrada. La orden queda preparada y no se envía.';
+    case 'BROKER_NOT_ENABLED_FOR_OPTIONS': return 'Transmisión no disponible: solo CC/CSP en Alpaca PAPER están habilitadas en este servidor; este broker no lo está. La orden queda preparada y no se envía.';
+    case 'CAPACITY_NOT_VERIFIABLE': return 'Capacidad no verificable con el broker (órdenes abiertas, posiciones no normalizadas o broker sin lectura).';
+    case 'INSUFFICIENT_VERIFIED_CASH': return 'Efectivo verificado insuficiente para el colateral de la CSP.';
+    case 'SHARES_NOT_VERIFIED': return 'Acciones libres no verificadas por el broker (no se usan las acciones totales).';
+    case 'INSUFFICIENT_VERIFIED_SHARES': return 'Acciones libres verificadas insuficientes para el Covered Call.';
+    case 'OPTIONS_LEVEL_NOT_VERIFIED': return 'Nivel de opciones de la cuenta no verificado para esta estrategia.';
+    case 'CONTRACT_NOT_TRADABLE': return 'El contrato no es operable según el broker.';
+    case 'INVALID_OPTION_CONTRACT': return 'Contrato de opción inválido o incoherente con la orden.';
+    case 'OPTION_CONTRACT_EXPIRED': return 'El contrato está vencido.';
+    case 'LIMIT_PRICE_REQUIRED': return 'Falta un precio límite positivo.';
+    case 'CONFIRMATION_REQUIRED': return 'La confirmación caducó o no corresponde a esta orden: vuelva a revisarla.';
+    default: return '';
+  }
+}
+
+const money = (v: number) => (Number.isFinite(v) ? `$${v.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD` : '—');
+
 export interface BrokerTradingHubProps {
   initialOption?: OptionQuote | null;
   initialSpot?: number;
@@ -18,7 +68,7 @@ export interface BrokerTradingHubProps {
 
 export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
   initialOption,
-  initialSpot = 224.23,
+  initialSpot,
   initialStrategy = 'CASH_SECURED_PUT',
   orderParams,
   onOrderSubmitted,
@@ -44,24 +94,21 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
   const [symbol, setSymbol] = useState(
     orderParams?.underlyingSymbol || initialOption?.underlying || selectedSymbol || 'AAPL'
   );
-  const [spotPrice, setSpotPrice] = useState(initialSpot);
-  const [strikePrice, setStrikePrice] = useState(
-    orderParams?.strikePriceUSD || initialOption?.strike || 210.0
-  );
-  const [expirationDate, setExpirationDate] = useState(
-    orderParams?.expirationDate || initialOption?.expiration || new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10)
-  );
+  // [ORD-UI-04] (v2-ordenes-paper-desde-modos D1): ni spot, ni strike, ni vencimiento, ni precio límite por omisión.
+  // Proceden de la oportunidad/contrato elegido en un modo o de una cotización real; si no, quedan vacíos (NaN / '')
+  // y la persona debe indicarlos.
+  const [spotPrice, setSpotPrice] = useState<number>(typeof initialSpot === 'number' && initialSpot > 0 ? initialSpot : Number.NaN);
+  const [strikePrice, setStrikePrice] = useState<number>(orderParams?.strikePriceUSD ?? initialOption?.strike ?? Number.NaN);
+  const [expirationDate, setExpirationDate] = useState(orderParams?.expirationDate ?? initialOption?.expiration ?? '');
   const [contracts, setContracts] = useState(orderParams?.contractsCount || 1);
-  const [limitPrice, setLimitPrice] = useState(
-    orderParams?.limitPriceUSD || initialOption?.mid || 3.50
-  );
+  const [limitPrice, setLimitPrice] = useState<number>(orderParams?.limitPriceUSD ?? initialOption?.mid ?? Number.NaN);
 
   // Stock fields
   const [stockSymbol, setStockSymbol] = useState(symbol);
   const [stockSide, setStockSide] = useState<'BUY' | 'SELL'>('BUY');
   const [stockQuantity, setStockQuantity] = useState(100);
   const [stockOrderType, setStockOrderType] = useState<'LIMIT' | 'MARKET'>('LIMIT');
-  const [stockLimitPrice, setStockLimitPrice] = useState(spotPrice);
+  const [stockLimitPrice, setStockLimitPrice] = useState<number>(Number.NaN);
 
   // Two-step execution state
   const [step, setStep] = useState<'review' | 'confirm'>('review');
@@ -72,10 +119,29 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
     occSymbol: string;
     collateralUSD: number;
     premiumUSD: number;
+    /** [ORD-UI-02] Caducidad del token de confirmación (epoch ms) y preflight de solo lectura del servidor. */
+    expiresAt: number;
+    preflight?: PreflightView | null;
+    /** [ORD-UI-06] Obligación de asignación de la orden de opción (CSP: comprar; CC: entregar), a aceptar antes de transmitir. */
+    assignment?: { strategy: 'CASH_SECURED_PUT' | 'COVERED_CALL'; symbol: string; shares: number; strikeUSD: number; collateralUSD: number } | null;
   } | null>(null);
+  // [ORD-UI-06] Aceptación explícita de la obligación, propia de cada intención preparada (nunca se hereda ni se persiste).
+  const [assignmentAccepted, setAssignmentAccepted] = useState(false);
+  useEffect(() => { setAssignmentAccepted(false); }, [prepared?.intentId]);
+  const [preflightFailure, setPreflightFailure] = useState<PreflightView | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (!prepared) return;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [prepared]);
+  const secondsLeft = prepared ? Math.max(0, Math.ceil((prepared.expiresAt - nowMs) / 1000)) : 0;
+  const tokenExpired = Boolean(prepared) && secondsLeft <= 0;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [submitResult, setSubmitResult] = useState<SubmitResultView | null>(null);
+  const [statusCheck, setStatusCheck] = useState<{ busy: boolean; text: string | null; error: boolean }>({ busy: false, text: null, error: false });
   const [accountChoice, setAccountChoice] = useState('');
   const [ibkrChannel, setIbkrChannel] = useState<'' | 'TWS' | 'GATEWAY'>('');
 
@@ -121,7 +187,7 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
   const breakEven = strategyType === 'CASH_SECURED_PUT'
     ? strikePrice - limitPrice
     : spotPrice - limitPrice;
-  const marginOfSafety = spotPrice > 0
+  const marginOfSafety = spotPrice > 0 && Number.isFinite(breakEven)
     ? ((spotPrice - breakEven) / spotPrice) * 100
     : 0;
   const roc = requiredCollateral > 0 ? (totalPremium / requiredCollateral) * 100 : 0;
@@ -146,6 +212,12 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
       return;
     }
 
+    // La verificación de saldo (solo lectura) es de la cuenta de la orden, no de la activa en Cartera: se refresca antes de crear la intención.
+    // IBKR exige el canal elegido; sin él no se verifica aquí (la orden de opción ya pide el canal).
+    if (typeof api.verifyBrokerAccount === 'function' && (cleanBroker !== 'IBKR' || ibkrChannel)) {
+      try { await api.verifyBrokerAccount(activeAccount.id, cleanBroker === 'IBKR' ? (ibkrChannel || undefined) : undefined); } catch { /* el servidor informará la causa al crear la intención */ }
+    }
+
     if (tradingType === 'STOCK') {
       if (!stockSymbol.trim()) {
         setErrorMsg('Introduzca el símbolo de la acción a operar.');
@@ -155,7 +227,7 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
         setErrorMsg('La cantidad de acciones debe ser mayor a 0.');
         return;
       }
-      if (stockLimitPrice <= 0) {
+      if (!(stockLimitPrice > 0)) {
         setErrorMsg('Introduzca un precio límite válido y positivo para la orden de acciones.');
         return;
       }
@@ -206,12 +278,13 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
         const confirmation = await api.confirmOrderIntent(created.data.id);
         setIsSubmitting(false);
 
-        if (!confirmation.success || !confirmation.data) {
-          setErrorMsg(confirmation.error || 'No se pudo obtener el token de confirmación.');
+        if (!confirmation.success || !confirmation.data?.confirmationToken) {
+          setErrorMsg(`${causeText(confirmation.code)} ${confirmation.error ?? ''}`.trim() || 'No se pudo obtener el token de confirmación.');
           return;
         }
 
         setPrepared({
+          expiresAt: Date.now() + (Number(confirmation.data.expiresInSeconds) || 300) * 1000,
           intentId: created.data.id,
           token: confirmation.data.confirmationToken,
           clientOrderId,
@@ -227,9 +300,20 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
       return;
     }
 
+    if (!(strikePrice > 0) || !expirationDate) {
+      setErrorMsg('Elija el contrato: strike y vencimiento son obligatorios.');
+      return;
+    }
+    if (!(limitPrice > 0)) {
+      setErrorMsg('Indique un precio límite de prima positivo: la orden de opción es LIMIT y no se completa con un valor por omisión.');
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMsg(null);
     setSuccessMsg(null);
+    setSubmitResult(null);
+    setPreflightFailure(null);
 
     const key = JSON.stringify([
       activeAccount.id,
@@ -273,8 +357,11 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
       const confirmation = await api.confirmOrderIntent(created.data.id);
       setIsSubmitting(false);
 
-      if (!confirmation.success || !confirmation.data) {
-        setErrorMsg(confirmation.error || 'No se pudo obtener el token de confirmación.');
+      if (!confirmation.success || !confirmation.data?.confirmationToken) {
+        // [BRK-07/08/10] El preflight de solo lectura no aprobó la orden: se muestra la causa concreta, sin token.
+        const failed = (confirmation.data as { preflight?: PreflightView } | undefined)?.preflight ?? null;
+        setPreflightFailure(failed);
+        setErrorMsg(`${causeText(confirmation.code)}${confirmation.error ? ` ${confirmation.error}` : ''}`.trim() || 'No se pudo obtener el token de confirmación.');
         return;
       }
 
@@ -285,6 +372,12 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
         occSymbol,
         collateralUSD: requiredCollateral,
         premiumUSD: totalPremium,
+        expiresAt: Date.now() + (Number(confirmation.data.expiresInSeconds) || 300) * 1000,
+        preflight: (confirmation.data as { preflight?: PreflightView }).preflight ?? null,
+        assignment: {
+          strategy: strategyType === 'COVERED_CALL' ? 'COVERED_CALL' : 'CASH_SECURED_PUT',
+          symbol: symbol.toUpperCase().trim(), shares: contracts * 100, strikeUSD: strikePrice, collateralUSD: requiredCollateral,
+        },
       });
       setStep('confirm');
     } catch (err) {
@@ -297,6 +390,16 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
   const handleTransmitOrder = async () => {
     if (!prepared) {
       setErrorMsg('No hay una orden preparada para transmitir.');
+      return;
+    }
+
+    if (tokenExpired) {
+      setErrorMsg('La confirmación caducó: vuelva a revisar la orden para obtener una nueva antes de transmitir.');
+      return;
+    }
+
+    if (prepared.assignment && !assignmentAccepted) {
+      setErrorMsg('Acepte la obligación de asignación de la orden antes de transmitir.');
       return;
     }
 
@@ -322,42 +425,78 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
         const subStatus = data?.submission?.status || data?.intent?.status;
         const brokerOrderId = data?.submission?.brokerOrderId || data?.intent?.brokerOrderId;
         const errorReason = data?.submission?.errorMessage || data?.submission?.reasonCode || data?.intent?.lastErrorMessage;
+        const reasonCode = typeof data?.submission?.reasonCode === 'string' ? data.submission.reasonCode as string : undefined;
+        const rawStatus = typeof data?.submission?.rawStatus === 'string' ? data.submission.rawStatus as string : undefined;
+        // «No salió»: el resultado es local (sin respuesta del broker) o el código lo declara; nunca se presenta como orden enviada.
+        const notSent = data?.submission?.provenance === 'LOCAL' || Boolean(reasonCode?.startsWith('NOT_SENT'));
+        const result = (kind: SubmitResultView['kind']): SubmitResultView => ({
+          kind, intentId: prepared.intentId, occSymbol: prepared.occSymbol, at: new Date().toISOString(),
+          brokerOrderId: brokerOrderId ? String(brokerOrderId) : undefined, rawStatus, reasonCode,
+          detail: errorReason ? String(errorReason) : undefined, market: prepared.preflight?.market,
+        });
+        setStatusCheck({ busy: false, text: null, error: false });
 
         if (subStatus === 'ACCEPTED') {
-          setSuccessMsg(`¡Orden transmitida y aceptada por el broker ${cleanBroker}! ID: ${brokerOrderId || 'N/A'}`);
+          setSuccessMsg(`Orden recibida por el broker ${cleanBroker}. ID: ${brokerOrderId || 'N/A'}${rawStatus ? ` · estado informado por el broker: ${rawStatus}` : ''}`);
+          setSubmitResult(result('RECEIVED'));
           idRef.current = null;
           setPrepared(null);
           setStep('review');
           await refreshState();
           if (onOrderSubmitted) onOrderSubmitted();
+        } else if (subStatus === 'REJECTED' && notSent) {
+          setErrorMsg(`La orden NO salió de SIXSEVEN${reasonCode ? ` [${reasonCode}]` : ''}: ${errorReason || 'envío bloqueado o broker inalcanzable'}. No hay ninguna orden en el broker.`);
+          setSubmitResult(result('NOT_SENT'));
+          idRef.current = null;
+          setPrepared(null);
+          setStep('review');
+          await refreshState();
         } else if (subStatus === 'REJECTED') {
-          setErrorMsg(`Orden rechazada por el broker ${cleanBroker}: ${errorReason || 'Preflight o validación rechazada por el broker'}.`);
+          setErrorMsg(`Orden rechazada por el broker ${cleanBroker}${reasonCode ? ` [${reasonCode}${rawStatus ? ` · HTTP ${rawStatus}` : ''}]` : ''}: ${errorReason || 'Preflight o validación rechazada por el broker'}.`);
+          setSubmitResult(result('REJECTED'));
           idRef.current = null;
           setPrepared(null);
           setStep('review');
           await refreshState();
         } else if (subStatus === 'UNKNOWN') {
           setErrorMsg(`Estado incierto en el broker ${cleanBroker}: ${errorReason || 'Tiempo de espera agotado o error de comunicación'}. Verifique la orden antes de reintentar.`);
+          setSubmitResult(result('UNCONFIRMED'));
           idRef.current = null;
           setPrepared(null);
           setStep('review');
         } else {
           setErrorMsg(`Respuesta no concluyente del broker (${subStatus || 'desconocido'}): ${errorReason || 'Verifique el estado de la cuenta'}`);
+          setSubmitResult(result('UNCONFIRMED'));
           idRef.current = null;
           setPrepared(null);
           setStep('review');
         }
       } else {
-        setErrorMsg(
-          res.code === 'TRANSMISSION_DISABLED'
-            ? 'La transmisión de órdenes está deshabilitada en este entorno (modo simulación).'
-            : res.error || 'Error reportado por el broker al transmitir.'
-        );
+        // [ORD-UI-05] Causa informada por el servidor; la intención queda preparada sin enviar y no hay controles para
+        // habilitar la transmisión desde aquí.
+        setErrorMsg(`${causeText(res.code)}${res.error ? ` ${res.error}` : ''}`.trim() || 'Error reportado por el broker al transmitir.');
       }
     } catch (err) {
       setIsSubmitting(false);
       setErrorMsg(err instanceof Error ? err.message : 'Error de comunicación al transmitir orden.');
     }
+  };
+
+  /** Consulta el estado REAL de la orden en el broker (lectura); no envía ni cancela nada. */
+  const handleCheckStatus = async () => {
+    if (!submitResult) return;
+    setStatusCheck({ busy: true, text: null, error: false });
+    const res = await api.reconcileOrderIntent(submitResult.intentId);
+    if (!res.success) {
+      setStatusCheck({ busy: false, error: true, text: `${causeText(res.code)} ${res.error ?? 'No se pudo consultar el estado en el broker.'}`.trim() });
+      return;
+    }
+    const rec = (res.data as any)?.reconciliation ?? {};
+    const parts = [`Estado en ${cleanBroker}: ${rec.rawStatus ?? rec.status ?? 'desconocido'}`];
+    if (rec.status && rec.rawStatus && String(rec.status) !== String(rec.rawStatus)) parts.push(`(normalizado: ${rec.status})`);
+    if (Number(rec.filledQuantity) > 0) parts.push(`· ejecutadas ${rec.filledQuantity}`);
+    if (rec.errorMessage) parts.push(`· ${rec.errorMessage}`);
+    setStatusCheck({ busy: false, error: false, text: `${parts.join(' ')} · consultado ${new Date().toISOString()}` });
   };
 
   const handleCancelPreparation = () => {
@@ -396,10 +535,13 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
               Cuenta:{' '}
               {selectableAccounts.length > 1 ? (
                 <select
+                  aria-label="Cuenta de la orden"
                   value={accountChoice || activeAccount?.id || ''}
                   onChange={(e) => setAccountChoice(e.target.value)}
                   className="bg-ss-bg border border-ss-border text-ss-text rounded px-1.5 py-0.5 text-xs"
                 >
+                  {/* [ORD-UI-01-B] Con varias cuentas del broker de la sesión, la cuenta se elige de forma explícita. */}
+                  {!activeAccount && <option value="" disabled>Elija una cuenta…</option>}
                   {selectableAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.accountNumber} ({a.totalCashUSD ? `$${a.totalCashUSD.toLocaleString('en-US')}` : 'Sin saldo'})
@@ -535,8 +677,9 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
                   type="number"
                   step="0.01"
                   prefix="$"
-                  value={spotPrice}
-                  onChange={(e) => setSpotPrice(parseFloat(e.target.value) || 0)}
+                  value={Number.isFinite(spotPrice) ? spotPrice : ''}
+                  placeholder="Sin cotización"
+                  onChange={(e) => setSpotPrice(e.target.value === '' ? Number.NaN : parseFloat(e.target.value))}
                 />
               </div>
 
@@ -546,8 +689,8 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
                   type="number"
                   step="0.5"
                   prefix="$"
-                  value={strikePrice}
-                  onChange={(e) => setStrikePrice(parseFloat(e.target.value) || 0)}
+                  value={Number.isFinite(strikePrice) ? strikePrice : ''}
+                  onChange={(e) => setStrikePrice(e.target.value === '' ? Number.NaN : parseFloat(e.target.value))}
                 />
                 <Field
                   label="Vencimiento"
@@ -571,8 +714,9 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
                   type="number"
                   step="0.05"
                   prefix="$"
-                  value={limitPrice}
-                  onChange={(e) => setLimitPrice(parseFloat(e.target.value) || 0)}
+                  value={Number.isFinite(limitPrice) ? limitPrice : ''}
+                  placeholder="Indíquelo"
+                  onChange={(e) => setLimitPrice(e.target.value === '' ? Number.NaN : parseFloat(e.target.value))}
                 />
                 <div className="flex flex-col justify-end text-xs tabular-nums text-ss-subtle pb-2">
                   <span>DTE Estimado: <strong className="text-ss-text">{dte} días</strong></span>
@@ -638,8 +782,9 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
                   type="number"
                   step="0.01"
                   prefix="$"
-                  value={stockLimitPrice}
-                  onChange={(e) => setStockLimitPrice(parseFloat(e.target.value) || 0)}
+                  value={Number.isFinite(stockLimitPrice) ? stockLimitPrice : ''}
+                  placeholder="Indíquelo"
+                  onChange={(e) => setStockLimitPrice(e.target.value === '' ? Number.NaN : parseFloat(e.target.value))}
                 />
               </div>
             </div>
@@ -693,6 +838,97 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
             </div>
           )}
 
+          {submitResult && (
+            <div className="p-3 rounded border border-ss-border bg-ss-bg text-xs space-y-1.5" data-testid="order-result">
+              <p className="font-semibold text-ss-text">
+                {submitResult.kind === 'RECEIVED' ? `Orden recibida por ${cleanBroker}`
+                  : submitResult.kind === 'REJECTED' ? `Orden rechazada por ${cleanBroker}`
+                    : submitResult.kind === 'NOT_SENT' ? 'Envío bloqueado: la solicitud no salió de SIXSEVEN'
+                      : 'Resultado no confirmado por el broker'}
+              </p>
+              <p>Contrato: <strong>{submitResult.occSymbol}</strong></p>
+              {submitResult.brokerOrderId && <p data-testid="order-result-id">ID del broker: <strong className="[overflow-wrap:anywhere]">{submitResult.brokerOrderId}</strong></p>}
+              {submitResult.rawStatus && submitResult.kind === 'RECEIVED' && <p>Estado informado por el broker: <strong>{submitResult.rawStatus}</strong></p>}
+              {submitResult.reasonCode && <p>Código: <strong>{submitResult.reasonCode}</strong></p>}
+              {submitResult.kind === 'RECEIVED' && submitResult.market && !submitResult.market.isOpen
+                && QUEUED_BROKER_STATUSES.has(String(submitResult.rawStatus ?? '').toLowerCase()) && (
+                <p className="text-ss-warning" data-testid="order-result-pending-schedule">
+                  Pendiente por horario: el broker la mantiene sin ejecutar (estado «{submitResult.rawStatus}») y el mercado estaba cerrado
+                  {submitResult.market.nextOpen ? `; próxima apertura ${submitResult.market.nextOpen}` : ''} (reloj del broker, {submitResult.market.observedAt}).
+                </p>
+              )}
+              {(submitResult.kind === 'RECEIVED' || submitResult.kind === 'UNCONFIRMED') && (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Button variant="secondary" size="sm" onClick={handleCheckStatus} isLoading={statusCheck.busy}>Consultar estado en {cleanBroker}</Button>
+                  {statusCheck.text && <span role="status" data-testid="order-result-status" className={statusCheck.error ? 'text-ss-warning' : 'text-ss-text'}>{statusCheck.text}</span>}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* [ORD-UI-02] Preflight de solo lectura del servidor: capacidad con fuente y fecha, nivel y contrato. */}
+          {preflightFailure && !prepared && (
+            <div className="p-3 rounded border border-ss-warning/40 bg-ss-warning/10 text-xs space-y-1" data-testid="order-preflight-failure">
+              <p className="font-semibold text-ss-text">Preflight no superado: {preflightFailure.message}</p>
+              <ul className="space-y-0.5">
+                {(preflightFailure.checks ?? []).map((c) => (
+                  <li key={c.id} className={c.ok ? 'text-ss-muted' : 'text-ss-warning'}>{c.ok ? 'Cumple:' : 'No cumple:'} {c.detail}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {prepared && step === 'confirm' && (
+            <div className="p-3 rounded border border-ss-border bg-ss-bg text-xs space-y-1.5" data-testid="order-confirmation-summary">
+              <p className="font-semibold text-ss-text">Resumen para confirmar</p>
+              <p>Cuenta: {activeAccount ? `${activeAccount.broker} · PAPER · …${String(activeAccount.accountNumber ?? '').slice(-4)}` : '—'}</p>
+              {tradingType === 'STOCK' ? (
+                <>
+                  <p>Instrumento: <strong>{prepared.occSymbol}</strong> · acción (spot) · {stockQuantity} {stockQuantity === 1 ? 'acción' : 'acciones'}</p>
+                  <p>Acción: <strong>{stockSide === 'BUY' ? 'BUY' : 'SELL'}</strong> ({stockSide === 'BUY' ? 'comprar' : 'vender'}) · orden LIMIT</p>
+                  <p>Precio límite: {Number.isFinite(stockLimitPrice) ? `$${stockLimitPrice.toFixed(2)}` : '—'} por acción · {stockSide === 'BUY' ? 'costo estimado' : 'importe estimado'} {money(stockSide === 'BUY' ? prepared.collateralUSD : prepared.premiumUSD)}</p>
+                </>
+              ) : (
+                <>
+                  <p>Contrato: <strong>{prepared.occSymbol}</strong> · {strategyType === 'CASH_SECURED_PUT' ? 'Cash-Secured Put' : 'Covered Call'} · {contracts} × 100</p>
+                  <p>Acción: <strong>SELL_TO_OPEN</strong> (vender para abrir) · orden LIMIT · vigencia del día</p>
+                  <p>Precio límite: {Number.isFinite(limitPrice) ? `$${limitPrice.toFixed(2)}` : '—'} por acción · prima estimada {money(prepared.premiumUSD)}</p>
+                </>
+              )}
+              {prepared.preflight?.capacity && (
+                <p data-testid="order-preflight-capacity">
+                  {prepared.preflight.capacity.kind === 'CASH'
+                    ? `Colateral requerido $${(prepared.preflight.capacity.required / 100).toFixed(2)} · efectivo verificado $${((prepared.preflight.capacity.verified ?? 0) / 100).toFixed(2)}`
+                    : `Acciones requeridas ${prepared.preflight.capacity.required} · libres verificadas ${prepared.preflight.capacity.verified ?? '—'}`}
+                  {` (fuente ${prepared.preflight.capacity.source}, ${prepared.preflight.capacity.observedAt})`}
+                </p>
+              )}
+              {prepared.preflight?.optionsLevel && (
+                <p>Nivel de opciones: {prepared.preflight.optionsLevel.reported ?? '—'} (mínimo {prepared.preflight.optionsLevel.required ?? '—'})</p>
+              )}
+              {prepared.preflight?.market && (
+                <p data-testid="order-market-clock" className={prepared.preflight.market.isOpen ? 'text-ss-muted' : 'text-ss-warning'}>
+                  {prepared.preflight.market.isOpen ? 'Mercado abierto' : 'Mercado cerrado'} según el broker
+                  {!prepared.preflight.market.isOpen && prepared.preflight.market.nextOpen ? ` · próxima apertura ${prepared.preflight.market.nextOpen}` : ''}
+                  {` (${prepared.preflight.market.observedAt}). Que el broker reciba la orden no implica que se ejecute.`}
+                </p>
+              )}
+              <p data-testid="order-token-expiry" className={tokenExpired ? 'text-ss-warning' : 'text-ss-muted'}>
+                {tokenExpired ? 'La confirmación caducó: vuelva a revisar la orden.' : `Confirmación válida durante ${secondsLeft} s.`}
+              </p>
+              {prepared.assignment && (
+                <label className="flex items-start gap-2 pt-1 text-ss-text" data-testid="order-assignment-acceptance">
+                  <input type="checkbox" className="mt-0.5" checked={assignmentAccepted} disabled={tokenExpired}
+                    aria-label="Acepto la obligación de asignación" onChange={(e) => setAssignmentAccepted(e.target.checked)} />
+                  <span className="[overflow-wrap:anywhere]">
+                    {prepared.assignment.strategy === 'CASH_SECURED_PUT'
+                      ? `Acepto que, si se asigna el Put, tendré la obligación de comprar ${prepared.assignment.shares} acciones de ${prepared.assignment.symbol} a $${prepared.assignment.strikeUSD.toFixed(2)} (colateral ${money(prepared.assignment.collateralUSD)}).`
+                      : `Acepto que, si se asigna la Call, tendré la obligación de entregar ${prepared.assignment.shares} acciones de ${prepared.assignment.symbol} a $${prepared.assignment.strikeUSD.toFixed(2)}.`}
+                  </span>
+                </label>
+              )}
+            </div>
+          )}
+
           {/* Two-step Action Buttons */}
           <div className="pt-2 flex items-center justify-end gap-3">
             {step === 'review' ? (
@@ -715,15 +951,19 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
                 >
                   Modificar Parámetros
                 </Button>
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={handleTransmitOrder}
-                  isLoading={isSubmitting}
-                  className="bg-ss-brand hover:bg-ss-brand/90 font-bold"
-                >
-                  2. Confirmar y Transmitir PAPER al Broker
-                </Button>
+                {/* [ORD-UI-02] Con la confirmación caducada no se ofrece transmitir: hay que revisar de nuevo. */}
+                {!tokenExpired && (
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={handleTransmitOrder}
+                    isLoading={isSubmitting}
+                    disabled={Boolean(prepared?.assignment) && !assignmentAccepted}
+                    className="bg-ss-brand hover:bg-ss-brand/90 font-bold"
+                  >
+                    2. Confirmar y Transmitir PAPER al Broker
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -748,7 +988,7 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
                 {tradingType === 'OPTIONS' ? 'Colateral a Bloquear' : 'Costo Estimado'}
               </span>
               <span className="font-bold text-ss-text">
-                ${(tradingType === 'OPTIONS' ? requiredCollateral : (stockLimitPrice * stockQuantity)).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
+                {money(tradingType === 'OPTIONS' ? requiredCollateral : (stockLimitPrice * stockQuantity))}
               </span>
             </div>
 
@@ -757,7 +997,7 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
                 {tradingType === 'OPTIONS' ? 'Prima Bruta a Recibir' : 'Acciones Totales'}
               </span>
               <span className="font-bold text-ss-gain">
-                {tradingType === 'OPTIONS' ? `+$${totalPremium.toFixed(2)} USD` : `${stockQuantity} acc`}
+                {tradingType === 'OPTIONS' ? (Number.isFinite(totalPremium) ? `+$${totalPremium.toFixed(2)} USD` : '—') : `${stockQuantity} acc`}
               </span>
             </div>
 
@@ -765,23 +1005,23 @@ export const BrokerTradingHub: React.FC<BrokerTradingHubProps> = ({
               <>
                 <div className="flex justify-between py-1 border-b border-ss-border/30">
                   <span className="text-ss-muted">Punto de Equilibrio (Break-Even)</span>
-                  <span className="text-ss-text">${breakEven.toFixed(2)}</span>
+                  <span className="text-ss-text">{Number.isFinite(breakEven) ? `$${breakEven.toFixed(2)}` : '—'}</span>
                 </div>
 
                 <div className="flex justify-between py-1 border-b border-ss-border/30">
                   <span className="text-ss-muted">Colchón OTM / Margen Seguridad</span>
-                  <span className="text-ss-brand font-semibold">{marginOfSafety.toFixed(2)}%</span>
+                  <span className="text-ss-brand font-semibold">{Number.isFinite(marginOfSafety) ? `${marginOfSafety.toFixed(2)}%` : '—'}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="bg-ss-bg p-2.5 rounded border border-ss-border">
                     <span className="text-[10px] text-ss-subtle block">Retorno Capital (ROC)</span>
-                    <span className="text-sm font-bold text-ss-text">{roc.toFixed(2)}%</span>
+                    <span className="text-sm font-bold text-ss-text">{Number.isFinite(roc) ? `${roc.toFixed(2)}%` : '—'}</span>
                     <span className="text-[10px] text-ss-muted block">En {dte} días</span>
                   </div>
                   <div className="bg-ss-bg p-2.5 rounded border border-ss-border">
                     <span className="text-[10px] text-ss-subtle block">Tasa Anualizada (APR)</span>
-                    <span className="text-sm font-bold text-ss-brand">{apr.toFixed(2)}%</span>
+                    <span className="text-sm font-bold text-ss-brand">{Number.isFinite(apr) ? `${apr.toFixed(2)}%` : '—'}</span>
                     <span className="text-[10px] text-ss-muted block">Base 365 días</span>
                   </div>
                 </div>

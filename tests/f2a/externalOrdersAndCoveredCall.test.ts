@@ -21,7 +21,7 @@ async function setup(shareReader?: { getShares: (...a: any[]) => Promise<number 
   const repo = new InMemoryF2ARepository();
   await repo.save({ id: ACC, userId: 'a@x.com', broker: 'ALPACA', accountNumber: 'PA-1', environment: 'PAPER', totalCashCents: 5_000_000, reservedCollateralCents: 0, availableFreeCashCents: 5_000_000, isActive: true, cashSource: 'BROKER' });
   const now = '2026-11-17T12:00:00.000Z';
-  const base = { accountId: ACC, ownerRef: 'a@x.com', broker: 'ALPACA', symbol: 'AAPL', optionSymbol: 'AAPL261120C00230000', contractsCount: 2, strikeCents: 23000, limitPriceCents: 200, orderType: 'LIMIT', requiredCollateralCents: 0, requiredShares: 200, status: 'CREATED', brokerOrderId: null, filledQuantity: 0, filledAvgPriceCents: null, lastErrorMessage: null, createdAt: now, updatedAt: now } as const;
+  const base = { accountId: ACC, ownerRef: 'a@x.com', broker: 'ALPACA', symbol: 'AAPL', optionSymbol: 'AAPL301220C00230000', contractsCount: 2, strikeCents: 23000, limitPriceCents: 200, orderType: 'LIMIT', requiredCollateralCents: 0, requiredShares: 200, status: 'CREATED', brokerOrderId: null, filledQuantity: 0, filledAvgPriceCents: null, lastErrorMessage: null, createdAt: now, updatedAt: now } as const;
   await repo.create({ ...base, id: 'cc-1', clientOrderId: 'order-cc-1', strategyType: 'COVERED_CALL', orderAction: 'SELL_TO_OPEN' } as BrokerOrderIntent);
   await repo.create({ ...base, id: 'btc-1', clientOrderId: 'order-btc-1', strategyType: 'COVERED_CALL', orderAction: 'BUY_TO_CLOSE', requiredShares: 0 } as BrokerOrderIntent);
   const port = {
@@ -98,9 +98,9 @@ describe('3.6 Covered Call exige acciones leídas del broker', () => {
     const repo = new InMemoryF2ARepository();
     await repo.save({ id: ACC, userId: 'a@x.com', broker: 'ALPACA', accountNumber: 'PA-1', environment: 'PAPER', totalCashCents: 5_000_000, reservedCollateralCents: 0, availableFreeCashCents: 5_000_000, isActive: true, cashSource: 'BROKER' });
     const svc = new OrderIntentService(repo, repo, repo);
-    const input = { clientOrderId: 'order-cc-new', accountId: ACC, broker: 'ALPACA', strategyType: 'COVERED_CALL', symbol: 'AAPL', optionSymbol: 'AAPL261120C00230000', orderAction: 'SELL_TO_OPEN', contractsCount: 3, strikeCents: 23000, limitPriceCents: 200, orderType: 'LIMIT' } as const;
+    const input = { clientOrderId: 'order-cc-new', accountId: ACC, broker: 'ALPACA', strategyType: 'COVERED_CALL', symbol: 'AAPL', optionSymbol: 'AAPL301220C00230000', orderAction: 'SELL_TO_OPEN', contractsCount: 3, strikeCents: 23000, limitPriceCents: 200, orderType: 'LIMIT' } as const;
     expect((await svc.createIntent(input as any, 'a@x.com')).intent.requiredShares).toBe(300);
-    expect((await svc.createIntent({ ...input, clientOrderId: 'order-csp-new', strategyType: 'CASH_SECURED_PUT', optionSymbol: 'AAPL261120P00220000', strikeCents: 22000, contractsCount: 1 } as any, 'a@x.com')).intent.requiredShares).toBe(0);
+    expect((await svc.createIntent({ ...input, clientOrderId: 'order-csp-new', strategyType: 'CASH_SECURED_PUT', optionSymbol: 'AAPL301220P00220000', strikeCents: 22000, contractsCount: 1 } as any, 'a@x.com')).intent.requiredShares).toBe(0);
   });
 });
 

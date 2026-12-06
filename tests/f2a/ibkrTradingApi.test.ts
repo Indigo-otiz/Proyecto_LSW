@@ -83,7 +83,7 @@ describe('R11: API IBKR Gateway y Conciliación Global de Trading (Autor: Ortiz 
           broker: 'IBKR',
           strategyType: 'CASH_SECURED_PUT',
           symbol: 'AMD',
-          optionSymbol: 'AMD261120P00150000',
+          optionSymbol: 'AMD301220P00150000',
           orderAction: 'SELL_TO_OPEN',
           contractsCount: 1,
           strikeCents: 15000, // $150.00 -> $15,000.00 colateral
@@ -168,7 +168,7 @@ describe('R11: API IBKR Gateway y Conciliación Global de Trading (Autor: Ortiz 
           broker: 'IBKR',
           strategyType: 'CASH_SECURED_PUT',
           symbol: 'AMD',
-          optionSymbol: 'AMD261120P00150000',
+          optionSymbol: 'AMD301220P00150000',
           orderAction: 'SELL_TO_OPEN',
           contractsCount: 1,
           strikeCents: 15000,
@@ -218,7 +218,7 @@ describe('R11: API IBKR Gateway y Conciliación Global de Trading (Autor: Ortiz 
           broker: 'IBKR',
           strategyType: 'CASH_SECURED_PUT',
           symbol: 'AMD',
-          optionSymbol: 'AMD261120P00150000',
+          optionSymbol: 'AMD301220P00150000',
           orderAction: 'SELL_TO_OPEN',
           contractsCount: 1,
           strikeCents: 15000,
@@ -263,7 +263,7 @@ describe('R11: API IBKR Gateway y Conciliación Global de Trading (Autor: Ortiz 
           broker: 'IBKR',
           strategyType: 'CASH_SECURED_PUT',
           symbol: 'AMD',
-          optionSymbol: 'AMD261120P00150000',
+          optionSymbol: 'AMD301220P00150000',
           orderAction: 'SELL_TO_OPEN',
           contractsCount: 1,
           strikeCents: 15000,
@@ -418,7 +418,7 @@ describe('R11: API IBKR Gateway y Conciliación Global de Trading (Autor: Ortiz 
       const adapter = new IbkrGatewayBrokerAdapter({ fetchFn: testFetch });
       const intent: any = {
         symbol: 'AAPL',
-        optionSymbol: 'AAPL261120P00210000', // Vence el 2026-11-20
+        optionSymbol: 'AAPL301220P00210000', // Vence el 2026-11-20
         orderAction: 'SELL_TO_OPEN',
         contractsCount: 1,
         strikeCents: 21000,

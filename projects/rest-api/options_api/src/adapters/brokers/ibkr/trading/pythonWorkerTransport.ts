@@ -46,6 +46,7 @@ function validateRequest(action: IbkrAction, params: Readonly<Record<string, str
 }
 
 import path from 'node:path';
+import { getOsLaunchEnvironment } from '../../../../config/envLoader.js';
 
 const defaultWorkerUrl = new URL('../../../../../../../auxiliary/ibkr-python/worker.py', import.meta.url);
 const resolvedWorker = fileURLToPath(defaultWorkerUrl);
@@ -118,8 +119,9 @@ export class PythonIbkrReadTransport implements IbkrTransport {
     this.#workerPath = options.workerPath ?? WORKER;
     this.#timeoutMs = options.timeoutMs ?? 15_000;
     // Snapshot only OS launch values; even trusted injection cannot forward application secrets.
-    this.#systemEnvironment = Object.freeze(Object.fromEntries(['PATH','SYSTEMROOT','WINDIR','TMPDIR','TEMP','TMP']
-      .flatMap(key => typeof options.systemEnvironment?.[key] === 'string' ? [[key,options.systemEnvironment[key]]] : [])));
+    // Solo variables de lanzamiento del sistema operativo (lista cerrada: nunca claves ni secretos de la aplicación). Sin ellas el `python`
+    // de Windows (alias del instalador de Microsoft Store o del gestor `py`) no arranca con un entorno vacío; por omisión se toman del proceso.
+    this.#systemEnvironment = getOsLaunchEnvironment(options.systemEnvironment);
     if (!Number.isSafeInteger(this.#timeoutMs) || this.#timeoutMs < 1 || this.#timeoutMs > 30_000) throw ibkrReadFailure();
     Object.freeze(this);
   }

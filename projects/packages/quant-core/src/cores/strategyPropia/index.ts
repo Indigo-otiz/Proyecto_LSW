@@ -11,3 +11,4 @@ export const strategyPropiaCore = Object.freeze({
 } satisfies CorePlugin);
 
 export { evaluateStrategyPropia };
+export { STRATEGY_PROPIA_DEFAULT_BANDS } from './input.js';

@@ -34,10 +34,10 @@ describe('UMB-ED-01 configuración por core', () => {
     expect(screen.getByRole('dialog', { name: 'Configuración de Indicadores técnicos' })).toBe(dialog);
     expect(document.activeElement).toBe(field(dialog, 'rsiPeriod'));
   });
-  it('B: solo FUNDAMENTAL, INSTITUCIONAL e INDICADORES ofrecen el control', () => {
+  it('B: los siete cores con umbrales soportados ofrecen el control; IA no (sin parámetros seguros)', () => {
     mountHarness();
     for (const id of CORE_IDS) {
-      const expected = ['FUNDAMENTAL', 'INSTITUCIONAL', 'INDICADORES'].includes(id);
+      const expected = ['ESTRATEGIA_PROPIA', 'TECNICO', 'INDICADORES', 'FUNDAMENTAL', 'INSTITUCIONAL', 'NOTICIAS', 'MONTE_CARLO'].includes(id);
       expect(screen.queryByTestId(`configure-${id}`) !== null, id).toBe(expected);
     }
     expect(screen.getByRole('button', { name: `Configurar umbrales de ${CORE_LABELS.FUNDAMENTAL}` })).toBeDefined();
@@ -82,7 +82,7 @@ describe('UMB-ED-02 / UMB-ED-09 campos y predeterminados', () => {
   it('UMB-ED-09-B: un valor distinto del predeterminado se indica junto al campo', () => {
     mountHarness();
     const dialog = open('INDICADORES');
-    expect(within(dialog).getAllByTestId(/^threshold-field-/)).toHaveLength(16);
+    expect(within(dialog).getAllByTestId(/^threshold-field-/)).toHaveLength(8); // el contrato admite 16 parámetros; el formulario muestra 8
     setField(dialog, 'rsiLower', '30');
     expect(within(dialog).getByTestId('threshold-modified-rsiLower')).toBeDefined();
     expect(within(dialog.querySelector('[data-testid="threshold-field-rsiLower"]') as HTMLElement).getByText(/Predeterminado: 35/)).toBeDefined();
@@ -161,14 +161,14 @@ describe('UMB-ED-05 / UMB-ED-06 guardar, restablecer y cancelar', () => {
   it('guardar publica solo los cambios y marca el core', () => {
     mountHarness();
     const dialog = open('INDICADORES');
-    setField(dialog, 'adxFavorableMax', '30');
+    setField(dialog, 'emaLong', '150');
     save(dialog);
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(latest?.config).toEqual({ INDICADORES: { adxFavorableMax: 30 } });
+    expect(latest?.config).toEqual({ INDICADORES: { emaLong: 150 } });
     expect(screen.getByTestId('thresholds-modified-INDICADORES')).toBeDefined();
     expect(document.activeElement).toBe(screen.getByTestId('configure-INDICADORES'));
     // Reabrir muestra el valor guardado.
-    expect(field(open('INDICADORES'), 'adxFavorableMax').value).toBe('30');
+    expect(field(open('INDICADORES'), 'emaLong').value).toBe('150');
   });
   it('05-A: restablecer y guardar vuelve a los predeterminados', () => {
     mountHarness();

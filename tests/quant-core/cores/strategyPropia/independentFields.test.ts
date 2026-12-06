@@ -46,7 +46,7 @@ describe('[EP-16] Aceptación de asignación separada de la caja', () => {
     expect([result.status, result.score, result.confidence, result.signal]).toEqual(['PASS', 1, 1, 'SELL']);
     expect(result.evidence.some(e => e.metric === 'EP-12.issue.account.value.willingToOwn')).toBe(false);
     expect(result.limitations).toContain('La aceptación de asignación CSP no forma parte de este análisis: se exige al confirmar la orden.');
-    expect(result.version).toBe('1.2.0');
+    expect(result.version).toBe('1.3.0');
   });
 
   it('EP-16-C: negativa explícita con datos completos no cambia el PASS financiero', () => {
@@ -104,14 +104,15 @@ describe('[EP-16] Aceptación de asignación separada de la caja', () => {
 });
 
 describe('[EP-17] Acciones libres evaluadas con independencia del costo', () => {
-  it('EP-17-A: 0 acciones libres y costo desconocido → regla FAIL, costo UNAVAILABLE, global UNAVAILABLE (EP-11)', () => {
+  it('EP-17-A: 0 acciones libres y costo desconocido → regla FAIL, costo UNAVAILABLE, global FAIL conclusivo (EP-11 1.3.0)', () => {
     const fixture = ccFixture();
     const context = { ...fixture, strategyInput: { ...fixture.strategyInput,
       account: available({ ...metadata(), availableShares: 0 }) } };
     const result = evaluateStrategyPropia(context);
     expect(evidence(result, 'EP-07.availableShares').interpretation).toBe('FAIL');
     expect(evidence(result, 'EP-06.costProtection').interpretation).toBe('UNAVAILABLE');
-    expect([result.status, result.score, result.confidence, result.signal]).toEqual(['UNAVAILABLE', 0, 0, 'NONE']);
+    expect([result.status, result.score, result.confidence, result.signal]).toEqual(['FAIL', 0, 0, 'NONE']);
+    expect(result.limitations.some(l => l.startsWith('account'))).toBe(true); // la evidencia faltante sigue declarada
   });
 
   it('EP-17-B: 50 acciones libres con costo conocido → FAIL/0/1/NONE', () => {
@@ -239,5 +240,34 @@ describe('[EP-16] aceptación inválida dentro del sobre account', () => {
     const fixture = cspFixture();
     const context = { ...fixture, strategyInput: { ...fixture.strategyInput, account: missingCash, declaration: undefined } };
     expect(evaluateStrategyPropia(context).status).toBe('UNAVAILABLE');
+  });
+});
+
+describe('[EP-11] 1.3.0: un incumplimiento demostrado no se oculta tras evidencia de cartera independiente', () => {
+  const failingSupport = (fixture: ReturnType<typeof cspFixture>, extra: Record<string, unknown> = {}) => ({ ...fixture,
+    strategyInput: { ...fixture.strategyInput, technical: available({ ...metadata(), majorSupport: 90, supportTestCount: 2 }), ...extra } });
+
+  it('CSP: soporte mayor por debajo del strike (EP-10) + caja ausente → FAIL, con la caja aún UNAVAILABLE y declarada', () => {
+    const fixture = cspFixture();
+    const result = evaluateStrategyPropia(failingSupport(fixture, { account: missingCash }));
+    expect(evidence(result, 'EP-10.majorSupport').outcome).toBe('FAIL');
+    expect(evidence(result, 'EP-07.availableCash').outcome).toBe('UNAVAILABLE');
+    expect([result.status, result.score, result.signal]).toEqual(['FAIL', 0, 'NONE']);
+    expect(result.explanation).toContain('Incumplimiento demostrado');
+    expect(result.evidence.some(e => e.metric.startsWith('EP-12.issue.account'))).toBe(true);
+  });
+  it('sin ningún incumplimiento, la caja ausente sigue dando UNAVAILABLE (nunca PASS ni FAIL inventado)', () => {
+    const result = evaluateStrategyPropia({ ...cspFixture(), strategyInput: { ...cspFixture().strategyInput, account: missingCash } });
+    expect([result.status, result.signal]).toEqual(['UNAVAILABLE', 'NONE']);
+  });
+  it('si falta evidencia que puede poner en duda la regla (técnico, mercado o política) UNAVAILABLE sigue dominando', () => {
+    const base = cspFixture();
+    const noTechnical = evaluateStrategyPropia({ ...base, strategyInput: { ...base.strategyInput, account: missingCash,
+      technical: unavailable('NOT_PROVIDED', 'sin técnico'), fundamental: available({ ...metadata(), eligibleToOwn: false }) } });
+    expect(noTechnical.status).toBe('UNAVAILABLE');
+    const badPolicy = evaluateStrategyPropia(failingSupport(base, { policy: { ...base.strategyInput.policy, dteMin: 50 } }));
+    expect(badPolicy.status).toBe('UNAVAILABLE');
+    const noMarket = evaluateStrategyPropia(failingSupport(base, { market: unavailable('NOT_PROVIDED', 'sin mercado') }));
+    expect(noMarket.status).toBe('UNAVAILABLE');
   });
 });

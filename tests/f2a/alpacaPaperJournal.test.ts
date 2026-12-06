@@ -13,6 +13,7 @@ import { createV2Router } from '../../projects/rest-api/options_api/src/routes/v
 import { AlpacaPaperBrokerAdapter } from '../../projects/rest-api/options_api/src/adapters/brokers/alpaca/alpacaPaperAdapter.js';
 import type { BrokerAccountRecord } from '../../projects/rest-api/options_api/src/repositories/f2a/ports.js';
 import type { BrokerAdapterPort } from '@sixseven/contracts';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 describe('F2A Alpaca PAPER Journal & Order Execution Service', () => {
   let app: ReturnType<typeof createApp>;
@@ -45,7 +46,7 @@ describe('F2A Alpaca PAPER Journal & Order Execution Service', () => {
     executionService = new OrderExecutionService(repo, repo, repo, adapters);
     const cashService = new CashService(repo, repo);
 
-    const orderIntentController = new OrderIntentController(intentService, executionService);
+    const orderIntentController = new OrderIntentController(intentService, executionService, undefined, undefined, pipelineTestOptionsPolicy());
     const cashController = new CashController(cashService);
 
     const v2Router = createV2Router({
@@ -71,7 +72,7 @@ describe('F2A Alpaca PAPER Journal & Order Execution Service', () => {
         broker: 'ALPACA',
         strategyType: 'CASH_SECURED_PUT',
         symbol: 'AAPL',
-        optionSymbol: 'AAPL260116P00220000',
+        optionSymbol: 'AAPL301220P00220000',
         orderAction: 'SELL_TO_OPEN',
         contractsCount: 1,
         strikeCents: 22000, // $220.00
@@ -199,7 +200,7 @@ describe('F2A Alpaca PAPER Journal & Order Execution Service', () => {
         broker: 'ALPACA',
         strategyType: 'CASH_SECURED_PUT',
         symbol: 'AAPL',
-        optionSymbol: 'AAPL260116P00220000',
+        optionSymbol: 'AAPL301220P00220000',
         orderAction: 'SELL_TO_OPEN',
         contractsCount: 1,
         strikeCents: 22000,
@@ -246,7 +247,7 @@ describe('F2A Alpaca PAPER Journal & Order Execution Service', () => {
         broker: 'ALPACA',
         strategyType: 'CASH_SECURED_PUT',
         symbol: 'F',
-        optionSymbol: 'F260116P00020000',
+        optionSymbol: 'F301220P00020000',
         orderAction: 'SELL_TO_OPEN',
         contractsCount: 1,
         strikeCents: 2000, // $20.00 -> $2,000 required collateral <= $3,000 remaining free cash
@@ -275,7 +276,7 @@ describe('F2A Alpaca PAPER Journal & Order Execution Service', () => {
         broker: 'ALPACA',
         strategyType: 'CASH_SECURED_PUT',
         symbol: 'AAPL',
-        optionSymbol: 'AAPL260116P00220000',
+        optionSymbol: 'AAPL301220P00220000',
         orderAction: 'SELL_TO_OPEN',
         contractsCount: 1,
         strikeCents: 22000,

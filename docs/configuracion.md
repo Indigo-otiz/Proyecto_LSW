@@ -39,9 +39,29 @@ Un valor distinto del exigido por el perfil hace fallar el arranque nombrando el
 
 ## Advertencias
 
-- **Transmisión de órdenes:** solo se admiten destinos PAPER/sandbox. La transmisión está deshabilitada por defecto; las variables `ENABLE_ORDER_TRANSMISSION` y `TRANSMISSION_GATE_OPEN` la habilitan y **no deben definirse** salvo en un entorno de pruebas con cuentas PAPER.
+- **Transmisión de órdenes:** solo se admiten destinos PAPER/sandbox. Está deshabilitada por defecto; `ENABLE_ORDER_TRANSMISSION=true` o `TRANSMISSION_GATE_OPEN=true` (en el proceso o en `options_api/.env`) abren la compuerta general. Defínalas solo con cuentas PAPER.
+- **Compuerta general y órdenes de opciones:** abrir la compuerta general no basta para transmitir CC/CSP por las intenciones de orden (`/api/v2/orders/intents`): el broker debe estar en `LOCAL_OPTIONS_BROKERS`. La compuerta abierta sí deja pasar las rutas heredadas, que no aplican confirmación, preflight ni lista de brokers. Véanse los [riesgos conocidos](guia-brokers-ibkr-webull.md#riesgos-conocidos).
 - **Credenciales:** no las pegue en el chat, en capturas ni en archivos versionados; el `.env` debe tener permisos restringidos.
 - **`HOST`:** sin `.env` vale `0.0.0.0` (escucha en todas las interfaces); el ejemplo fija `127.0.0.1`. `npm run dev` avisa si el valor efectivo no es loopback y no lo cambia.
+
+## Brokers habilitados para opciones
+
+`LOCAL_OPTIONS_BROKERS` (por ejemplo `ALPACA,WEBULL,IBKR`) se lee **solo del entorno del proceso**; escrita en `.env` se ignora. Vacía por omisión (con `npm start`): ningún broker, tampoco Alpaca, transmite CC/CSP por intenciones con la compuerta general abierta. **`npm run dev` la define para el API como `ALPACA,WEBULL,IBKR`** si usted no la define (vacía = ninguno); allí solo falta abrir la compuerta con `ENABLE_ORDER_TRANSMISSION=true`. Requisitos por broker, lanzador y tabla de combinaciones en la [guía de brokers](guia-brokers-ibkr-webull.md).
+
+## Alcance acotado Alpaca PAPER
+
+`LOCAL_PAPER_OPTIONS_SCOPE=ALPACA_PAPER` permite transmitir órdenes de opciones **sin abrir la compuerta general**. No está definida por defecto y no debe definirse salvo para pruebas deliberadas con una cuenta PAPER propia.
+
+| Aspecto | Comportamiento |
+|---|---|
+| Origen del valor | **Solo el entorno del proceso** que ejecuta el API (variable de la terminal o de la plataforma). Escrita en `options_api/.env` **se ignora** |
+| Valor | Debe ser exactamente `ALPACA_PAPER`; cualquier otro equivale a no definirla |
+| Compuerta general | Solo actúa con la compuerta cerrada. Si `ENABLE_ORDER_TRANSMISSION` o `TRANSMISSION_GATE_OPEN` valen `true` (en el proceso o en el `.env`), el alcance queda sin efecto y el envío de CC/CSP por intenciones se rechaza |
+| Rutas que permite | `POST /api/v2/orders/intents/:intentId/submit`, `.../reconcile` y `.../cancel`; el resto de rutas que transmiten sigue respondiendo 403 `TRANSMISSION_DISABLED` |
+| Órdenes que permite | Intenciones de Covered Call o Cash-Secured Put de apertura (`SELL_TO_OPEN`) en **Alpaca** o, si `LOCAL_OPTIONS_BROKERS` está definida, en todos los brokers de esa lista; cualquier otra recibe 403 `TRANSMISSION_DISABLED` |
+| Requisitos | Sesión firmada (`SESSION_SIGNING_KEY`), cuenta PAPER propia con credenciales custodiadas (`CREDENTIAL_ENCRYPTION_KEY`), confirmación vigente y preflight superado |
+
+Para definirla solo en la sesión actual: en PowerShell, `$env:LOCAL_PAPER_OPTIONS_SCOPE = 'ALPACA_PAPER'` antes de `npm run dev`; en Linux, anteponerla al comando. Retírela al terminar. El archivo `render.yaml` no la define.
 
 ## Ejecución y puertos (`npm run dev`)
 

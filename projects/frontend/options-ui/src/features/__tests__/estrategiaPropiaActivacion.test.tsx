@@ -37,6 +37,7 @@ const READ_AT = '2026-11-10T20:59:30.000Z';
 const ALPACA: Account = { id: 'alpaca-1', broker: 'ALPACA_PAPER', accountNumber: 'PA987654', alias: 'alpaca-1' };
 const ALPACA_2: Account = { id: 'alpaca-2', broker: 'ALPACA_PAPER', accountNumber: 'PA555555', alias: 'alpaca-2' };
 const WEBULL: Account = { id: 'webull-1', broker: 'WEBULL_PAPER', accountNumber: 'WB123456', alias: 'webull-1' };
+const OTHER: Account = { id: 'other-1', broker: 'OTRO_BROKER', accountNumber: 'OT123456', alias: 'other-1' };
 const IBKR: Account = { id: 'ibkr-1', broker: 'IBKR_GATEWAY', accountNumber: 'DU111111', alias: 'ibkr-1' };
 const owner = (accountId: string) => `u|${accountId}|POSTGRES_SUPABASE`;
 
@@ -133,8 +134,6 @@ describe('Aceptación rev. 5 · símbolo y contrato automáticos, sin activació
 
   it('2. Modo 2: el activo y el contrato elegidos; la aceptación queda para la orden y no decide el resultado', async () => {
     const { provider } = mountMode2('AAPL');
-    expect(screen.getByTestId('own-auto-scope').textContent).toContain('Evalúa AAPL con el contrato seleccionado');
-    expect(screen.getByTestId('own-ep10-pending').textContent).toBe(OWN_EP10_CSP_PENDING);
     expect(m2Box().checked).toBe(true); // [M2UX-06] rev. 9: inicia seleccionada también en la entrada directa
     await evaluated(provider);
     const { request, result } = await c02(provider);
@@ -171,7 +170,6 @@ describe('Aceptación rev. 5 · símbolo y contrato automáticos, sin activació
     const { provider } = mountMode2('AAPL', 'CASH_SECURED_PUT', { initialEnabled: CORE_IDS, autoLoad: false });
     fireEvent.change(screen.getByLabelText('Ticker'), { target: { value: 'MSFT' } });
     expect(m2Box().checked).toBe(true);
-    expect(screen.getByTestId('own-auto-scope').textContent).toContain('Evalúa MSFT');
     fireEvent.click(screen.getByRole('button', { name: 'Evaluar' }));
     await evaluated(provider);
     expect((await c02(provider)).request.symbol).toBe('MSFT');
@@ -224,20 +222,17 @@ describe('Aceptación rev. 5 · cuenta y broker de la sesión', () => {
     await evaluated(provider);
     await waitFor(() => expect(analysisUrls().length).toBeGreaterThan(0));
     expect(analysisUrls().every((u) => u.includes('/accounts/alpaca-2/analysis-evidence'))).toBe(true);
-    expect(screen.getByTestId('mode2-own-strategy-reader').textContent).toContain('ALPACA_PAPER …5555, la cuenta de tu sesión');
     expect((await c02(provider)).request.accountEvidence?.availableCash?.value).toBe(72_500);
   });
 
   it.each([
-    ['12. Webull sin lector', WEBULL, 'WEBULL_PAPER'],
-    ['13. IBKR sin lector', IBKR, 'IBKR_GATEWAY'],
+    ['12. Broker sin lector', OTHER, 'OTRO_BROKER'],
   ])('%s: falta la evidencia, C02 queda UNAVAILABLE y no se lee Alpaca ni el diario', async (_name, account, broker) => {
     session.broker = broker; session.accounts = [account, ALPACA];
     const { provider } = mountMode2('AAPL', 'CASH_SECURED_PUT', { initialEnabled: CORE_IDS });
     expect(m2Box().checked).toBe(true);
     await evaluated(provider);
     await waitFor(() => expect(screen.getByTestId('diag-state-ESTRATEGIA_PROPIA').textContent).toBe('No se pudo evaluar'), { timeout: 15000 });
-    expect(screen.getByTestId('mode2-own-strategy-reader').textContent).toContain('no tiene lector de cartera');
     const { request, result } = await c02(provider);
     expect(result.status).toBe('UNAVAILABLE');
     expect(request.accountEvidence).toMatchObject({ accountId: account.id, availableCash: null, availableShares: null, averageCostPerShare: null });
@@ -245,12 +240,22 @@ describe('Aceptación rev. 5 · cuenta y broker de la sesión', () => {
     expect(urls.filter((u) => u.includes('analysis-evidence') || ORDER_URL.test(u))).toEqual([]); // sin Alpaca ni diario
   });
 
+  it.each([
+    ['13. IBKR tiene lector: se lee solo su propia cuenta', IBKR, 'IBKR_GATEWAY'],
+    ['13b. Webull tiene lector: se lee solo su propia cuenta', WEBULL, 'WEBULL_PAPER'],
+  ])('%s', async (_name, account, broker) => {
+    session.broker = broker; session.accounts = [account, ALPACA];
+    const { provider } = mountMode2('AAPL', 'CASH_SECURED_PUT', { initialEnabled: CORE_IDS });
+    await evaluated(provider);
+    await waitFor(() => expect(analysisUrls().length).toBeGreaterThan(0));
+    expect(analysisUrls().every((u) => u.includes(`/accounts/${account.id}/analysis-evidence`))).toBe(true);
+  });
+
   it('14. Cuenta sin evidencia suficiente (la sesión no identifica cuál de varias): no se elige ninguna', async () => {
     session.accounts = [ALPACA, ALPACA_2];
     const { provider } = mountMode2('AAPL', 'CASH_SECURED_PUT', { initialEnabled: CORE_IDS });
     await evaluated(provider);
     expect(analysisUrls()).toEqual([]);
-    expect(screen.getByTestId('mode2-own-strategy-reader').textContent).toContain('no identifica cuál de tus cuentas ALPACA_PAPER usar');
     const { request, result } = await c02(provider);
     expect(result.status).toBe('UNAVAILABLE');
     expect(request.accountEvidence).toMatchObject({ availableCash: null, availableShares: null });
@@ -300,7 +305,6 @@ describe('Aceptación rev. 5 · cuenta y broker de la sesión', () => {
     const orderMethods = (['submitOrder', 'createOrderIntent', 'confirmOrderIntent', 'transmitOrderIntent'] as const)
       .map((m) => vi.spyOn(defaultApiClient, m));
     const { provider } = mountMode2('AAPL', 'CASH_SECURED_PUT', { initialEnabled: CORE_IDS });
-    expect(screen.getByTestId('own-analysis-only').textContent).toBe(OWN_ANALYSIS_ONLY);
     expect(m2Box().checked).toBe(true);
     await evaluated(provider);
     for (const m of orderMethods) expect(m).not.toHaveBeenCalled();
@@ -400,7 +404,6 @@ describe('Aceptación rev. 9 · Estrategia propia seleccionada por defecto en lo
     expect(result.status).toBe('UNAVAILABLE');
     expect(request.accountEvidence?.availableCash?.value ?? null).toBeNull();
     expect(analysisUrls()).toEqual([]);
-    expect(screen.getByTestId('mode2-own-strategy-reader').textContent).toMatch(/\S/);
     const results = await provider.evaluate.mock.results[provider.evaluate.mock.results.length - 1]!.value as Array<{ coreId: string; status: string }>;
     const others = results.filter((x) => x.coreId !== 'ESTRATEGIA_PROPIA');
     expect(others.length).toBe(CORE_IDS.length - 1); // los otros siete cores se evalúan

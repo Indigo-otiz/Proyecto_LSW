@@ -40,20 +40,24 @@ export const PortfolioView: React.FC = () => {
   const handleSyncBalance = async () => {
     setIsSyncing(true);
     setSyncNotice(null);
+    let verifyFailure: string | null = null;
     try {
       const accId = activeAccount?.id;
       if (accId) {
-        const vRes = await api.verifyBrokerAccount(accId);
+        // IBKR exige elegir el canal en cada verificación; esta pantalla solo ofrece TWS (el canal Gateway no está soportado).
+        const isIbkr = String(activeAccount?.broker ?? '').toUpperCase().startsWith('IBKR');
+        const vRes = await (isIbkr ? api.verifyBrokerAccount(accId, 'TWS') : api.verifyBrokerAccount(accId));
         if (!vRes.success) {
           console.warn('Verificación de cuenta con broker:', vRes.message);
+          verifyFailure = vRes.message ?? 'No se pudo verificar el saldo con el broker.';
         }
       }
       await refreshState();
       await loadLedger();
       setSyncNotice(
-        `Consulta enviada a ${activeAccount?.alias || broker}; se muestran los últimos datos recibidos (si falló, conservan el valor anterior). Caja: $${balances.totalCashUSD.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD · Poder de Compra: $${balances.freeBuyingPowerUSD.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`
+        (verifyFailure ? `No se pudo verificar con el broker: ${verifyFailure} ` : '') + `Consulta enviada a ${activeAccount?.alias || broker}; se muestran los últimos datos recibidos (si falló, conservan el valor anterior). Caja: $${balances.totalCashUSD.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD · Poder de Compra: $${balances.freeBuyingPowerUSD.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`
       );
-      setTimeout(() => setSyncNotice(null), 5000);
+      setTimeout(() => setSyncNotice(null), verifyFailure ? 20000 : 5000);
     } catch (err: any) {
       setSyncNotice(`Error al sincronizar: ${err.message || 'Error de red'}`);
     } finally {

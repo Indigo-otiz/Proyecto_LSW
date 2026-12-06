@@ -1,5 +1,5 @@
 import type { CoreEvidence } from '@sixseven/contracts';
-import type { InputIssue, ValidatedStrategyInput } from './input.js';
+import { STRATEGY_PROPIA_DEFAULT_BANDS, type InputIssue, type ValidatedStrategyInput } from './input.js';
 
 export interface RuleCheck extends CoreEvidence {
   outcome: 'PASS' | 'FAIL' | 'UNAVAILABLE' | 'NOT_APPLICABLE';
@@ -56,9 +56,18 @@ export function evaluateStrategyRules(input: ValidatedStrategyInput) {
     });
   }
 
-  rule('EP-04.dte', dte, '[30,45] calendar UTC days', dte === undefined ? undefined : dte >= 30 && dte <= 45);
-  rule('EP-05.deltaUnitLong', market?.deltaUnitLong, isCc ? '[0.20,0.35]' : '[-0.35,-0.20]',
-    market ? (isCc ? market.deltaUnitLong >= 0.20 && market.deltaUnitLong <= 0.35 : market.deltaUnitLong >= -0.35 && market.deltaUnitLong <= -0.20) : undefined);
+  // Bands: the policy value when supplied, otherwise the original constants. With the defaults the evidence text is unchanged.
+  const defaults = STRATEGY_PROPIA_DEFAULT_BANDS;
+  const dteMin = input.policy?.dteMin ?? defaults.dteMin, dteMax = input.policy?.dteMax ?? defaults.dteMax;
+  const deltaMin = input.policy?.deltaMin ?? defaults.deltaMin, deltaMax = input.policy?.deltaMax ?? defaults.deltaMax;
+  const dteIsDefault = dteMin === defaults.dteMin && dteMax === defaults.dteMax;
+  const deltaIsDefault = deltaMin === defaults.deltaMin && deltaMax === defaults.deltaMax;
+  rule('EP-04.dte', dte, dteIsDefault ? '[30,45] calendar UTC days' : `[${dteMin},${dteMax}] calendar UTC days`,
+    dte === undefined ? undefined : dte >= dteMin && dte <= dteMax);
+  // Delta is a magnitude in the policy; a CALL (long delta > 0) uses [min,max] and a PUT (long delta < 0) uses [-max,-min].
+  rule('EP-05.deltaUnitLong', market?.deltaUnitLong,
+    deltaIsDefault ? (isCc ? '[0.20,0.35]' : '[-0.35,-0.20]') : (isCc ? `[${deltaMin},${deltaMax}]` : `[${-deltaMax},${-deltaMin}]`),
+    market ? (isCc ? market.deltaUnitLong >= deltaMin && market.deltaUnitLong <= deltaMax : market.deltaUnitLong >= -deltaMax && market.deltaUnitLong <= -deltaMin) : undefined);
   rule('EP-06.otm', market?.strike, market ? `${isCc ? '>' : '<'} spot ${market.spot}` : 'strike relative to spot',
     market ? (isCc ? market.strike > market.spot : market.strike < market.spot) : undefined);
 

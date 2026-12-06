@@ -13,12 +13,21 @@ const TRANSMITTING: readonly RegExp[] = [
   /^\/trading\/reconcile(\/|$)/,
 ];
 
-export function createTransmissionGate(isOpen: () => boolean): RequestHandler {
+/** Alcance acotado: solo las rutas de intenciones autenticadas; el controlador restringe además broker y estrategia. */
+const SCOPED_INTENT_ROUTES = /^\/orders\/intents\/[^/]+\/(submit|reconcile|cancel)\/?$/;
+
+export interface TransmissionGateOptions {
+  /** Con la compuerta cerrada, deja pasar SOLO `SCOPED_INTENT_ROUTES` (las rutas heredadas siguen bloqueadas). */
+  scopedIntentRoutes?: boolean;
+}
+
+export function createTransmissionGate(isOpen: () => boolean, options: TransmissionGateOptions = {}): RequestHandler {
   return (req, res, next) => {
     const readOnly = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
     // Express enruta SIN distinguir mayúsculas: la compuerta debe comparar igual (VERIFY de #101, CRITICAL-1).
     const path = req.path.toLowerCase();
     if (!isOpen() && !readOnly && TRANSMITTING.some((re) => re.test(path))) {
+      if (options.scopedIntentRoutes && SCOPED_INTENT_ROUTES.test(path)) { next(); return; }
       res.status(403).json({
         success: false,
         error: {

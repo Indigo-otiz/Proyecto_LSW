@@ -9,6 +9,7 @@ import { OrderIntentController } from '../../projects/rest-api/options_api/src/c
 import { createOrderIntentRouter } from '../../projects/rest-api/options_api/src/routes/f2a/orderIntentRoutes.js';
 import { issueAccessToken } from '../../projects/rest-api/options_api/src/security/accessToken.js';
 import { issueConfirmationToken, verifyConfirmationToken } from '../../projects/rest-api/options_api/src/security/confirmationToken.js';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 // DOBLES: adaptador y almacenes simulados. Nada se transmite a un broker real.
 const KEY = 'synthetic-session-signing-key-001';
@@ -42,7 +43,7 @@ async function build(opts: { journal?: (i: any) => Promise<boolean> } = {}) {
     return { ok: true as const, credentials: { apiKey: `KEY_OF_${owner}`, secretKey: 'SEC' } };
   });
   const service = new OrderIntentService(repo, repo, repo);
-  const controller = new OrderIntentController(service, exec, undefined, { signingKey: KEY, resolveCredentials });
+  const controller = new OrderIntentController(service, exec, undefined, { signingKey: KEY, resolveCredentials }, pipelineTestOptionsPolicy());
   const app = express();
   app.use(express.json());
   app.use('/orders', createOrderIntentRouter(controller));
@@ -50,7 +51,7 @@ async function build(opts: { journal?: (i: any) => Promise<boolean> } = {}) {
 }
 
 const intentBody = (accountId: string, clientOrderId: string, extra: object = {}) => ({
-  clientOrderId, accountId, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL261120P00220000',
+  clientOrderId, accountId, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL301220P00220000',
   orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 22000, limitPriceCents: 350, orderType: 'LIMIT', ...extra,
 });
 const bearer = (email: string) => ({ Authorization: `Bearer ${issueAccessToken(email, KEY)}` });
@@ -80,7 +81,7 @@ describe('transmitir exige usuario autenticado, cuenta propia y confirmación ex
     const id = (await request(app).post('/orders/intents').set(bearer('a@x.com')).send(intentBody(ACC_A, 'order-custody-3'))).body.data.id;
     const conf = await request(app).post(`/orders/intents/${id}/confirm`).set(bearer('a@x.com')).send({});
     expect(conf.status).toBe(200);
-    expect(conf.body.data.summary).toMatchObject({ optionSymbol: 'AAPL261120P00220000', contractsCount: 1, limitPriceCents: 350 });
+    expect(conf.body.data.summary).toMatchObject({ optionSymbol: 'AAPL301220P00220000', contractsCount: 1, limitPriceCents: 350 });
     const sent = await request(app).post(`/orders/intents/${id}/submit`).set(bearer('a@x.com'))
       .send({ confirmationToken: conf.body.data.confirmationToken, credentials: { apiKey: 'KEY_DEL_CUERPO', secretKey: 'X' } });
     expect(sent.status).toBe(200);
@@ -104,7 +105,7 @@ describe('transmitir exige usuario autenticado, cuenta propia y confirmación ex
   it('el token de una orden no sirve para otra ni tras cambiar sus datos', async () => {
     const { app, a } = await build();
     const id1 = (await request(app).post('/orders/intents').set(bearer('a@x.com')).send(intentBody(ACC_A, 'order-custody-5a'))).body.data.id;
-    const id2 = (await request(app).post('/orders/intents').set(bearer('a@x.com')).send(intentBody(ACC_A, 'order-custody-5b', { strikeCents: 10000, contractsCount: 2, optionSymbol: 'AAPL261120P00100000' }))).body.data.id;
+    const id2 = (await request(app).post('/orders/intents').set(bearer('a@x.com')).send(intentBody(ACC_A, 'order-custody-5b', { strikeCents: 10000, contractsCount: 2, optionSymbol: 'AAPL301220P00100000' }))).body.data.id;
     const conf1 = await request(app).post(`/orders/intents/${id1}/confirm`).set(bearer('a@x.com')).send({});
     const r = await request(app).post(`/orders/intents/${id2}/submit`).set(bearer('a@x.com')).send({ confirmationToken: conf1.body.data.confirmationToken });
     expect(r.status).toBe(409);

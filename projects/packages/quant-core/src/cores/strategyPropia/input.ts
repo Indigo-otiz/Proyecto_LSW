@@ -87,11 +87,22 @@ const CspNoSupportSchema = ObservationSchema.extend({
   }),
 });
 const FundamentalSchema = ObservationSchema.extend({ eligibleToOwn: BooleanSchema });
+/**
+ * Bandas de selección de la estrategia (EP-04 DTE y EP-05 Delta) que el evaluador aplica cuando la política no las
+ * indica. Son los valores vigentes antes de ser configurables: DTE 30–45 días calendario UTC (inclusivos) y |Delta| 0.20–0.35.
+ * Delta se expresa en MAGNITUD; el evaluador la aplica con el signo del contrato (CALL positivo, PUT negativo).
+ */
+export const STRATEGY_PROPIA_DEFAULT_BANDS = Object.freeze({ dteMin: 30, dteMax: 45, deltaMin: 0.2, deltaMax: 0.35 });
+const DeltaMagnitudeSchema = PositiveNumberSchema.refine(value => value <= 1, 'Delta magnitude must not exceed 1');
 const PolicySchema = EmptySchema.extend({
   id: TextSchema,
   approvalRef: TextSchema,
   maxObservationAgeSeconds: NonNegativeNumberSchema,
   cspMinAnnualizedReturn: NonNegativeNumberSchema.optional(),
+  dteMin: NonNegativeSafeIntegerSchema.optional(),
+  dteMax: NonNegativeSafeIntegerSchema.optional(),
+  deltaMin: DeltaMagnitudeSchema.optional(),
+  deltaMax: DeltaMagnitudeSchema.optional(),
 });
 
 export interface InputIssue {
@@ -159,6 +170,16 @@ export function validateStrategyInput(context: unknown) {
   const isCc = identity.strategy === 'COVERED_CALL';
   if (!isCc && policy && policy.cspMinAnnualizedReturn === undefined) {
     issues.push({ path: 'policy.cspMinAnnualizedReturn', code: 'NOT_PROVIDED', message: 'An approved CSP threshold is required; no default exists' });
+  }
+  // The effective bands (supplied or default) must be coherent; an incoherent band is invalid input, never a silent PASS.
+  if (policy) {
+    const defaults = STRATEGY_PROPIA_DEFAULT_BANDS;
+    if ((policy.dteMin ?? defaults.dteMin) > (policy.dteMax ?? defaults.dteMax)) {
+      issues.push({ path: 'policy.dteMax', code: 'INVALID_DATA', message: 'dteMin must not exceed dteMax' });
+    }
+    if ((policy.deltaMin ?? defaults.deltaMin) > (policy.deltaMax ?? defaults.deltaMax)) {
+      issues.push({ path: 'policy.deltaMax', code: 'INVALID_DATA', message: 'deltaMin must not exceed deltaMax' });
+    }
   }
 
   // value contains metadata and financial fields together inside Availability.

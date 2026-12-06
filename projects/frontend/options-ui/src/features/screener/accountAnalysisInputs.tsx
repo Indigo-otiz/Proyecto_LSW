@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type { CoreStrategy } from '@sixseven/contracts';
 import { ContainedText } from '../../components/ContainedText';
-import { IconInfo } from '../../components/icons';
 import { useApp } from '../../context/AppContext';
 import type { AccountEvidence, AccountField, StrategyObservations } from '../confluence/coreProvider';
 import type { AccountAnalysisFailureKind, AccountAnalysisRead, AccountAnalysisResult } from '../../services/api';
@@ -26,11 +25,11 @@ export const OWN_ANALYSIS_ONLY = 'Estrategia propia solo analiza: no crea ni env
 export const PAPER_SIMULATED_FEE_USD = 0;
 export const PAPER_FEE_NOTE = 'Comisión simulada PAPER: $0.00. Es un supuesto de la simulación, no certifica que el broker no cobre tarifas.';
 
-/** Único lector de cartera implementado hasta ahora: Alpaca PAPER (analysis-evidence). */
-export const hasAnalysisReader = (broker: string) => broker.toUpperCase().startsWith('ALPACA');
+/** Lectores de cartera: Alpaca PAPER y, en local, IBKR (TWS) y Webull (sandbox), todos de solo lectura (analysis-evidence). */
+export const hasAnalysisReader = (broker: string) => /^(ALPACA|IBKR|WEBULL)/.test(broker.toUpperCase());
 
 /** Mensaje genérico solo cuando la causa no puede clasificarse (cliente de pruebas sin la lectura clasificada). */
-const UNCLASSIFIED_READ_TEXT = 'Evidencia analítica no disponible para la cuenta seleccionada. Alpaca PAPER es el único lector implementado; no se sustituyen holdings por el journal.';
+const UNCLASSIFIED_READ_TEXT = 'Evidencia analítica no disponible para la cuenta seleccionada. Alpaca PAPER, IBKR (TWS) y Webull tienen lector; no se sustituyen holdings por el journal.';
 
 /** [EPC-UI-01] Explicación comprensible de cada causa de una lectura de cartera fallida (sin datos sensibles). */
 export function accountReadFailureText(kind: AccountAnalysisFailureKind): string {
@@ -41,7 +40,7 @@ export function accountReadFailureText(kind: AccountAnalysisFailureKind): string
     case 'INVALID_REQUEST': return 'La petición de lectura no es válida (símbolo o almacén).';
     case 'ACCOUNT_NOT_FOUND': return 'La cuenta no existe, no es tuya o no es una cuenta PAPER activa.';
     case 'CONFLICT': return 'El almacén o la identidad de la cuenta no coinciden con la sesión o con el broker.';
-    case 'BROKER_WITHOUT_READER': return 'Ese broker no tiene lector de cartera en esta versión (solo Alpaca PAPER); no se lee otra cuenta.';
+    case 'BROKER_WITHOUT_READER': return 'Ese broker no tiene lector de cartera en esta versión (Alpaca PAPER, IBKR y Webull sí); no se lee otra cuenta.';
     case 'BROKER_UNAVAILABLE': return 'El broker no respondió o respondió de forma no válida: saldo y acciones no disponibles.';
     case 'INVALID_RESPONSE': return 'La respuesta de lectura no corresponde a la cuenta, al símbolo o a un saldo BROKER: no se usa.';
     case 'NETWORK': return 'Sin conexión con el servidor: no se pudo leer la cartera.';
@@ -130,19 +129,13 @@ export function useAccountAnalysisInputs({
   const [quantityText, setQuantityText] = useState('1');
 
   // El mensaje de lectura recuerda a qué cuenta pertenece: tras cambiar de cuenta no se presenta como lectura vigente.
-  const [readStatus, setReadStatus] = useState<{ accountId: string | undefined; text: string } | null>(null);
-  // Estado de presentación (RSC-UI-01): fuera de `identity` y de las dependencias de load/observations/assumptions.
-  const [editing, setEditing] = useState(false);
-  const editorId = useId();
-  const editButtonRef = useRef<HTMLButtonElement | null>(null);
-  const quantityInputRef = useRef<HTMLInputElement | null>(null);
-  useEffect(() => { if (editing) quantityInputRef.current?.focus(); }, [editing]);
+  const [readStatus, setReadStatus] = useState<{ accountId: string | undefined; text: string; problem: boolean } | null>(null);
   const label = (a: { broker: unknown; accountNumber?: unknown }) => String(a.broker) + (a.accountNumber ? ' …' + String(a.accountNumber).slice(-4) : '');
   const noAccountText = activeWithoutReader && active
     ? `Tu cuenta activa (${label(active)}) no tiene lector de cartera: saldo y acciones no disponibles; no se consultan los de otro broker.`
     : ambiguous
-      ? `La sesión no identifica cuál de las ${sessionBroker.length} cuentas ${String(broker)} usar: no se lee ninguna. Elígela con «Editar».`
-      : 'Sin cuenta de análisis: conecta una cuenta Alpaca PAPER (único lector de cartera implementado).';
+      ? `La sesión no identifica cuál de las ${sessionBroker.length} cuentas ${String(broker)} usar: no se lee ninguna. Elígela en el selector de cuenta.`
+      : 'Sin cuenta de análisis: conecta una cuenta Alpaca PAPER, IBKR o Webull (con lector de cartera).';
 
   /**
    * Lee la cartera de la cuenta de la sesión y devuelve SIEMPRE la evidencia para C02: con la lectura válida, los campos
@@ -154,19 +147,20 @@ export function useAccountAnalysisInputs({
     const willingToOwn: AccountField<boolean> | null = null;
     const id = accountId ?? analysisAccount?.id;
     if (!id) {
-      setReadStatus({ accountId: undefined, text: noAccountText });
+      setReadStatus({ accountId: undefined, text: noAccountText, problem: true });
       return { evidence: declarationOnlyEvidence(active?.id ?? 'NO_ANALYSIS_ACCOUNT', upper, willingToOwn, noAccountText), read: null };
     }
     const result = await readAnalysisEvidence(api, id, symbol);
     if (!result.ok) {
       const cause = accountReadFailureText(result.kind);
-      setReadStatus({ accountId: id, text: result.kind === 'UNKNOWN' ? cause : 'Lectura de cartera no disponible: ' + cause });
+      setReadStatus({ accountId: id, text: result.kind === 'UNKNOWN' ? cause : 'Lectura de cartera no disponible: ' + cause, problem: true });
       return { evidence: declarationOnlyEvidence(id, upper, willingToOwn, cause), read: null };
     }
     const read = result.data;
     const reasons = fieldReasons(read);
     setReadStatus({ accountId: id, text: 'Lectura de cuenta: ' + read.source + ' · ' + read.observedAt
-      + (read.limitations.length ? ' · ' + read.limitations.join(', ') : '') + (reasons ? ' · ' + reasons : '') });
+      + (read.limitations.length ? ' · ' + read.limitations.join(', ') : '') + (reasons ? ' · ' + reasons : ''),
+      problem: read.limitations.length > 0 || !!reasons });
     return { read, evidence: { ...read.evidence, willingToOwn, ...(reasons ? { unavailableReason: reasons } : {}) } };
   }, [api, analysisAccount?.id, active?.id, noAccountText, datastore, userProfile?.globalUserId]);
   // Rev. 7: sin observaciones manuales; la tendencia CC la deriva el proveedor del historial verificado.
@@ -178,80 +172,28 @@ export function useAccountAnalysisInputs({
   // Cambiar de persona, cuenta, almacén o contratos invalida los resultados de un escaneo previo.
   const identity = [datastore, userProfile?.globalUserId, analysisAccount?.id, quantityText].join('|');
   const inputClass = 'rounded border border-ss-border bg-ss-bg px-2 py-1 text-ss-text';
-  // RSC-UI-01: barra compacta de supuestos sobre el contenido de los Modos 1 y 2. Solo presentación: el estado de
-  // apertura y el foco no forman parte de `identity` ni de los callbacks analíticos, así que abrir o cerrar no invalida,
-  // no evalúa cores ni lee cuentas o mercado. Los controles son JSX (no un componente nuevo por render): escribir no
-  // remonta los campos ni pierde el foco.
-  const closeEditor = () => { setEditing(false); editButtonRef.current?.focus(); };
-  const contractsSummary = quantityText.trim() === '' ? 'Contratos: sin valor' : `${quantityText} ${quantityText.trim() === '1' ? 'contrato' : 'contratos'}`;
-  const feesSummary = 'Comisión simulada PAPER: $0.00 (supuesto)';
-  const renderControls = (_strategy: CoreStrategy, part: 'all' | 'assumptions' = 'all') => <section
-    aria-label="Supuestos del análisis"
-    className="min-w-0 rounded border border-ss-border bg-ss-panel p-3 text-xs space-y-2">
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-      <h4 className="text-xs font-semibold text-ss-text">Supuestos del análisis</h4>
-      <span className="text-[11px] text-ss-subtle">Editables · la cuenta se lee en solo lectura</span>
-    </div>
-    <div data-testid="assumptions-summary" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-ss-text">
-      <span className="tabular-nums">{contractsSummary}</span>
-      <span aria-hidden="true" className="text-ss-subtle">·</span>
-      <span className="tabular-nums">{feesSummary}</span>
-      <button ref={editButtonRef} type="button" aria-expanded={editing} aria-controls={editorId}
-        onClick={() => (editing ? closeEditor() : setEditing(true))}
-        className="rounded border border-ss-border bg-ss-bg px-2 py-0.5 text-ss-text hover:border-ss-brand">Editar</button>
-    </div>
-    {editing && <div id={editorId} role="group" aria-label="Editar supuestos del análisis"
-      onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); closeEditor(); } }}
-      className="min-w-0 space-y-2 rounded border border-ss-border/60 p-2">
-      <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1">Contratos (CC o CSP) <input ref={quantityInputRef} className={inputClass}
-          aria-label="Contratos de análisis" type="number" min="1" step="1"
-          value={quantityText} onChange={e => setQuantityText(e.target.value)} /></label>
-        {showAccountSelector && sessionBroker.length > 1 && hasAnalysisReader(String(sessionBroker[0]!.broker)) && <label className="flex min-w-0 flex-col gap-1">Cuenta {String(sessionBroker[0]!.broker)} para el análisis (solo lectura) <select className={`${inputClass} max-w-full`}
-          aria-label="Cuenta para el análisis" value={active?.id ?? ''} onChange={e => setChosenId(e.target.value)}>
-          {!active && <option value="" disabled>Elegir…</option>}
-          {sessionBroker.map(a => <option key={a.id} value={a.id}>{label(a)}</option>)}
-        </select></label>}
-      </div>
-      <p className="text-ss-muted">Contratos: cada uno equivale a 100 acciones, en Covered Call o en Cash-Secured Put. {PAPER_FEE_NOTE}</p>
-      <button type="button" onClick={closeEditor} className="rounded border border-ss-border bg-ss-bg px-2 py-0.5 text-ss-text hover:border-ss-brand">Cerrar edición</button>
-    </div>}
+  // Los supuestos (1 contrato, comisión simulada PAPER $0.00, 100 acciones por contrato) siguen vigentes internamente
+  // en `assumptions`, pero ya no se muestran ni se editan. Solo se pinta, si hace falta, lo que la persona debe resolver:
+  // elegir cuenta cuando la sesión no la identifica y una lectura de cartera con problemas. En el caso normal no hay nada.
+  const showSelector = showAccountSelector && sessionBroker.length > 1 && hasAnalysisReader(String(sessionBroker[0]!.broker));
+  const showProblem = !!readStatus?.problem;
+  const renderControls = (_strategy: CoreStrategy, _part: 'all' | 'assumptions' = 'all') => (showSelector || (showAccountSelector && ambiguous) || showProblem) ? <div
+    aria-label="Cuenta del análisis" className="min-w-0 space-y-2 text-xs" data-testid="account-notices">
+    {showSelector && <label className="flex min-w-0 flex-col gap-1 text-ss-muted">Cuenta {String(sessionBroker[0]!.broker)} para el análisis (solo lectura) <select className={`${inputClass} max-w-full`}
+      aria-label="Cuenta para el análisis" value={active?.id ?? ''} onChange={e => setChosenId(e.target.value)}>
+      {!active && <option value="" disabled>Elegir…</option>}
+      {sessionBroker.map(a => <option key={a.id} value={a.id}>{label(a)}</option>)}
+    </select></label>}
     {showAccountSelector && ambiguous && <p role="note" className="text-ss-warning" data-testid="account-ambiguous">{noAccountText}</p>}
-    {part === 'all' || part === 'assumptions' ? <>
-    {readStatus && <div role="status" data-testid="account-read-status" className="text-ss-muted"><ContainedText label="Lectura de cuenta"
+    {readStatus?.problem && <div role="status" data-testid="account-read-status" className="text-ss-muted"><ContainedText label="Lectura de cuenta"
       text={readStatus.accountId === analysisAccount?.id ? readStatus.text : `Mensaje anterior de otra cuenta, no vigente para la cuenta elegida: ${readStatus.text}`} /></div>}
-    <details className="text-ss-muted" data-testid="assumptions-details">
-      <summary className="cursor-pointer text-ss-text">De dónde salen estos datos</summary>
-      <p className="mt-1">Contratos y comisión son supuestos de la simulación: los usan Estrategia propia, Monte Carlo y la prima neta. {PAPER_FEE_NOTE} No equivale a una comisión real verificada y la plataforma no consulta los cargos efectivos del broker: revisa sus tarifas en tu broker.</p>
-      <p className="mt-1">Los datos de cartera (efectivo, acciones y costo) se leen en solo lectura de la cuenta con la que iniciaste sesión, solo para Estrategia propia. Hoy solo Alpaca PAPER tiene lector de cartera: con otro broker esos datos quedan no disponibles; no se usan los de otra cuenta ni se envían órdenes.</p>
-      <p className="mt-1">Estrategia propia usa el símbolo y el contrato analizados. La aceptación de asignación CSP no se pide ni se registra aquí ni cambia el resultado del análisis: es una condición de la orden. La tendencia CC se calcula dentro de Estrategia propia con las velas diarias verificadas; no es el veredicto de TECNICO ni de INDICADORES.</p>
-      <p className="mt-1">La cuenta se lee en solo lectura al evaluar; nunca se envían órdenes desde aquí.</p>
-    </details>
-    </> : null}
-  </section>;
-
-  /**
-   * Estado de Estrategia propia ([M1UX-05], [M2UX-06], rev. 7): qué evalúa, siempre de forma automática. Sin selectores.
-   */
-  const renderOwnStatus = ({ strategy, symbol }: { strategy: CoreStrategy; symbol?: string | undefined }) => {
-    const isCc = strategy === 'COVERED_CALL';
-    const upper = symbol?.trim().toUpperCase() ?? '';
-    return (
-      <section aria-label="Estado de Estrategia propia" className="min-w-0 space-y-2 text-xs" data-testid="own-status">
-        <p className="text-ss-text [overflow-wrap:anywhere]" data-testid="own-auto-scope">
-          {upper ? `Evalúa ${upper} con el contrato seleccionado` : 'Evalúa cada oportunidad con su símbolo y su contrato'} y la cuenta de tu sesión (solo lectura). No hace falta escribir símbolos, cantidades ni saldos.</p>
-        {isCc && <p className="text-ss-muted [overflow-wrap:anywhere]" data-testid="own-cc-trend-auto">{OWN_CC_TREND_AUTO}</p>}
-        {!isCc && <p className="text-ss-warning [overflow-wrap:anywhere]" data-testid="own-ep10-pending">{OWN_EP10_CSP_PENDING}</p>}
-        <p className="text-ss-muted" data-testid="own-analysis-only">{OWN_ANALYSIS_ONLY}</p>
-      </section>
-    );
-  };
+  </div> : null;
 
   /** Procedencia de los datos de cartera para mostrarla junto a Estrategia propia. */
   const portfolioReader = analysisAccount ? { status: 'OK' as const, label: label(analysisAccount) }
     : activeWithoutReader && active ? { status: 'NO_READER' as const, label: label(active) }
       : ambiguous ? { status: 'AMBIGUOUS' as const, label: String(broker) } : { status: 'NO_ACCOUNT' as const, label: null };
-  return { load, observations, assumptions, renderControls, renderOwnStatus, identity, portfolioReader, activeAccountId: active?.id,
+  return { load, observations, assumptions, renderControls, identity, portfolioReader, activeAccountId: active?.id,
     /** Cuenta que lee `load` sin id explícito (Modos 1 y 2): la de la sesión; el Modo 3 conserva su propia selección. */
     analysisAccountId: analysisAccount?.id };
 }

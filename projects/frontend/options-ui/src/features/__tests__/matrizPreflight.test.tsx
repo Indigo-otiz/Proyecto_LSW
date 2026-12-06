@@ -70,6 +70,7 @@ describe('modos → preflight existente (AnalysisView)', () => {
     const { api, onNavigateToOrders } = setup();
     fireEvent.click(await screen.findByText('stub-modo2-continuar'));
     await review();
+    fireEvent.click(screen.getByLabelText('Acepto la obligación de asignación')); // [ORD-UI-06]
     fireEvent.click(screen.getByRole('button', { name: /Confirmar y Transmitir PAPER/i }));
     await waitFor(() => expect(api.transmitOrderIntent).toHaveBeenCalledWith('intent-1', 'tok-1', undefined));
     await waitFor(() => expect(onNavigateToOrders).toHaveBeenCalled());
@@ -86,6 +87,7 @@ describe('modos → preflight existente (AnalysisView)', () => {
     const { onNavigateToOrders } = setup({ transmit });
     fireEvent.click(await screen.findByText('stub-modo2-continuar'));
     await review();
+    fireEvent.click(screen.getByLabelText('Acepto la obligación de asignación')); // [ORD-UI-06]
     fireEvent.click(screen.getByRole('button', { name: /Confirmar y Transmitir PAPER/i }));
     await waitFor(() => expect(screen.getByText(/Orden rechazada por el broker/i)).toBeDefined());
     expect(screen.getByText(/Fondos insuficientes en el broker/i)).toBeDefined();
@@ -103,6 +105,7 @@ describe('modos → preflight existente (AnalysisView)', () => {
     const { onNavigateToOrders } = setup({ transmit });
     fireEvent.click(await screen.findByText('stub-modo2-continuar'));
     await review();
+    fireEvent.click(screen.getByLabelText('Acepto la obligación de asignación')); // [ORD-UI-06]
     fireEvent.click(screen.getByRole('button', { name: /Confirmar y Transmitir PAPER/i }));
     await waitFor(() => expect(screen.getByText(/Estado incierto en el broker/i)).toBeDefined());
     expect(screen.getByText(/Gateway timeout/i)).toBeDefined();

@@ -62,7 +62,7 @@ describe('API v2 - Order Intents & Cash API', () => {
       broker: 'ALPACA',
       strategyType: 'CASH_SECURED_PUT',
       symbol: 'AAPL',
-      optionSymbol: 'AAPL261120P00095000',
+      optionSymbol: 'AAPL301220P00095000',
       orderAction: 'SELL_TO_OPEN',
       contractsCount: 1,
       strikeCents: 9500, // $95.00
@@ -92,7 +92,7 @@ describe('API v2 - Order Intents & Cash API', () => {
       broker: 'ALPACA',
       strategyType: 'CASH_SECURED_PUT',
       symbol: 'MSFT',
-      optionSymbol: 'MSFT261120P00040000',
+      optionSymbol: 'MSFT301220P00040000',
       orderAction: 'SELL_TO_OPEN',
       contractsCount: 1,
       strikeCents: 4000,
@@ -115,7 +115,7 @@ describe('API v2 - Order Intents & Cash API', () => {
       broker: 'ALPACA',
       strategyType: 'CASH_SECURED_PUT',
       symbol: 'AAPL',
-      optionSymbol: 'AAPL261120P00095000',
+      optionSymbol: 'AAPL301220P00095000',
       orderAction: 'SELL_TO_OPEN',
       contractsCount: 1,
       strikeCents: 9500,
@@ -125,8 +125,8 @@ describe('API v2 - Order Intents & Cash API', () => {
 
     await request(app).post('/api/v2/orders/intents').send(payload);
 
-    // Reuse clientOrderId with strike 9000 instead of 9500
-    const conflicting = { ...payload, strikeCents: 9000 };
+    // Reuse clientOrderId with 2 contracts instead of 1 (an invalid strike would now be rejected first by [BRK-05])
+    const conflicting = { ...payload, contractsCount: 2 };
     const res = await request(app).post('/api/v2/orders/intents').send(conflicting);
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('CLIENT_ORDER_ID_REUSED');
@@ -139,7 +139,7 @@ describe('API v2 - Order Intents & Cash API', () => {
       broker: 'ALPACA',
       strategyType: 'CASH_SECURED_PUT',
       symbol: 'TSLA',
-      optionSymbol: 'TSLA261120P00250000',
+      optionSymbol: 'TSLA301220P00250000',
       orderAction: 'SELL_TO_OPEN',
       contractsCount: 1,
       strikeCents: 25000, // $250.00 * 100 = $25,000 required (account only has $10,000)
@@ -160,7 +160,7 @@ describe('API v2 - Order Intents & Cash API', () => {
       broker: 'ALPACA',
       strategyType: 'CASH_SECURED_PUT',
       symbol: 'AAPL',
-      optionSymbol: 'AAPL261120P00095000',
+      optionSymbol: 'AAPL301220P00095000',
       orderAction: 'SELL_TO_OPEN',
       contractsCount: 1,
       strikeCents: 9500,
@@ -180,7 +180,7 @@ describe('API v2 - Order Intents & Cash API', () => {
       broker: 'ALPACA',
       strategyType: 'CASH_SECURED_PUT',
       symbol: 'AAPL',
-      optionSymbol: 'AAPL261120P00095000',
+      optionSymbol: 'AAPL301220P00050000',
       orderAction: 'SELL_TO_OPEN',
       contractsCount: 1,
       strikeCents: 5000,

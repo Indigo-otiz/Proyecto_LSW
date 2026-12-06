@@ -39,7 +39,7 @@ import {
   type CoreDiagnosisConversationContext,
 } from './CoreDiagnosisCard';
 import { isIaAppliedConfigMatching } from '../confluence/confluenceAdapter';
-import { IaConversationPanel } from './IaConversationPanel';
+import { GeminiAssistantSection, RecentNewsSection } from './Mode2Sections';
 import { EvidenceView } from './evidenceView';
 import { ContainedText } from '../../components/ContainedText';
 import { useMediaQuery } from '../../components/auth/LoginVisual';
@@ -47,7 +47,8 @@ import { chainStateOf, loadMarketBundle } from './marketLoader';
 import { supplementaryFromFeeds } from './feedAdapter';
 import { OrderPreviewModal, buildOccSymbol, type OrderPreviewParams } from './OrderPreviewModal';
 import { daysToExpiration, evaluationCutoff, isOperableOptionRow, pickCandidate, toContractSnapshot } from './scanEngine';
-import { DELTA_MAX, DELTA_MIN, DTE_MAX, DTE_MIN, type ChainRowInput, type MarketBundle, type Opportunity } from './screenerTypes';
+import { unavailableCauses } from './unavailableCauses';
+import { formatDelta, strategyBandsFrom, type ChainRowInput, type MarketBundle, type Opportunity } from './screenerTypes';
 import { IconChevronDown } from '../../components/icons';
 
 export interface AssetDetailMode2Props {
@@ -99,11 +100,6 @@ interface Evaluation {
 }
 
 /**
- * «Estrategia propia · Opcional» en Modo 2: presenta la declaración existente en un desplegable. Solo presentación: no
- * cambia la selección de cores, la evidencia ni la evaluación. Plegar o desplegar no borra lo escrito (el estado vive en
- * el hook de supuestos y los campos permanecen montados).
- */
-/**
  * Detalle de un core en Modo 2 (componente propio; la ficha compartida `CoreDiagnosisCard` no se edita). Cuatro zonas:
  * encabezado, métricas principales, resultado del análisis y dos desplegables («Datos y evidencia», «Limitaciones del
  * modelo»). Muestra todos los datos del resultado original —toda la evidencia, no solo las primeras métricas— sin
@@ -115,7 +111,6 @@ const CoreDetail: React.FC<{
   disabled: boolean;
   conversationContext?: CoreDiagnosisConversationContext | undefined;
 }> = ({ coreId, result, disabled, conversationContext }) => {
-  const [showConversation, setShowConversation] = useState(false);
   if (disabled) {
     return (
       <article className="rounded-lg border border-dashed border-ss-border bg-ss-panel p-4 text-xs" data-testid={`card-${coreId}`}>
@@ -136,10 +131,9 @@ const CoreDetail: React.FC<{
     );
   }
   const noData = result.status === 'UNAVAILABLE';
+  const unavailable = unavailableCauses(result);
   const news = newsReferences(result);
-  const notListed = newsNotListed(result);
   const evidence = result.evidence.filter((e) => !e.metric.startsWith(NEWS_LINK_METRIC_PREFIX) && e.metric !== NEWS_LISTED_METRIC);
-  const newsSummary = result.evidence.find((e) => e.metric === NEWS_LISTED_METRIC);
   const userModified = result.evidence.find((e) => e.metric === USER_MODIFIED_METRIC);
   const paragraphs = (result.explanation ?? '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡0-9])/).filter((x) => x.trim());
   const variant = result.status === 'PASS' ? 'gain' : result.status === 'FAIL' ? 'error' : result.status === 'DEGRADED' ? 'warning' : 'neutral';
@@ -180,36 +174,34 @@ const CoreDetail: React.FC<{
         <div className="max-w-prose space-y-2 text-[13px] leading-relaxed text-ss-text [overflow-wrap:anywhere]">
           {paragraphs.length > 0 ? paragraphs.map((t, i) => <p key={i}>{t}</p>) : <p className="text-ss-muted">Sin explicación disponible.</p>}
         </div>
+        {(unavailable.causes.length > 0 || unavailable.alreadyFailed.length > 0) && (
+          // Causas concretas tomadas de la evidencia del propio core (sin diagnósticos nuevos ni tarjetas adicionales).
+          <div className="max-w-prose space-y-1.5 text-[12px] leading-relaxed text-ss-muted [overflow-wrap:anywhere]" data-testid={`unavailable-causes-${coreId}`}>
+            {unavailable.causes.length > 0 && (<>
+              <p className="font-medium text-ss-text">{noData ? 'Entradas que impiden evaluar' : 'Evidencia incompleta (el incumplimiento demostrado no cambia)'}</p>
+              <ul className="list-disc space-y-0.5 pl-4">{unavailable.causes.map((c) => <li key={c}>{c}</li>)}</ul>
+            </>)}
+            {unavailable.alreadyFailed.length > 0 && (<>
+              <p className="font-medium text-ss-text">Reglas que ya incumplen con los datos disponibles</p>
+              <ul className="list-disc space-y-0.5 pl-4">{unavailable.alreadyFailed.map((c) => <li key={c}>{c}</li>)}</ul>
+            </>)}
+          </div>
+        )}
       </section>
 
       {/* 4 · Detalles secundarios (plegados) */}
       <div className="space-y-2">
         <details className="min-w-0 rounded-md border border-ss-border/70" data-testid={`evidence-${coreId}`}>
-          <summary className="cursor-pointer px-3 py-2 font-medium text-ss-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-ss-brand">Datos y evidencia ({evidence.length + news.length})</summary>
+          <summary className="cursor-pointer px-3 py-2 font-medium text-ss-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-ss-brand">Datos y evidencia ({evidence.length})</summary>
           <div className="space-y-3 border-t border-ss-border/70 p-3 text-[11px]">
             <p className="tabular-nums text-ss-subtle [overflow-wrap:anywhere]" data-testid={`provenance-${coreId}`}>
               Fuente: {result.source} · corte {result.asOf} · antigüedad {formatFreshness(result.freshnessSeconds)} · {result.timeframe} · v{result.version}
             </p>
             <EvidenceView coreId={coreId} evidence={result.evidence} />
             {news.length > 0 && (
-              <details className="min-w-0 text-ss-subtle" data-testid={`news-${coreId}`}>
-                <summary className="cursor-pointer text-ss-text">Noticias y fuentes ({news.length}{notListed > 0 ? ` de ${news.length + notListed}` : ''})</summary>
-                <ul className="mt-1 space-y-1" aria-label="Noticias y fuentes">
-                  {news.map((item) => (
-                    <li key={item.metric} className="min-w-0 break-words [overflow-wrap:anywhere]">
-                      {item.url ? (
-                        <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" data-testid={`news-link-${item.metric}`}
-                          className="text-ss-brand underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ss-brand">{item.label}</a>
-                      ) : (
-                        <span data-testid={`news-text-${item.metric}`} className="text-ss-muted">{item.label}</span>
-                      )}
-                      <span className="block text-ss-subtle">Publicada: {item.publishedAt} · <ContainedText text={newsDetailText(item)} label={`Noticia ${item.metric}`} /></span>
-                    </li>
-                  ))}
-                </ul>
-                {newsSummary && <p className="mt-1">Listadas: {String(newsSummary.observedValue)} de {String(newsSummary.thresholdValue)}</p>}
-                {notListed > 0 && <p className="mt-1" data-testid={`news-not-listed-${coreId}`}>{notListed} noticia(s) única(s) elegible(s) no listada(s) por el tope del core.</p>}
-              </details>
+              <p className="text-ss-subtle" data-testid={`news-moved-${coreId}`}>
+                Las {news.length} noticias de este análisis se muestran en <a href="#m2-news" className="text-ss-brand underline">Noticias recientes</a>.
+              </p>
             )}
           </div>
         </details>
@@ -254,31 +246,6 @@ const CoreDetail: React.FC<{
                 <span>Configuración de IA desactualizada (pendiente de reevaluación)</span>
               </div>
             )}
-            <div className="pt-1.5 border-t border-ss-border/80">
-              <button
-                type="button"
-                onClick={() => setShowConversation((prev) => !prev)}
-                className="flex items-center gap-1 text-xs font-semibold text-ss-brand hover:underline focus:outline-none"
-                data-testid="toggle-ia-conversation"
-              >
-                <span>{showConversation ? 'Ocultar conversación' : 'Consultar con Gemini'}</span>
-                <IconChevronDown className={`h-3 w-3 text-ss-subtle transition-transform duration-200 ${showConversation ? 'rotate-180 transform' : ''}`} />
-              </button>
-              {showConversation && (
-                <IaConversationPanel
-                  symbol={conversationContext?.symbol ?? result.symbol}
-                  strategy={conversationContext?.strategy ?? result.strategy}
-                  underlyingPrice={conversationContext?.underlyingPrice}
-                  contract={conversationContext?.contract}
-                  activeCoreIds={conversationContext?.activeCoreIds}
-                  coreWeights={conversationContext?.coreWeights}
-                  coreResults={conversationContext?.coreResults ?? [result]}
-                  iaResult={result}
-                  confluenceScore={conversationContext?.confluenceScore}
-                  isStale={isIaStale}
-                />
-              )}
-            </div>
           </>
         );
       })()}
@@ -417,37 +384,6 @@ const DiagnosticsPanel: React.FC<{
 };
 
 const NONE_LOCKED: readonly CoreId[] = [];
-type PortfolioReader = { status: 'OK' | 'NO_READER' | 'AMBIGUOUS' | 'NO_ACCOUNT'; label: string | null };
-const OwnStrategyPanel: React.FC<{
-  open: boolean; onToggle: (open: boolean) => void; participates: boolean;
-  fromMode1: boolean; children: React.ReactNode; reader: PortfolioReader; transferSymbol: string;
-}> = ({ open, onToggle, participates, fromMode1, children, reader, transferSymbol }) => (
-  <details className="min-w-0 rounded border border-ss-border bg-ss-panel text-xs" data-testid="mode2-own-strategy" open={open}
-    onToggle={(e) => onToggle((e.currentTarget as HTMLDetailsElement).open)}>
-    <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2">
-      <span className="font-semibold text-ss-text">Estrategia propia · Opcional</span>
-      <span className="flex flex-wrap items-center gap-1.5" data-testid="mode2-own-strategy-state">
-        <Badge size="sm" variant={participates ? 'brand' : 'outline'}>{participates ? 'Incluida' : 'No incluida'}</Badge>
-        <span className="text-ss-muted">{participates ? 'Participa en la evaluación' : 'No participa'}</span>
-      </span>
-    </summary>
-    <div className="min-w-0 space-y-2 border-t border-ss-border/70 p-3">
-      <p className="text-ss-text">Puedes desmarcarla en la lista de cores; evalúa el activo y el contrato que eliges, sin cambiarlos.</p>
-      {fromMode1 && participates && (
-        <p className="text-ss-muted" data-testid="mode2-own-strategy-from-mode1">Incluida desde Modo 1 para {transferSymbol}.</p>
-      )}
-      {children}
-      <p className={reader.status === 'OK' ? 'text-ss-muted' : 'text-ss-warning'} data-testid="mode2-own-strategy-reader">
-        {reader.status === 'OK' ? `Datos de cartera: ${reader.label}, la cuenta de tu sesión (solo lectura).`
-          : reader.status === 'NO_READER' ? `Tu cuenta de sesión (${reader.label}) no tiene lector de cartera: efectivo y acciones no disponibles; Estrategia propia quedará «sin datos». No se consultan cuentas de otro broker.`
-            : reader.status === 'AMBIGUOUS' ? `La sesión no identifica cuál de tus cuentas ${reader.label} usar: no se lee ninguna; Estrategia propia quedará «sin datos».`
-              : 'Sin cuenta conectada: efectivo y acciones no disponibles; Estrategia propia quedará «sin datos».'}
-      </p>
-      <p className="text-ss-muted">Incluirla no es una evaluación aprobada: sin cuenta verificada o contrato operable el resultado será «No se pudo evaluar».</p>
-    </div>
-  </details>
-);
-
 /** Presentación del modo: qué hace y su recorrido en tres pasos (solo texto; sin lógica). */
 const ModeIntro: React.FC<{ mode: string; title: string; text: string; steps: readonly string[] }> = ({ mode, title, text, steps }) => (
   <header className="min-w-0 space-y-2" data-testid="mode-intro">
@@ -489,6 +425,8 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
   const accountInputs = useAccountAnalysisInputs({ now });
   // [UMB-ED-06]: la configuración se fija al iniciar cada evaluación (ref, sin reiniciar el callback).
   const thresholds = useCoreThresholds();
+  // Banda DTE/Delta vigente (la configurada para Estrategia propia o la predeterminada): solo para las etiquetas «en banda».
+  const bands = strategyBandsFrom(thresholds.config);
   const thresholdsRef = useRef(thresholds);
   thresholdsRef.current = thresholds;
   const initSym = (initialOpportunity?.symbol ?? initialSymbol ?? initialContract?.underlying ?? 'AAPL').toUpperCase();
@@ -510,10 +448,8 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [hasEvaluated, setHasEvaluated] = useState(false);
   const [summary, setSummary] = useState<ConfluenceSummary | null>(null);
-  const [ownOpen, setOwnOpen] = useState(false);
   // [M2UX-06], [M2UX-07] (rev. 9) Estrategia propia parte seleccionada en Modo 2, en entrada directa y desde Modo 1; sin
   // depender de evidencia de cuenta. Desde Modo 1 se respeta la selección recibida (incluida una desactivación explícita).
-  const ownFromMode1 = Boolean(initialEnabled?.includes('ESTRATEGIA_PROPIA'));
   const startEnabled = useMemo(() => {
     const base = [...(initialEnabled ?? CORE_IDS)].filter((id) => id !== 'ESTRATEGIA_PROPIA');
     const own = initialOwnEnabled ?? (initialEnabled ? initialEnabled.includes('ESTRATEGIA_PROPIA') : true);
@@ -705,7 +641,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
     });
     try {
       const targetExp = effectivePendingExp || initialContract?.expiration || null;
-      const loader = loadMarket ?? ((s: string) => loadMarketBundle(api, s, now, targetExp));
+      const loader = loadMarket ?? ((s: string) => loadMarketBundle(api, s, now, targetExp, strategyBandsFrom(coreConfig)));
       const bundle = reuse ?? await loader(sym);
       if (id !== runId.current) return;
       activeRequest.current = {
@@ -739,7 +675,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
         requestedContractNotice = `Elija un strike del vencimiento ${effectivePendingExp} para evaluar contratos.`;
       } else if (bundle.spot) {
         // Autopick: solo cuando no hay contrato solicitado ni filtro de vencimiento pendiente
-        const row = pickCandidate(bundle.chain, strat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: enabledRef.current.has('ESTRATEGIA_PROPIA') })?.row
+        const row = pickCandidate(bundle.chain, strat, bundle.spot.price, bundle.fetchedAt, { requireStrategyPropiaBands: enabledRef.current.has('ESTRATEGIA_PROPIA'), bands: strategyBandsFrom(coreConfig) })?.row
           ?? bundle.chain.find((r) => isOperable(r)
             && (strat === 'COVERED_CALL' ? r.strike > bundle.spot!.price : r.strike < bundle.spot!.price));
         if (row) contract = toContractSnapshot(row, bundle.chainSource ?? 'CHAIN', bundle.fetchedAt);
@@ -764,7 +700,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
       if (id !== runId.current) return;
       const queriedContract = contract?.symbol;
       if (!wantedContract && !effectivePendingExp && bundle.spot) {
-        const selected = pickCandidate(bundle.chain, strat, bundle.spot.price, evalAt, { requireStrategyPropiaBands: enabledRef.current.has('ESTRATEGIA_PROPIA') })?.row
+        const selected = pickCandidate(bundle.chain, strat, bundle.spot.price, evalAt, { requireStrategyPropiaBands: enabledRef.current.has('ESTRATEGIA_PROPIA'), bands: strategyBandsFrom(coreConfig) })?.row
           ?? bundle.chain.find((r) => isOperable(r)
             && (strat === 'COVERED_CALL' ? r.strike > bundle.spot!.price : r.strike < bundle.spot!.price));
         contract = selected ? toContractSnapshot(selected, bundle.chainSource ?? 'CHAIN', bundle.fetchedAt) : null;
@@ -877,7 +813,6 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
   useEffect(() => () => { ++runId.current; }, []);
 
   // [M2UX-07] (rev. 5) El símbolo es el activo evaluado; Estrategia propia no depende de una activación.
-  const ownSym = symbol.trim().toUpperCase();
   const onEnabledChange = useCallback((next: ReadonlySet<CoreId>) => {
     setEnabledCores((previous) => CORE_IDS.every((id) => previous.has(id) === next.has(id)) ? previous : next);
   }, []);
@@ -1074,6 +1009,19 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
     void evaluate(symbol.trim().toUpperCase(), strategy, requestedContractRef.current, undefined, pendingExpirationRef.current);
   };
 
+  const assistantContext = evaluation ? {
+                  symbol,
+                  strategy,
+                  underlyingPrice: evaluation.bundle?.spot?.price,
+                  contract: evaluation.contract ? {
+                    strike: evaluation.contract.strike,
+                    expiration: evaluation.contract.expirationDate,
+                    type: evaluation.contract.optionType,
+                  } : undefined,
+                  activeCoreIds: Array.from(enabledCores).filter((id): id is AnalyticalCoreId => id !== 'IA'),
+                  coreWeights,
+                  confluenceScore: summary?.confluencePct !== null && summary?.confluencePct !== undefined ? summary.confluencePct / 100 : undefined,
+                } : undefined;
   return (
     <section className="min-w-0 space-y-5" aria-label="Analizar un activo" data-testid="mode2">
       <header className="flex min-w-0 flex-wrap items-end justify-between gap-3">
@@ -1090,11 +1038,6 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
       <section aria-labelledby="m2-context" className="min-w-0 space-y-3 rounded-lg border border-ss-border bg-ss-panel p-4" data-testid="mode2-context">
       <h3 id="m2-context" className="flex items-center gap-2 text-sm font-semibold text-ss-text"><span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ss-brand text-[11px] font-bold text-ss-onBrand">1</span>Activo y contrato</h3>
       {accountInputs.renderControls(strategy, 'assumptions')}
-      <OwnStrategyPanel open={ownOpen} onToggle={setOwnOpen}
-        participates={enabledCores.has('ESTRATEGIA_PROPIA')} fromMode1={ownFromMode1} reader={accountInputs.portfolioReader}
-        transferSymbol={initSym}>
-        {accountInputs.renderOwnStatus({ strategy, symbol: ownSym })}
-      </OwnStrategyPanel>
       <form onSubmit={onSubmit} className="flex min-w-0 flex-wrap items-end gap-3 text-xs">
         <label className="flex flex-col gap-1">
           <span className="text-ss-muted">Ticker</span>
@@ -1140,8 +1083,8 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
             </ul>
           )}
 
-          {evaluation.bundle && <div className="rounded-lg border border-ss-border bg-ss-panel p-3 text-xs space-y-2" data-testid="chain-selector">
-            <h3 className="font-semibold text-ss-text">Contrato · Cadena de opciones ({side === 'PUT' ? 'puts' : 'calls'})</h3>
+          {evaluation.bundle && <div className="min-w-0 space-y-4 rounded-lg border border-ss-brand/50 border-l-4 border-l-ss-brand bg-ss-panel p-4 text-xs shadow-md" data-testid="chain-selector">
+            <h3 className="text-base font-semibold text-ss-text">Contrato · Cadena de opciones ({side === 'PUT' ? 'puts' : 'calls'})</h3>
             {expirations.length === 0 ? (
               <p className="text-ss-muted">
                 {chainView && chainView.state !== 'UNAVAILABLE'
@@ -1149,10 +1092,10 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
                   : 'Cadena no disponible: no se simulan contratos.'}
               </p>
             ) : (
-              <div className="flex flex-wrap gap-3">
-                <label className="flex min-w-0 max-w-full flex-col gap-1">
-                  <span className="text-ss-muted">Vencimiento</span>
-                  <select aria-label="Vencimiento" className="rounded border border-ss-border bg-ss-bg px-2 py-1 tabular-nums" value={expiration ?? ''}
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-medium text-ss-muted">Vencimiento</span>
+                  <select aria-label="Vencimiento" className="w-full min-w-0 rounded-md border border-ss-border bg-ss-bg px-3 py-2 text-sm tabular-nums text-ss-text focus-visible:border-ss-brand" value={expiration ?? ''}
                     onChange={(e) => {
                       const val = e.target.value || null;
                       setExpiration(val);
@@ -1179,13 +1122,13 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
                     <option value="" disabled>Elegir…</option>
                     {expirations.map((x) => {
                       const dte = daysToExpiration(evaluation.asOf, x);
-                      return <option key={x} value={x}>{x} ({dte} DTE{dte >= DTE_MIN && dte <= DTE_MAX ? ' · en banda' : ''})</option>;
+                      return <option key={x} value={x}>{x} ({dte} DTE{dte >= bands.dteMin && dte <= bands.dteMax ? ' · en banda' : ''})</option>;
                     })}
                   </select>
                 </label>
-                <label className="flex min-w-0 max-w-full flex-col gap-1">
-                  <span className="text-ss-muted">Strike (en banda = Delta {DELTA_MIN.toFixed(2)}–{DELTA_MAX.toFixed(2)})</span>
-                  <select aria-label="Strike" className="rounded border border-ss-border bg-ss-bg px-2 py-1 tabular-nums" value={contractSymbol ?? ''}
+                <label className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-medium text-ss-muted">Strike (en banda = Delta {formatDelta(bands.deltaMin)}–{formatDelta(bands.deltaMax)})</span>
+                  <select aria-label="Strike" className="w-full min-w-0 rounded-md border border-ss-border bg-ss-bg px-3 py-2 text-sm tabular-nums text-ss-text focus-visible:border-ss-brand" value={contractSymbol ?? ''}
                     onChange={(e) => {
                       const chosen = e.target.value;
                       setPendingExpiration(null);
@@ -1210,7 +1153,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
                     }}>
                     <option value="" disabled>Elegir…</option>
                     {strikesForExpiration.map((r) => {
-                      const inBand = Math.abs(r.delta) >= DELTA_MIN && Math.abs(r.delta) <= DELTA_MAX;
+                      const inBand = Math.abs(r.delta) >= bands.deltaMin && Math.abs(r.delta) <= bands.deltaMax;
                       return <option key={r.symbol} value={r.symbol}>${r.strike.toFixed(2)} · Δ {r.delta.toFixed(2)} · prima ${r.mid.toFixed(2)}{inBand ? ' · en banda' : ''}</option>;
                     })}
                   </select>
@@ -1224,7 +1167,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
               </p>
             )}
             {evaluation.contract ? (
-              <p className="tabular-nums text-ss-muted" data-testid="mode2-evaluated-contract">
+              <p className="rounded-md border border-ss-border bg-ss-bg px-3 py-2 tabular-nums text-ss-text [overflow-wrap:anywhere]" data-testid="mode2-evaluated-contract">
                 Contrato evaluado: {evaluation.contract.symbol} · IV {(evaluation.contract.iv * 100).toFixed(1)}% · fuente {evaluation.contract.source}
               </p>
             ) : evaluation.requestedContractNotice ? (
@@ -1713,7 +1656,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
 
       <section aria-labelledby="m2-results-title" id="m2-results" tabIndex={-1} className="min-w-0 scroll-mt-4 space-y-3 focus:outline-none" data-testid="mode2-results">
       <h3 id="m2-results-title" className="flex items-center gap-2 text-sm font-semibold text-ss-text"><span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ss-brand text-[11px] font-bold text-ss-onBrand">3</span>Resultados de la evaluación</h3>
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_27rem]">
         <div className="min-w-0 space-y-4">
           {evaluation && (
             <>
@@ -1723,20 +1666,10 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
                 loading={loading}
                 error={error}
                 summary={summary}
-                conversationContext={{
-                  symbol,
-                  strategy,
-                  underlyingPrice: evaluation.bundle?.spot?.price,
-                  contract: evaluation.contract ? {
-                    strike: evaluation.contract.strike,
-                    expiration: evaluation.contract.expirationDate,
-                    type: evaluation.contract.optionType,
-                  } : undefined,
-                  activeCoreIds: Array.from(enabledCores).filter((id): id is AnalyticalCoreId => id !== 'IA'),
-                  coreWeights,
-                  confluenceScore: summary?.confluencePct !== null && summary?.confluencePct !== undefined ? summary.confluencePct / 100 : undefined,
-                }}
+                conversationContext={assistantContext}
               />
+              <RecentNewsSection result={evaluation.results.find((x) => x.coreId === 'NOTICIAS')} />
+              <GeminiAssistantSection results={evaluation.results} conversationContext={assistantContext ? { ...assistantContext, coreResults: evaluation.results } : undefined} />
               <AiExplainerDrawer symbol={symbol} strategy={strategy} results={evaluation.results} summary={summary} />
             </>
           )}
@@ -1764,6 +1697,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
             onWeightsChange={setCoreWeights}
             initialEnabled={startEnabled}
             lockedIds={NONE_LOCKED}
+            aligned
             initialWeights={coreWeights}
           />
           {evaluation && (
@@ -1788,7 +1722,7 @@ export const AssetDetailMode2: React.FC<AssetDetailMode2Props> = ({
               {evaluation.results.length > 0 && evaluation.computeMs !== null && (
                 <p className="text-[11px] tabular-nums text-ss-subtle" data-testid="compute-time">Cómputo de cores seleccionados: {evaluation.computeMs.toFixed(0)} ms</p>
               )}
-              <Button variant="outline" disabled={!preview || Boolean(pendingExpiration)} onClick={() => setPreviewOpen(true)}>Previsualizar orden (solo lectura)</Button>
+              <Button variant="outline" disabled={!preview || Boolean(pendingExpiration)} onClick={() => setPreviewOpen(true)}>Preparar orden</Button>
             </>
           )}
         </div>

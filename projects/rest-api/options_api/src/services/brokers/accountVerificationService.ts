@@ -76,7 +76,9 @@ export class AccountVerificationService {
     const credentials: BrokerCredentials = {
       apiKey: resolved.credentials.apiKey, secretKey: resolved.credentials.secretKey, paper: true,
       ...(broker === 'IBKR' && p.channel ? { ibkrChannel: p.channel } : {}),
-    };
+      // La cuenta guardada identifica a quién se lee (en TWS, `apiKey` es el host de la pantalla, no la cuenta).
+      ...(broker === 'IBKR' || broker === 'WEBULL' ? { accountNumber: resolved.accountNumber } : {}),
+    } as BrokerCredentials;
 
     let record: VerificationRecord;
     try {

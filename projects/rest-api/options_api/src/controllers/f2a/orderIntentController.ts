@@ -11,6 +11,9 @@ import {
   InsufficientFundsError,
   AccountNotFoundError,
 } from '../../services/f2a/orderIntentCore.js';
+import { OptionIntentRuleError } from '../../services/f2a/optionOrderRules.js';
+import { OPTIONS_ENABLED_BROKERS, OptionsOrderPreflight } from '../../services/f2a/optionsOrderPreflight.js';
+import type { SupportedBroker } from '@sixseven/contracts';
 import type { OrderExecutionService } from '../../services/f2a/orderExecutionService.js';
 import {
   OrderIntentNotFoundError,
@@ -37,13 +40,48 @@ export interface StrictAccess {
 
 const REASON_STATUS = { ACCOUNT_NOT_OWNED: 404, CREDENTIALS_NOT_STORED: 409, VAULT_UNAVAILABLE: 503, STORE_UNAVAILABLE: 503 } as const;
 
+/**
+ * v2-ordenes-paper-desde-modos · D1. Política de órdenes de opción del controlador (común a los dos modos de journal):
+ * preflight de solo lectura ([BRK-07], [BRK-08], [BRK-10]) en `/confirm` y `/submit`, y lista de brokers habilitados
+ * para transmitir ([BRK-11]). Sin preflight inyectado, una CC/CSP de apertura no se confirma ni se transmite (fallo
+ * cerrado). La lista por omisión es `OPTIONS_ENABLED_BROKERS`, vacía en producción; solo las pruebas de la tubería con
+ * dobles inyectan otra lista, sin modificar esa constante.
+ */
+export interface OptionsOrderPolicy {
+  preflight?: OptionsOrderPreflight | undefined;
+  enabledBrokers?: ReadonlySet<SupportedBroker> | undefined;
+  /** Con P-1 cerrada: submit/reconcile/cancel solo para CC/CSP de apertura de ALPACA PAPER (ver `isAlpacaPaperOptionsScopeEnabled`). */
+  scopedToAlpacaPaperOptions?: boolean | undefined;
+}
+
 export class OrderIntentController {
   constructor(
-    private readonly service: OrderIntentCore & { listCombinedIntents?: (accountId?: string) => Promise<unknown[]> },
+    private readonly service: OrderIntentCore & { listCombinedIntents?: (accountId?: string) => Promise<unknown[]>; listCombinedIntentsScoped?: (accountId: string, scope: { ownerRef: string; datastore: 'POSTGRES_SUPABASE' | 'MONGODB' }) => Promise<{ items: unknown[]; persistence: 'OK' | 'UNAVAILABLE' }> },
     private readonly executionService?: OrderExecutionService,
     _runtimeSettings: RuntimeSettings = EMPTY_RUNTIME_SETTINGS,
-    private readonly strict?: StrictAccess
+    private readonly strict?: StrictAccess,
+    private readonly optionsPolicy: OptionsOrderPolicy = {}
   ) {}
+
+  /** [BRK-07/08/10] Preflight de solo lectura de una CC/CSP de apertura; null si la orden no es de ese tipo. */
+  private async optionsPreflight(intent: Parameters<OptionsOrderPreflight['check']>[0], credentials: { apiKey: string; secretKey: string; accountNumber?: string } | null) {
+    if (!OptionsOrderPreflight.applies(intent)) return null;
+    const at = new Date().toISOString();
+    if (!this.optionsPolicy.preflight || !credentials) {
+      return { passed: false, code: 'CAPACITY_NOT_VERIFIABLE' as const, observedAt: at, checks: [],
+        message: !credentials ? 'No hay credenciales de la cuenta para verificar la capacidad con el broker.' : 'El preflight de opciones no está configurado en este servidor.' };
+    }
+    // IBKR/Webull leen la cuenta vinculada por su número (en TWS `apiKey` es el host, no la cuenta); Alpaca no lo necesita.
+    const linked = intent.broker !== 'ALPACA' && credentials.accountNumber ? { accountNumber: credentials.accountNumber } : {};
+    return this.optionsPolicy.preflight.check(intent, { apiKey: credentials.apiKey, secretKey: credentials.secretKey, paper: true, ...linked } as any, credentials.accountNumber);
+  }
+
+  /** Alcance acotado: una intención fuera de «CC/CSP de apertura en ALPACA» no se transmite, concilia ni cancela por esta vía. */
+  private outsideScope(intent: Parameters<OptionsOrderPreflight['check']>[0]): boolean {
+    // Con alcance acotado solo se permite CC/CSP de apertura de los brokers habilitados (por omisión, solo Alpaca).
+    return this.optionsPolicy.scopedToAlpacaPaperOptions === true
+      && !(OptionsOrderPreflight.applies(intent) && (this.optionsPolicy.enabledBrokers ?? new Set(['ALPACA'])).has(intent.broker));
+  }
 
   private caller(req: Request): ReturnType<typeof verifyAccessToken> {
     const key = this.strict?.signingKey;
@@ -96,11 +134,18 @@ export class OrderIntentController {
       const owned = await this.strict.resolveCredentials({ email, accountId: intent.accountId, datastore: session.datastore });
       if (!owned.ok && owned.reason === 'ACCOUNT_NOT_OWNED') { res.status(404).json({ success: false, error: { code: 'ORDER_NOT_FOUND', message: 'Orden no encontrada' } }); return; }
       if (intent.status !== 'CREATED') { res.status(409).json({ success: false, error: { code: 'INVALID_STATE', message: `La orden está en estado ${intent.status}` } }); return; }
+      // D1: una CC/CSP de apertura solo se confirma si el preflight de solo lectura la aprueba; nunca transmite.
+      const preflight = await this.optionsPreflight(intent, owned.ok ? { ...owned.credentials, ...(owned.accountNumber ? { accountNumber: owned.accountNumber } : {}) } : null);
+      if (preflight && !preflight.passed) {
+        res.status(422).json({ success: false, error: { code: preflight.code, message: preflight.message }, data: { preflight } });
+        return;
+      }
       const token = issueConfirmationToken(intent, email, this.strict.signingKey!);
       res.status(200).json({ success: true, data: { confirmationToken: token, expiresInSeconds: 300, summary: {
         broker: intent.broker, accountId: intent.accountId, optionSymbol: intent.optionSymbol, orderAction: intent.orderAction,
         contractsCount: intent.contractsCount, limitPriceCents: intent.limitPriceCents, requiredCollateralCents: intent.requiredCollateralCents,
-      } } });
+        requiredShares: intent.requiredShares, strikeCents: intent.strikeCents, strategyType: intent.strategyType, multiplier: 100,
+      }, ...(preflight ? { preflight } : {}) } });
     } catch (err) { next(err); }
   };
 
@@ -115,6 +160,10 @@ export class OrderIntentController {
     const resolved = await strict.resolveCredentials({ email, accountId: intent.accountId, datastore: session.datastore });
     if (!resolved.ok) {
       res.status(REASON_STATUS[resolved.reason]).json({ success: false, error: { code: resolved.reason, message: resolved.reason === 'ACCOUNT_NOT_OWNED' ? 'Orden no encontrada' : 'No hay credenciales utilizables para la cuenta de la orden' } });
+      return null;
+    }
+    if (this.outsideScope(intent)) {
+      res.status(403).json({ success: false, error: { code: 'TRANSMISSION_DISABLED', message: 'Transmisión de órdenes deshabilitada (compuerta P-1): solo CC/CSP de apertura en Alpaca PAPER están habilitadas.' } });
       return null;
     }
     // IBKR (5.1, H-07): el canal lo declara el cliente en cada paso y nunca se deduce; sin canal válido no hay
@@ -162,11 +211,16 @@ export class OrderIntentController {
     try {
       const raw = req.body || {};
 
-      // Normalize broker
-      let brokerStr: string = String(raw.broker || 'ALPACA').toUpperCase();
-      if (brokerStr.includes('ALPACA')) brokerStr = 'ALPACA';
-      else if (brokerStr.includes('WEBULL')) brokerStr = 'WEBULL';
-      else if (brokerStr.includes('IBKR')) brokerStr = 'IBKR';
+      // [BRK-06] (D1): broker, estrategia, símbolo, acción y cantidad son explícitos; nada se completa por omisión.
+      // Solo se normalizan alias y mayúsculas; un campo ausente queda undefined y lo rechaza el esquema con su ruta.
+      const present = (v: unknown) => v !== undefined && v !== null && String(v).trim() !== '';
+      let brokerStr: string | undefined = present(raw.broker) ? String(raw.broker).toUpperCase() : undefined;
+      if (brokerStr?.includes('ALPACA')) brokerStr = 'ALPACA';
+      else if (brokerStr?.includes('WEBULL')) brokerStr = 'WEBULL';
+      else if (brokerStr?.includes('IBKR')) brokerStr = 'IBKR';
+      const symbolRaw = present(raw.symbol) ? raw.symbol : raw.underlyingSymbol;
+      const quantityRaw = present(raw.contractsCount) ? raw.contractsCount : raw.quantity;
+      const strikeRaw = raw.strikeCents ?? raw.strikePriceCents ?? (raw.strikePriceUSD != null ? Math.round(Number(raw.strikePriceUSD) * 100) : undefined);
 
       // Sin cuenta sustituta (H-25): un accountId ausente o inválido lo rechaza la validación del esquema.
       const accountId = raw.accountId || raw.accountReference;
@@ -175,12 +229,12 @@ export class OrderIntentController {
         clientOrderId: raw.clientOrderId || raw.clientIntentId || `ord-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         accountId,
         broker: brokerStr,
-        strategyType: raw.strategyType || 'CASH_SECURED_PUT',
-        symbol: String(raw.symbol || raw.underlyingSymbol || 'AAPL').toUpperCase().trim(),
-        optionSymbol: String(raw.optionSymbol || raw.occSymbol || '').trim(),
-        orderAction: raw.orderAction || raw.side || 'SELL_TO_OPEN',
-        contractsCount: Number(raw.contractsCount || raw.quantity || 1),
-        strikeCents: Number(raw.strikeCents ?? raw.strikePriceCents ?? Math.round((Number(raw.strikePriceUSD) || 0) * 100)),
+        strategyType: present(raw.strategyType) ? raw.strategyType : undefined,
+        symbol: present(symbolRaw) ? String(symbolRaw).toUpperCase().trim() : undefined,
+        optionSymbol: String(raw.optionSymbol || raw.occSymbol || '').trim().toUpperCase(),
+        orderAction: present(raw.orderAction) ? raw.orderAction : present(raw.side) ? raw.side : undefined,
+        contractsCount: present(quantityRaw) ? Number(quantityRaw) : undefined,
+        ...(strikeRaw !== undefined && strikeRaw !== null ? { strikeCents: Number(strikeRaw) } : {}),
         limitPriceCents: raw.limitPriceCents != null ? Number(raw.limitPriceCents) : raw.limitPriceUSD != null ? Math.round(Number(raw.limitPriceUSD) * 100) : null,
         orderType: raw.orderType || 'LIMIT',
       };
@@ -243,6 +297,11 @@ export class OrderIntentController {
             message: err.message,
           },
         });
+        return;
+      }
+      // [BRK-05], [BRK-06] (D1): contrato inválido, vencido o sin precio límite. No se crea la intención.
+      if (err instanceof OptionIntentRuleError) {
+        res.status(400).json({ success: false, error: { code: err.code, message: err.message } });
         return;
       }
       next(err);
@@ -315,15 +374,28 @@ export class OrderIntentController {
 
   listIntents = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const accountId = req.query.accountId as string | undefined;
+      const rawAccountId = req.query.accountId;
+      if (rawAccountId !== undefined && typeof rawAccountId !== 'string') { res.status(400).json({ success: false, error: { code: 'INVALID_ACCOUNT_ID', message: 'accountId debe ser una cadena' } }); return; }
+      const accountId = rawAccountId;
       if (this.strict) {
-        // Estricto: solo las órdenes del dueño de la cuenta. La lectura persistida por almacén (K1, frente C) aún
-        // no filtra por dueño, así que no se mezcla aquí: se prefiere no listar antes que filtrar mal.
+        // Estricto: solo las órdenes del dueño, leídas de la memoria del proceso y del almacén seleccionado en la sesión
+        // (Supabase o MongoDB, nunca del otro), filtradas por `ownerRef` = email del token.
         if (!accountId) { res.status(400).json({ success: false, error: { code: 'ACCOUNT_REQUIRED', message: 'accountId requerido' } }); return; }
         const email = await this.strictOwner(req, res, accountId);
         if (!email) return;
-        const own = (await this.service.listIntents(accountId)).filter((i) => this.isOwnIntent(i, email));
-        res.status(200).json({ success: true, data: own });
+        const datastore = this.session(req, res)?.datastore;
+        if (!datastore) return;
+        let persistence: 'OK' | 'UNAVAILABLE' = 'OK';
+        let rows: unknown[];
+        if (this.service.listCombinedIntentsScoped) {
+          const r = await this.service.listCombinedIntentsScoped(accountId, { ownerRef: email, datastore });
+          rows = r.items; persistence = r.persistence;
+        } else {
+          rows = await this.service.listIntents(accountId);
+        }
+        const own = (rows as Array<{ ownerRef?: string | null }>).filter((i) => this.isOwnIntent(i, email));
+        // `persistence: 'UNAVAILABLE'` avisa de que el almacén no respondió y la lista solo trae lo que hay en memoria.
+        res.status(200).json({ success: true, data: own, ...(persistence === 'UNAVAILABLE' ? { persistence } : {}) });
         return;
       }
       const combined = this.service.listCombinedIntents ? await this.service.listCombinedIntents(accountId) : await this.service.listIntents(accountId ?? '');
@@ -357,6 +429,7 @@ export class OrderIntentController {
         return;
       }
 
+      if (this.optionsPolicy.scopedToAlpacaPaperOptions && !this.strict) { res.status(403).json({ success: false, error: { code: 'TRANSMISSION_DISABLED', message: 'Transmisión de órdenes deshabilitada (compuerta P-1).' } }); return; }
       const session = this.strict ? this.session(req, res) : null;
       const credentials = this.strict
         ? await this.authorizeForBroker(req, res, intentId, true)
@@ -368,6 +441,23 @@ export class OrderIntentController {
           error: { code: 'CONFIGURATION_INCOMPLETE', message: 'Credenciales del broker no configuradas' },
         });
         return;
+      }
+
+      // D1 · [BRK-11]: transmitir una CC/CSP exige un broker de la lista de habilitación (vacía en producción), sin
+      // llamar al broker. [BRK-07/08/10]: el preflight de solo lectura se repite con lecturas frescas antes de enviar.
+      const pending = await this.service.getIntentById(intentId);
+      if (pending && OptionsOrderPreflight.applies(pending)) {
+        const enabled = this.optionsPolicy.enabledBrokers ?? OPTIONS_ENABLED_BROKERS;
+        if (!enabled.has(pending.broker)) {
+          res.status(403).json({ success: false, error: { code: 'BROKER_NOT_ENABLED_FOR_OPTIONS',
+            message: `La transmisión de CC/CSP en ${pending.broker} no está habilitada: falta la verificación PAPER real autorizada (D2).` } });
+          return;
+        }
+        const preflight = await this.optionsPreflight(pending, credentials);
+        if (preflight && !preflight.passed) {
+          res.status(422).json({ success: false, error: { code: preflight.code, message: preflight.message }, data: { preflight } });
+          return;
+        }
       }
 
       const result = session?.datastore

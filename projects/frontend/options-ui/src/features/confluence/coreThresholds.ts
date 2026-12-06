@@ -5,6 +5,7 @@
  */
 import {
   ACADEMIC_POLICY_C05,
+  STRATEGY_PROPIA_DEFAULT_BANDS,
   INDICADORES_DEFAULT_PARAMETERS,
   USER_MODIFIED_POLICY_SUFFIX,
   dominantIndicadoresHistoryParameter,
@@ -24,16 +25,32 @@ export const INSTITUTIONAL_THRESHOLD_KEYS = [
   'minVolumeHistoryCoverageFraction',
 ] as const;
 export const INDICATOR_THRESHOLD_KEYS = Object.keys(INDICADORES_DEFAULT_PARAMETERS) as (keyof IndicadoresParameters)[];
+/**
+ * Umbrales ya soportados por el contrato de entrada de cada core nuevo (sin tocar `quant-core`):
+ * - ESTRATEGIA_PROPIA: `policy.cspMinAnnualizedReturn` (solo CSP; el 18 % de CC es una constante del evaluador) y las bandas
+ *   de selección EP-04 (DTE) y EP-05 (|Delta|, con el signo del contrato) que ahora admite la política del evaluador.
+ * - TECNICO: `technicalInput.policy` (pivotes, separación de toques, tolerancia de nivel y distancia máxima CC).
+ * - NOTICIAS: `lookbackHours` y `freshnessLimitSeconds` de la entrada del core (el UI los expresa en horas).
+ * - MONTE_CARLO: `policy.minPoP` y la deriva anual del supuesto de mercado (`drift.annualRate`).
+ */
+export const STRATEGY_THRESHOLD_KEYS = ['cspMinAnnualizedReturn', 'dteMin', 'dteMax', 'deltaMin', 'deltaMax'] as const;
+export const TECHNICAL_THRESHOLD_KEYS = ['pivotLeft', 'pivotRight', 'minTouchSeparationBars', 'levelToleranceFraction', 'ccMaxDistanceFraction'] as const;
+export const NEWS_THRESHOLD_KEYS = ['lookbackHours', 'freshnessLimitHours'] as const;
+export const MONTE_CARLO_THRESHOLD_KEYS = ['minPoP', 'annualDrift'] as const;
 
 export type FundamentalThresholdKey = typeof FUNDAMENTAL_THRESHOLD_KEYS[number];
 export type InstitutionalThresholdKey = typeof INSTITUTIONAL_THRESHOLD_KEYS[number];
 export type IndicatorThresholdKey = keyof IndicadoresParameters;
 
 /** Cores cuyos umbrales puede editar el usuario en este Change. */
-export const CONFIGURABLE_CORES = ['FUNDAMENTAL', 'INSTITUCIONAL', 'INDICADORES'] as const;
+export const CONFIGURABLE_CORES = ['ESTRATEGIA_PROPIA', 'TECNICO', 'INDICADORES', 'FUNDAMENTAL', 'INSTITUCIONAL', 'NOTICIAS', 'MONTE_CARLO'] as const;
 export type ConfigurableCoreId = typeof CONFIGURABLE_CORES[number];
 
 export interface CoreThresholdConfig {
+  ESTRATEGIA_PROPIA?: Partial<Record<typeof STRATEGY_THRESHOLD_KEYS[number], number>>;
+  TECNICO?: Partial<Record<typeof TECHNICAL_THRESHOLD_KEYS[number], number>>;
+  NOTICIAS?: Partial<Record<typeof NEWS_THRESHOLD_KEYS[number], number>>;
+  MONTE_CARLO?: Partial<Record<typeof MONTE_CARLO_THRESHOLD_KEYS[number], number>>;
   FUNDAMENTAL?: Partial<Record<FundamentalThresholdKey, number>>;
   INSTITUCIONAL?: Partial<Record<InstitutionalThresholdKey, number>>;
   INDICADORES?: Partial<IndicadoresParameters>;
@@ -47,16 +64,66 @@ function pick(source: Readonly<Record<string, unknown>>, keys: readonly string[]
 
 /** Predeterminados del proyecto: política académica C05 vigente y parámetros D05 de INDICADORES. */
 export const DEFAULT_CORE_THRESHOLDS: Readonly<Record<ConfigurableCoreId, Values>> = Object.freeze({
+  // Valores vigentes hoy en el proveedor local y en el controlador de feeds (el UI no inventa predeterminados).
+  // Las bandas salen del propio evaluador (una sola fuente): DTE 30–45 y |Delta| 0.20–0.35.
+  ESTRATEGIA_PROPIA: Object.freeze({ cspMinAnnualizedReturn: 0.1, ...STRATEGY_PROPIA_DEFAULT_BANDS }),
+  TECNICO: Object.freeze({ pivotLeft: 3, pivotRight: 3, minTouchSeparationBars: 3, levelToleranceFraction: 0.01, ccMaxDistanceFraction: 0.05 }),
+  NOTICIAS: Object.freeze({ lookbackHours: 72, freshnessLimitHours: 24 }),
+  MONTE_CARLO: Object.freeze({ minPoP: 0.7, annualDrift: 0 }),
   FUNDAMENTAL: pick(ACADEMIC_POLICY_C05.fundamental, FUNDAMENTAL_THRESHOLD_KEYS),
   INSTITUCIONAL: pick(ACADEMIC_POLICY_C05.institucional, INSTITUTIONAL_THRESHOLD_KEYS),
   INDICADORES: pick(INDICADORES_DEFAULT_PARAMETERS, INDICATOR_THRESHOLD_KEYS),
 });
 
 export const THRESHOLD_KEYS: Readonly<Record<ConfigurableCoreId, readonly string[]>> = Object.freeze({
+  ESTRATEGIA_PROPIA: STRATEGY_THRESHOLD_KEYS,
+  TECNICO: TECHNICAL_THRESHOLD_KEYS,
+  NOTICIAS: NEWS_THRESHOLD_KEYS,
+  MONTE_CARLO: MONTE_CARLO_THRESHOLD_KEYS,
   FUNDAMENTAL: FUNDAMENTAL_THRESHOLD_KEYS,
   INSTITUCIONAL: INSTITUTIONAL_THRESHOLD_KEYS,
   INDICADORES: INDICATOR_THRESHOLD_KEYS,
 });
+
+/**
+ * Campos que muestra el formulario de cada core: como máximo MAX_FORM_FIELDS, los más útiles e interpretables. Las claves
+ * restantes de `THRESHOLD_KEYS` siguen siendo válidas en la configuración (p. ej. por programa) pero no se editan en pantalla.
+ * INDICADORES conserva sus 16 parámetros en el contrato; el formulario muestra 8: RSI (periodo y niveles), las tres EMA,
+ * el multiplicador de Bollinger y la puntuación mínima. MACD, ADX y el periodo de Bollinger quedan en sus valores convencionales.
+ */
+export const MAX_FORM_FIELDS = 8;
+export const FORM_KEYS: Readonly<Record<ConfigurableCoreId, readonly string[]>> = Object.freeze({
+  ESTRATEGIA_PROPIA: STRATEGY_THRESHOLD_KEYS,
+  TECNICO: TECHNICAL_THRESHOLD_KEYS,
+  INDICADORES: ['rsiPeriod', 'rsiLower', 'rsiUpper', 'emaShort', 'emaMedium', 'emaLong', 'bollingerMultiplier', 'passScore'],
+  FUNDAMENTAL: FUNDAMENTAL_THRESHOLD_KEYS,
+  INSTITUCIONAL: INSTITUTIONAL_THRESHOLD_KEYS,
+  NOTICIAS: NEWS_THRESHOLD_KEYS,
+  MONTE_CARLO: MONTE_CARLO_THRESHOLD_KEYS,
+});
+
+/** Límites de la interfaz para los cores nuevos (más estrechos que los del esquema del core, que solo exige validez). */
+export interface FieldBound { min: number; max: number; integer?: boolean }
+export const FIELD_BOUNDS: Readonly<Record<string, FieldBound>> = Object.freeze({
+  cspMinAnnualizedReturn: { min: 0, max: 1 },
+  // DTE: al menos 1 día (un contrato vencido no es candidato) y como mucho 365 (Monte Carlo admite hasta 366).
+  dteMin: { min: 1, max: 365, integer: true },
+  dteMax: { min: 1, max: 365, integer: true },
+  // Delta en magnitud: el evaluador le aplica el signo (CALL +, PUT −).
+  deltaMin: { min: 0.05, max: 0.95 },
+  deltaMax: { min: 0.05, max: 0.95 },
+  pivotLeft: { min: 1, max: 20, integer: true },
+  pivotRight: { min: 1, max: 20, integer: true },
+  minTouchSeparationBars: { min: 1, max: 50, integer: true },
+  levelToleranceFraction: { min: 0.001, max: 0.05 },
+  ccMaxDistanceFraction: { min: 0.005, max: 0.2 },
+  // La ventana no puede exceder las 72 h que el feed descarga (un valor mayor aparentaría noticias que no se pidieron).
+  lookbackHours: { min: 1, max: 72, integer: true },
+  freshnessLimitHours: { min: 1, max: 72, integer: true },
+  minPoP: { min: 0.5, max: 0.95 },
+  annualDrift: { min: -0.2, max: 0.2 },
+});
+const BOUNDED_CORES: readonly ConfigurableCoreId[] = ['ESTRATEGIA_PROPIA', 'TECNICO', 'NOTICIAS', 'MONTE_CARLO'];
 
 /** Máximo de velas cerradas que la aplicación puede aportar con el histórico diario que solicita ([UMB-ED-04]). */
 export const UI_MAX_INDICATOR_BARS = 280;
@@ -98,6 +165,33 @@ export interface ThresholdIssue { field: string; code: string; message: string }
  */
 export function validateThresholds(coreId: ConfigurableCoreId, values: Record<string, unknown>): ThresholdIssue[] {
   const field = (path: string) => path.replace(/^(policy|parameters)\.?/, '') || '*';
+  if (BOUNDED_CORES.includes(coreId)) {
+    const issues: ThresholdIssue[] = [];
+    for (const key of THRESHOLD_KEYS[coreId]) {
+      if (!(key in values)) continue;
+      const value = values[key];
+      const bound = FIELD_BOUNDS[key]!;
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        issues.push({ field: key, code: 'INVALID_DATA', message: 'Debe ser un número finito.' });
+      } else if (value < bound.min || value > bound.max) {
+        issues.push({ field: key, code: 'OUT_OF_RANGE', message: `Debe estar entre ${bound.min} y ${bound.max}.` });
+      } else if (bound.integer && !Number.isInteger(value)) {
+        issues.push({ field: key, code: 'NOT_INTEGER', message: 'Debe ser un número entero.' });
+      }
+    }
+    // Relaciones entre umbrales (el mínimo no puede superar al máximo), con los predeterminados para el campo ausente.
+    if (coreId === 'ESTRATEGIA_PROPIA') {
+      const d = DEFAULT_CORE_THRESHOLDS.ESTRATEGIA_PROPIA;
+      const pick = (key: string) => (typeof values[key] === 'number' ? values[key] as number : d[key]!);
+      if (!issues.some((i) => i.field === 'dteMin' || i.field === 'dteMax') && pick('dteMin') > pick('dteMax')) {
+        issues.push({ field: 'dteMax', code: 'MIN_ABOVE_MAX', message: 'El DTE mínimo no puede superar al máximo.' });
+      }
+      if (!issues.some((i) => i.field === 'deltaMin' || i.field === 'deltaMax') && pick('deltaMin') > pick('deltaMax')) {
+        issues.push({ field: 'deltaMax', code: 'MIN_ABOVE_MAX', message: 'El Delta mínimo no puede superar al máximo.' });
+      }
+    }
+    return issues;
+  }
   if (coreId === 'INDICADORES') {
     const issues: ThresholdIssue[] = validateIndicadoresParameters(values)
       .map((issue) => ({ field: field(issue.path), code: issue.code, message: issue.message }));
@@ -110,8 +204,9 @@ export function validateThresholds(coreId: ConfigurableCoreId, values: Record<st
     }
     return issues;
   }
-  const policy = derivedPolicy(coreId, { [coreId]: values } as CoreThresholdConfig);
-  const issues = coreId === 'FUNDAMENTAL' ? validateFundamentalPolicy(policy) : validateInstitutionalPolicy(policy);
+  const policyCore = coreId as 'FUNDAMENTAL' | 'INSTITUCIONAL';
+  const policy = derivedPolicy(policyCore, { [policyCore]: values } as CoreThresholdConfig);
+  const issues = policyCore === 'FUNDAMENTAL' ? validateFundamentalPolicy(policy) : validateInstitutionalPolicy(policy);
   return issues.map((issue) => ({ field: field(issue.path), code: issue.code, message: issue.message }));
 }
 

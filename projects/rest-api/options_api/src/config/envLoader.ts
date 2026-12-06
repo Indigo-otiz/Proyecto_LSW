@@ -15,6 +15,15 @@ export function createEnvironmentLoader(options:EnvironmentLoaderOptions={}):()=
  };
 }
 export const loadEnvironment=createEnvironmentLoader();
+/**
+ * Variables de lanzamiento del sistema operativo que se reenvían a procesos hijos (p. ej. el worker de Python de IBKR). Lista cerrada:
+ * nunca claves ni secretos de la aplicación. Sin ellas el `python` de Windows (alias del instalador) no arranca con un entorno vacío.
+ */
+const OS_LAUNCH_VARIABLES: readonly string[] = ['PATH','PATHEXT','SYSTEMROOT','WINDIR','COMSPEC','TMPDIR','TEMP','TMP',
+  'USERPROFILE','LOCALAPPDATA','APPDATA','PROGRAMDATA','PROGRAMFILES','PROGRAMFILES(X86)','HOMEDRIVE','HOMEPATH','HOME'];
+export function getOsLaunchEnvironment(source: Readonly<Record<string, string | undefined>> = process.env): Readonly<Record<string,string>> {
+  return Object.freeze(Object.fromEntries(OS_LAUNCH_VARIABLES.flatMap((key) => typeof source[key] === 'string' ? [[key, source[key] as string]] : [])));
+}
 /** Modo del journal de órdenes (`legacy` por omisión). Lectura aditiva; la interpreta `parseJournalMode`. */
 export function getOrderJournalMode(): string | undefined {
   if (process.env['ORDER_JOURNAL_MODE']) return process.env['ORDER_JOURNAL_MODE'];
@@ -53,6 +62,26 @@ export function isOrderTransmissionEnabled(): boolean {
     }
   }
   return false;
+}
+
+/**
+ * Habilitación LOCAL de brokers para transmitir CC/CSP (lista BRK-11): variable de PROCESO `LOCAL_OPTIONS_BROKERS`
+ * (p. ej. `ALPACA,WEBULL,IBKR`). Nunca se lee del `.env`. Vacía por omisión: rige la lista vacía de producción.
+ */
+export function getLocalOptionsBrokers(): ReadonlySet<'ALPACA' | 'WEBULL' | 'IBKR'> {
+  const raw = process.env['LOCAL_OPTIONS_BROKERS'] ?? '';
+  const out = new Set<'ALPACA' | 'WEBULL' | 'IBKR'>();
+  for (const part of raw.split(',')) { const b = part.trim().toUpperCase(); if (b === 'ALPACA' || b === 'WEBULL' || b === 'IBKR') out.add(b); }
+  return out;
+}
+
+/**
+ * Habilitación local ACOTADA (no abre P-1): solo `LOCAL_PAPER_OPTIONS_SCOPE=ALPACA_PAPER` en el entorno del PROCESO
+ * (la define el lanzador local; nunca se lee del archivo .env). Permite únicamente submit/reconcile/cancel de intenciones
+ * CC/CSP de apertura de ALPACA PAPER; todo lo demás sigue sujeto a la compuerta P-1 cerrada.
+ */
+export function isAlpacaPaperOptionsScopeEnabled(): boolean {
+  return process.env['LOCAL_PAPER_OPTIONS_SCOPE'] === 'ALPACA_PAPER';
 }
 
 export function getGeminiApiKey(): string | undefined {

@@ -41,7 +41,9 @@ Las semillas no contienen usuarios, cuentas, órdenes, credenciales ni claves. L
 
 ## Estados de orden y limitación B2
 
-El CHECK de `f2a_order_intents.status` acepta siete estados: `CREATED`, `SUBMITTED`, `ACCEPTED`, `UNKNOWN`, `FILLED`, `REJECTED`, `CANCELLED`. El **diario de órdenes** escribe esos siete estados en ambos almacenes. El **gestor de persistencia** traduce antes de escribir (`CREATED` → `DRAFT`, `ACCEPTED` → `PENDING_BROKER`, y reduce otros a `DRAFT`): en PostgreSQL esos valores son rechazados por el CHECK, de modo que por esa vía solo se guardan `FILLED` y `REJECTED`; en MongoDB se guardan los siete. Esta limitación (B2) está documentada y **no** tiene una solución en el producto.
+El CHECK de `f2a_order_intents.status` acepta siete estados: `CREATED`, `SUBMITTED`, `ACCEPTED`, `UNKNOWN`, `FILLED`, `REJECTED`, `CANCELLED`. El **diario de órdenes** escribe esos siete estados en ambos almacenes. El **gestor de persistencia** envía a PostgreSQL el estado tal cual cuando es uno de esos siete (cualquier otro valor se guarda como `UNKNOWN`), de modo que el listado persistido refleja el estado real de cada orden. El listado de una sesión verificada lee solo el almacén seleccionado y solo las órdenes de su dueño (`owner_ref` en PostgreSQL, `ownerRef` en MongoDB); si el almacén no responde, el listado lo indica con `persistence: "UNAVAILABLE"` y no devuelve un vacío silencioso. Ni el instalador ni los scripts directos cambian: el esquema ya contiene esas columnas y los siete estados.
+
+El flujo de órdenes CC/CSP PAPER no añade estados, campos, tablas ni colecciones. Antes de transmitir se exige un registro durable del estado `SUBMITTED`: con el diario de órdenes (`ORDER_JOURNAL_MODE=isolated`) se escribe en el almacén de la sesión; por el gestor de persistencia (modo por omisión) se guarda en el almacén de la sesión (PostgreSQL o MongoDB), y si ese almacén no lo confirma la orden **no se envía**.
 
 Otra limitación conocida (B1): el nivel de opciones de una cuenta se guarda como 0 hasta que el broker responde con el nivel real al dar de alta la cuenta con credenciales.
 

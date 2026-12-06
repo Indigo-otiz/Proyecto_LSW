@@ -120,7 +120,7 @@ export const PreflightModal: React.FC<PreflightModalProps> = ({
     }
     const confirmation = await api.confirmOrderIntent(created.data.id);
     setIsSubmitting(false);
-    if (!confirmation.success || !confirmation.data) {
+    if (!confirmation.success || !confirmation.data?.confirmationToken) {
       setSubmissionError(confirmation.error || 'No se pudo obtener la confirmación del servidor.');
       return;
     }

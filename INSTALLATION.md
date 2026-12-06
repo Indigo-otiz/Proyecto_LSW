@@ -357,7 +357,7 @@ CREDENTIAL_ENCRYPTION_KEY=<cadena aleatoria larga>
   ```
 
   Pegue cada resultado solo en su `.env`, nunca en el repositorio ni en el chat.
-- **Proveedores y brokers:** las claves de proveedores de datos, IA y brokers dependen de la función que quiera activar (nunca con credenciales reales de trading; solo PAPER). Detalle de cada variable en [configuración](docs/configuracion.md).
+- **Proveedores y brokers:** las claves de proveedores de datos, IA y brokers dependen de la función que quiera activar (nunca con credenciales reales de trading; solo PAPER). La instalación no habilita la transmisión de órdenes: deje sin definir `ENABLE_ORDER_TRANSMISSION`, `TRANSMISSION_GATE_OPEN`, `LOCAL_OPTIONS_BROKERS` y `LOCAL_PAPER_OPTIONS_SCOPE` (`npm run dev` entrega por sí mismo `LOCAL_OPTIONS_BROKERS` con los tres brokers al API, pero sin la compuerta abierta nada se transmite). Para operar con cuentas PAPER de Alpaca, Webull o IBKR (incluidas las dependencias Python de IBKR) siga la [guía de brokers](docs/guia-brokers-ibkr-webull.md). Detalle de cada variable en [configuración](docs/configuracion.md).
 
 ### C2. Ejecutar la aplicación
 

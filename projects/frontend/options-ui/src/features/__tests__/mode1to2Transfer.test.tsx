@@ -54,8 +54,7 @@ describe('Analizar desde Modo 1 conserva la selección de cores, sin activación
     await waitFor(() => expect(ownBox().checked).toBe(true));
     expect(screen.queryByLabelText('Símbolo de la declaración manual')).toBeNull();
     expect(screen.queryByRole('button', { name: /Activar Estrategia propia para/ })).toBeNull();
-    expect(screen.getByTestId('mode2-own-strategy-from-mode1').textContent).toBe('Incluida desde Modo 1 para AAPL.');
-    expect(screen.getByTestId('own-ep10-pending').textContent).toContain('es una condición de la orden');
+    expect(screen.queryByTestId('mode2-own-strategy')).toBeNull();
     expect((screen.getByLabelText('Peso Soportes y resistencias') as HTMLInputElement).value).toBe('2');
 
     await goMode1();
@@ -63,7 +62,6 @@ describe('Analizar desde Modo 1 conserva la selección de cores, sin activación
     await screen.findByTestId('mode2', {}, { timeout: 15000 });
     await waitFor(() => expect(screen.getByLabelText('Ticker')).toHaveProperty('value', 'MSFT'));
     await waitFor(() => expect(ownBox().checked).toBe(true)); // sin alcance de símbolos: vale para el activo analizado
-    expect(screen.getByTestId('own-auto-scope').textContent).toContain('Evalúa MSFT con el contrato seleccionado');
   });
 
   it('[M2UX-07] rev. 7: al volver de Modo 1 a un CC en Modo 2 no hay tendencia declarada que conservar ni almacenamiento', async () => {

@@ -3,7 +3,7 @@ export * from './coreRegistry.js';
 export * from './confluence.js';
 export * from './iaFallback.js';
 // Plugins analíticos (C02–C07). Reexport sin efectos: el registro es explícito del integrador.
-export { strategyPropiaCore } from './strategyPropia/index.js';
+export { strategyPropiaCore, STRATEGY_PROPIA_DEFAULT_BANDS } from './strategyPropia/index.js';
 export { technicalCore } from './tecnico/index.js';
 export * from './observations/index.js';
 export { indicadoresPlugin } from './indicadores/index.js';

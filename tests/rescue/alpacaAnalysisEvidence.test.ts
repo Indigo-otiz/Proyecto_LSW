@@ -48,6 +48,34 @@ describe('Alpaca analysis-only account evidence', () => {
       expect(r.portfolio.committedShares).toBeNull();
     }
   });
+  const cspOrder = (over: Record<string, unknown> = {}) => ({ id: 'o1', asset_class: 'us_option', symbol: 'MSFT270115P00400000', side: 'sell', position_intent: 'sell_to_open', order_class: 'simple', status: 'new', qty: '1', filled_qty: '0', ...over });
+  it('una CSP abierta de OTRO símbolo reserva su colateral (strike x 100) sin invalidar el efectivo ni las acciones de AAPL', async () => {
+    const r = await setup({ orders: [cspOrder()] }).service.read(query);
+    expect(r.commitments.status).toBe('COMPLETE');
+    expect(r.evidence.availableCash.value).toBe(10000); // min(50000 − 40000 de reserva, 40000)
+    expect(r.evidence.availableShares.value).toBe(125);
+    expect(r.portfolio.reservedForShortPuts).toBe(40000);
+    expect(r.limitations).toContain('OPEN_OPTION_ORDERS_COLLATERAL_RESERVED');
+  });
+  it('solo la parte sin ejecutar de la orden reserva colateral', async () => {
+    const r = await setup({ orders: [cspOrder({ qty: '2', filled_qty: '1' })] }).service.read(query);
+    expect(r.portfolio.reservedForShortPuts).toBe(40000);
+  });
+  it('cualquier otra orden abierta (compra de acciones, mleg, sin intención o con símbolo inválido) sigue invalidando la capacidad', async () => {
+    for (const order of [
+      { id: 'x', asset_class: 'us_equity', symbol: 'AAPL', side: 'buy', qty: '10' }, cspOrder({ order_class: 'mleg' }),
+      cspOrder({ position_intent: undefined }), cspOrder({ symbol: 'BAD' }), cspOrder({ qty: '1.5' }),
+    ]) {
+      const r = await setup({ orders: [cspOrder(), order] }).service.read(query);
+      expect(r.commitments.status).toBe('UNAVAILABLE'); expect(r.evidence.availableCash.value).toBeNull();
+    }
+  });
+  it('un call pendiente sin acciones suficientes no se normaliza y con acciones compromete 100 por contrato', async () => {
+    const call = cspOrder({ symbol: 'AAPL270115C00400000' });
+    expect((await setup({ orders: [call] }).service.read(query)).commitments.status).toBe('COMPLETE'); // 150 acciones cubren 1 contrato
+    expect((await setup({ orders: [call] }).service.read(query)).evidence.availableShares.value).toBe(50); // min(125 libres, 150 − 100 prometidas)
+    expect((await setup({ orders: [cspOrder({ symbol: 'AAPL270115C00400000', qty: '2' })] }).service.read(query)).commitments.status).toBe('UNAVAILABLE');
+  });
   it('unknown share restrictions block CC while independently verified cash still permits CSP analysis', () => {
     const recommendation = evaluateRecommendation({ status: 'AVAILABLE', origin: 'CONNECTED_ACCOUNT',
       sharesOwned: 100, committedShares: null, averageCostBasis: 80, freeCash: 40000,

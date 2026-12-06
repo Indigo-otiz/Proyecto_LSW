@@ -139,55 +139,42 @@ describe('RSC-DECL-01 · tendencia CC en Modo 2 (rev. 7: automática, sin select
     expect(screen.queryByLabelText('Símbolo de la declaración manual')).toBeNull(); // sin escribir símbolos
     expect(screen.queryByLabelText('Tendencia CC manual')).toBeNull();
     expect(screen.queryByTestId('trend-choice')).toBeNull();
-    expect(screen.getByTestId('own-cc-trend-auto').textContent).toContain('velas diarias verificadas');
     expect(screen.queryByRole('button', { name: /Activar Estrategia propia/ })).toBeNull();
     view.unmount();
     wrap(<OpportunityScreenerMode1 loadMarket={loadMarket} provider={provider()} />);
     fireEvent.change(screen.getByLabelText('Estrategia', { exact: true }), { target: { value: 'COVERED_CALL' } });
     expect(screen.queryByLabelText('Tendencia CC manual')).toBeNull();
-    expect(screen.getByTestId('own-cc-trend-auto').textContent).toContain('Tendencia CC automática');
   }, 30000);
 });
 
 describe('Configuración del análisis y Estrategia propia · Opcional en Modo 2', () => {
-  it('configuración: encabezado, resumen corto con supuestos, «Editar» visible y detalles plegados; la evaluación recibe los mismos supuestos', async () => {
+  it('sin tarjeta de supuestos; la evaluación recibe los valores internos (1 contrato, $0.00)', async () => {
     const calls: Array<{ assumptions?: Record<string, unknown> }> = [];
     const base = provider();
     const spyProvider = { id: 'FAKE', evaluate: async (req: Parameters<typeof base.evaluate>[0]) => { calls.push(req as never); return base.evaluate(req); } };
     wrap(<AssetDetailMode2 initialSymbol="AAPL" loadMarket={loadMarket} provider={spyProvider} now={NOW} autoLoad={false} />);
-    const bar = screen.getByLabelText('Supuestos del análisis');
-    expect(within(bar).getByRole('heading', { name: 'Supuestos del análisis' })).toBeDefined();
-    expect(screen.getByTestId('assumptions-summary').textContent).toMatch(/1 contrato.*Comisión simulada PAPER: \$0\.00 \(supuesto\)/);
-    expect(within(bar).getByRole('button', { name: 'Editar' })).toBeDefined();
-    expect((screen.getByTestId('assumptions-details') as HTMLDetailsElement).open).toBe(false);
-    // la activación no aparece en la barra: vive en su panel
-    expect(within(bar).queryByTestId('own-activation')).toBeNull();
-    fireEvent.click(within(bar).getByRole('button', { name: 'Editar' }));
-    expect(screen.queryByLabelText('Comisiones estimadas de análisis')).toBeNull(); // rev. 7: comisión simulada fija
-    fireEvent.change(screen.getByLabelText('Contratos de análisis'), { target: { value: '3' } });
+    expect(screen.queryByLabelText('Supuestos del análisis')).toBeNull();
+    expect(screen.queryByText('Supuestos del análisis')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    expect(screen.queryByLabelText('Contratos de análisis')).toBeNull();
+    expect(screen.queryByTestId('assumptions-details')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Evaluar' }));
     await waitFor(() => expect(calls.length).toBeGreaterThan(0), { timeout: 15000 });
-    expect(calls.at(-1)!.assumptions).toMatchObject({ totalFees: 0, contractQuantity: 3 }); // comisión simulada PAPER $0
+    expect(calls.at(-1)!.assumptions).toMatchObject({ totalFees: 0, contractQuantity: 1 }); // valores internos: 1 contrato, comisión simulada PAPER $0
   }, 30000);
 
-  it('panel plegado al inicio; el resumen distingue incluida/no incluida; muestra el activo evaluado y EP-10 pendiente', async () => {
+  it('no hay tarjeta «Estrategia propia · Opcional»; el core sigue incluido por defecto, se puede desmarcar y conserva el estado al cambiar de ticker', async () => {
     wrap(<AssetDetailMode2 initialSymbol="AAPL" loadMarket={loadMarket} provider={provider()} now={NOW} autoLoad={false} />);
-    const panel = () => screen.getByTestId('mode2-own-strategy') as HTMLDetailsElement;
-    const state = () => screen.getByTestId('mode2-own-strategy-state').textContent;
-    expect(panel().open).toBe(false);
-    expect(state()).toContain('Incluida'); // rev. 9: Estrategia propia parte seleccionada en Modo 2
-    expect(state()).not.toContain('No incluida');
-    fireEvent.click(within(panel()).getByText('Estrategia propia · Opcional'));
-    expect(screen.getByTestId('own-auto-scope').textContent).toContain('Evalúa AAPL con el contrato seleccionado');
-    expect(screen.getByTestId('own-ep10-pending').textContent).toContain('es una condición de la orden');
-    expect(panel().textContent).toContain('Incluirla no es una evaluación aprobada');
-    fireEvent.click(screen.getByLabelText('Activar Estrategia propia')); // la persona la desmarca
-    await waitFor(() => expect(state()).toContain('No incluida'));
-    fireEvent.click(screen.getByLabelText('Activar Estrategia propia'));
-    await waitFor(() => expect(state()).toContain('Incluida'));
+    const box = () => screen.getByLabelText('Activar Estrategia propia') as HTMLInputElement;
+    expect(screen.queryByTestId('mode2-own-strategy')).toBeNull();
+    expect(screen.queryByText('Estrategia propia · Opcional')).toBeNull();
+    expect(box().checked).toBe(true); // rev. 9: parte seleccionada
+    fireEvent.click(box());
+    await waitFor(() => expect(box().checked).toBe(false));
+    fireEvent.click(box());
+    await waitFor(() => expect(box().checked).toBe(true));
     fireEvent.change(screen.getByLabelText('Ticker'), { target: { value: 'MSFT' } });
-    expect(state()).toContain('Incluida'); // sin alcance: sigue incluida para el nuevo activo
-    expect(screen.getByTestId('own-auto-scope').textContent).toContain('Evalúa MSFT con el contrato seleccionado');
+    expect(box().checked).toBe(true);
   }, 30000);
 });
 
@@ -207,7 +194,6 @@ describe('Estrategia propia opcional en Modo 2 (rev. 5: se incluye como cualquie
   it('desde Modo 1 con Estrategia propia en la selección: llega incluida para el activo analizado', async () => {
     wrap(<AssetDetailMode2 initialSymbol="AAPL" initialEnabled={CORE_IDS} loadMarket={loadMarket} provider={provider()} now={NOW} autoLoad={false} />);
     expect(box().checked).toBe(true);
-    expect(screen.getByTestId('mode2-own-strategy-from-mode1').textContent).toBe('Incluida desde Modo 1 para AAPL.');
     for (const id of CORE_IDS) expect((screen.getByLabelText(`Activar ${CORE_LABELS[id]}`) as HTMLInputElement).checked).toBe(true);
   });
 
@@ -217,7 +203,6 @@ describe('Estrategia propia opcional en Modo 2 (rev. 5: se incluye como cualquie
     fireEvent.change(screen.getByLabelText('Estrategia'), { target: { value: 'COVERED_CALL' } });
     expect(box().checked).toBe(true);
     expect(screen.queryByTestId('mode2-own-strategy-notice')).toBeNull();
-    expect(screen.getByTestId('own-cc-trend-auto')).toBeDefined(); // [D1-05] tendencia automática para NVDA
   });
 
   it('sin cuenta con datos: el core participa y queda «No se pudo evaluar»; la cuenta no se presenta como verificada', async () => {
@@ -225,8 +210,6 @@ describe('Estrategia propia opcional en Modo 2 (rev. 5: se incluye como cualquie
     await waitFor(() => expect(screen.getByTestId('core-grid')).toBeDefined(), { timeout: 15000 });
     expect(box().checked).toBe(true);
     expect(screen.getByTestId('diag-state-ESTRATEGIA_PROPIA').textContent).toBe('No se pudo evaluar');
-    expect(screen.getByTestId('mode2-own-strategy-reader').textContent).toContain('efectivo y acciones no disponibles');
-    expect(screen.getByTestId('mode2-own-strategy-reader').textContent).not.toContain('Datos de cartera:');
   }, 30000);
 });
 
@@ -239,7 +222,6 @@ describe('Continuidad Modo 1 → Modo 2 (rev. 5)', () => {
     expect(screen.queryByLabelText('Tendencia CC manual')).toBeNull();
     view.unmount();
     wrap(<AssetDetailMode2 initialSymbol="AAPL" initialEnabled={CORE_IDS} loadMarket={loadMarket} provider={provider()} now={NOW} autoLoad={false} />);
-    expect(screen.getByTestId('own-ep10-pending').textContent).toContain('es una condición de la orden');
     expect(screen.queryByTestId('own-activation-status')).toBeNull();
   });
 

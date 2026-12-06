@@ -250,6 +250,17 @@ describe('INSTITUCIONAL e INS-04 por contrato (OPTION_VOLUME_HISTORY)', () => {
     expect(await run(undated)).toMatchObject({ reasonCode: 'DATA_INCOMPLETE' });
     const oneLeg = chainRouter({ contracts: () => ({ option_contracts: mkContracts((c) => (c.symbol === occ('P', 230) ? null : c)) }) });
     expect(await run(oneLeg)).toMatchObject({ reasonCode: 'DATA_INCOMPLETE' });
+    // Causas distintas con mensajes propios (evidencia real de Alpaca, 2026-11-26: MSFT 2027-01-08 trae open_interest y open_interest_date NULOS
+    // en los 150 contratos, mientras que 2026-12-18 trae una única fecha, 2026-11-24, en 210 de 242).
+    const mixedRes = await run(mixed);
+    expect(mixedRes.status === 'UNAVAILABLE' && mixedRes.message).toMatch(/2 fechas oficiales distintas \(2026-11-09, 2026-11-10\)/);
+    const undatedRes = await run(undated);
+    expect(undatedRes.status === 'UNAVAILABLE' && undatedRes.message).toMatch(/contratos publican interés abierto sin fecha oficial/);
+    const unpublished = chainRouter({ contracts: () => ({ option_contracts: mkContracts((c) => ({ ...c, open_interest: null, open_interest_date: null })) }) });
+    const unpublishedRes = await run(unpublished);
+    expect(unpublishedRes).toMatchObject({ status: 'UNAVAILABLE', reasonCode: 'DATA_NOT_PUBLISHED' });
+    expect(unpublishedRes.status === 'UNAVAILABLE' && unpublishedRes.message).toMatch(/0 de \d+ contratos lo traen \(open_interest nulo\)/);
+    expect(unpublishedRes.status === 'UNAVAILABLE' && unpublishedRes.message).not.toMatch(/única fecha oficial coherente/);
     expect(await run(chainRouter(), chainActive, 225)).toMatchObject({ reasonCode: 'DATA_INCOMPLETE' });
     expect(await service(chainActive, (async () => json({}, 403)) as never).institucional('AAPL', EXP, occ('P', 220), 220, DS)).toMatchObject({ reasonCode: 'PROVIDER_REJECTED' });
     expect(await run(chainRouter(), { ...chainActive, OPTION_CHAIN: { code: 'ALPACA' } })).toMatchObject({ reasonCode: 'CREDENTIALS_MISSING' });
@@ -593,7 +604,50 @@ describe('NOTICIAS (NEWS + earnings de CORPORATE_ACTIONS, vía catálogo)', () =
     expect(await service({}).noticias('AAPL', '2026-11-20', params, DS)).toMatchObject({ status: 'UNAVAILABLE', reasonCode: 'CREDENTIALS_MISSING' });
     // RSS aún no tiene adaptador: elegirlo como NEWS no cae silenciosamente a Alpaca.
     const rss = await service({ ...FULL, NEWS: { code: 'RSS' } }, router({ 'calendar/earnings': () => json(earnings) }).fetcher).noticias('AAPL', '2026-11-20', params, DS);
-    expect((rss as any).payload.sources[0]).toMatchObject({ source: 'NEWS', status: 'UNAVAILABLE', errorCode: 'PROVIDER_NOT_SUPPORTED' });
+    // Se declara con el proveedor REAL que nombra el catálogo (RSS es una fuente admitida por el contrato), no con el nombre de la capacidad.
+    expect((rss as any).payload.sources[0]).toMatchObject({ source: 'RSS', status: 'UNAVAILABLE', errorCode: 'PROVIDER_NOT_SUPPORTED' });
+  });
+});
+
+describe('NOTICIAS: normalización de las fuentes declaradas (contrato del core)', () => {
+  const params = { lookbackHours: 72, freshnessLimitSeconds: 86_400 };
+  const coverage = { maxHorizonDays: 120, probeLookbackDays: 400 };
+  const evaluate = (feed: any) => noticiasPlugin.evaluate({ symbol: 'AAPL', strategy: 'CASH_SECURED_PUT', asOf: NOW.toISOString(), evaluatedAt: NOW.toISOString(), ...feed.payload } as never);
+  const sourcesOf = (feed: any) => feed.payload.sources.map((x: any) => x.source);
+  const news = router({ 'v1beta1/news': () => json({ news: [{ id: 1, headline: 'AAPL corporate update', created_at: '2026-11-11T12:00:00Z', symbols: ['AAPL'] }] }) });
+
+  it('caso real (MongoDB): CORPORATE_ACTIONS = FMP sin credencial → se declara FMP UNAVAILABLE, el core NO lo rechaza y la fuente del calendario es FMP', async () => {
+    const feed: any = await service({ NEWS: FULL.NEWS, CORPORATE_ACTIONS: { code: 'FMP' } } as any, news.fetcher).noticias('AAPL', '2026-12-18', { ...params, earningsCoverage: coverage } as never, DS);
+    expect(feed.status).toBe('OK');
+    expect(feed.payload.sources).toMatchObject([{ source: 'ALPACA', status: 'OK' }, { source: 'FMP', status: 'UNAVAILABLE', errorCode: 'CREDENTIALS_MISSING' }]);
+    expect(feed.payload.earnings).toMatchObject({ status: 'UNKNOWN', source: 'FMP', reason: 'COVERAGE_UNPROVEN' });
+    const result = await evaluate(feed); // antes: INVALID_DATA «sources.1.source: Fuente no admitida»
+    expect(result.status).toBe('UNAVAILABLE');
+    expect(result.explanation).toContain('No se puede certificar la ausencia de earnings');
+    expect(result.explanation).not.toContain('INVALID_DATA');
+  });
+
+  it('ningún nombre de capacidad llega como fuente: sin proveedor se registra una brecha explícita y el resto se evalúa', async () => {
+    const noCorp: any = await service({ NEWS: FULL.NEWS } as any, news.fetcher).noticias('AAPL', '2026-12-18', { ...params, earningsCoverage: coverage } as never, DS);
+    expect(sourcesOf(noCorp)).toEqual(['ALPACA']);
+    expect(noCorp.payload.capabilityGaps).toEqual([{ capability: 'CORPORATE_ACTIONS', errorCode: 'PROVIDER_NOT_CONFIGURED' }]);
+    expect(noCorp.payload.earnings.source).toBe('NONE'); // no se consultó ningún proveedor de calendario
+    expect((await evaluate(noCorp)).status).toBe('UNAVAILABLE'); // sin calendario no se certifica la ausencia de earnings
+    const unsupported: any = await service({ ...FULL, CORPORATE_ACTIONS: { code: 'YAHOO_FINANCE' } } as any, news.fetcher).noticias('AAPL', '2026-12-18', { ...params, earningsCoverage: coverage } as never, DS);
+    expect(sourcesOf(unsupported)).toEqual(['ALPACA']); // un proveedor no admitido por el contrato no se declara como fuente
+    expect(unsupported.payload.capabilityGaps).toMatchObject([{ capability: 'CORPORATE_ACTIONS', errorCode: 'PROVIDER_NOT_SUPPORTED', providerCode: 'YAHOO_FINANCE' }]);
+    await evaluate(unsupported); // no lanza NoticiasInputError
+  });
+
+  it('con el calendario de FMP disponible el core evalúa normalmente (FAIL/PASS por sentimiento y reglas), nunca INVALID_DATA', async () => {
+    const r = router({ 'v1beta1/news': () => json({ news: [{ id: 1, headline: 'AAPL corporate update', created_at: '2026-11-11T12:00:00Z', symbols: ['AAPL'] }] }),
+      'earning_calendar': () => json([{ date: '2026-10-29', symbol: 'AAPL', time: 'amc' }]) });
+    const feed: any = await service({ NEWS: FULL.NEWS, CORPORATE_ACTIONS: { code: 'FMP', apiKey: 'FMP_KEY' } } as any, r.fetcher).noticias('AAPL', '2026-12-18', { ...params, earningsCoverage: coverage } as never, DS);
+    expect(feed.payload.sources).toMatchObject([{ source: 'ALPACA', status: 'OK' }, { source: 'FMP', status: 'OK' }]);
+    expect(feed.payload.earnings).toMatchObject({ status: 'NONE_SCHEDULED', source: 'FMP' });
+    const result = await evaluate(feed);
+    expect(['PASS', 'FAIL']).toContain(result.status);
+    expect(result.explanation).not.toContain('INVALID_DATA');
   });
 });
 

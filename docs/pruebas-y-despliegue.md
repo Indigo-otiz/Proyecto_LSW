@@ -15,6 +15,8 @@
 
 Las pruebas por defecto **no** se conectan a bases de datos remotas, brokers ni proveedores: usan dobles de prueba y datos sintéticos. Que estas pruebas pasen demuestra el comportamiento de cada módulo de forma aislada; **no** acredita que la aplicación opere de extremo a extremo con credenciales reales. Algunos scripts de verificación de las bases de datos exigen una base desechable propia y variables específicas de prueba; no forman parte del uso normal.
 
+El flujo de órdenes CC/CSP PAPER (validación de la intención, preflight, compuerta y alcance acotado) se prueba con dobles del broker; ninguna prueba transmite a un broker real.
+
 ## Documentación
 
 `tests/docs/documentation.test.ts` comprueba la documentación distribuida: enlaces y anclas relativas, comandos `npm run` existentes, subcomandos y opciones del instalador, variables de entorno reconocidas, rutas de API existentes en el router y ausencia de secretos.

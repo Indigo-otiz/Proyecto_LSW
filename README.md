@@ -1,6 +1,6 @@
 # SIXSEVEN — plataforma de análisis y gestión de estrategias de opciones
 
-SIXSEVEN es una aplicación web para analizar oportunidades de **Covered Call (CC)** y **Cash-Secured Put (CSP)** sobre acciones, con un núcleo cuantitativo propio (Quant Core), un API REST en Node.js y una interfaz React. Evalúa estrategias de opciones, combina varios módulos de análisis («cores») en una confluencia ponderada, simula escenarios de resultado y, con configuración externa, prepara órdenes contra cuentas PAPER de brokers.
+SIXSEVEN es una aplicación web para analizar oportunidades de **Covered Call (CC)** y **Cash-Secured Put (CSP)** sobre acciones, con un núcleo cuantitativo propio (Quant Core), un API REST en Node.js y una interfaz React. Evalúa estrategias de opciones, combina varios módulos de análisis («cores») en una confluencia ponderada, simula escenarios de resultado y, con configuración externa, prepara órdenes contra cuentas PAPER de brokers. Las órdenes de Covered Call y Cash-Secured Put se preparan desde los tres modos de análisis; su transmisión está deshabilitada por defecto.
 
 Esta documentación técnica describe el estado real del producto y **no es el documento académico final** del curso.
 
@@ -14,10 +14,10 @@ La planificación técnica del repositorio cubre F0+F1+F2: además de la asignac
 
 | Estado | Funcionalidad |
 |---|---|
-| **Implementada** | Pricing Black-Scholes-Merton europeo, griegas (Delta, Gamma, Theta, Vega, Rho), volatilidad implícita, árbol binomial CRR, escenarios de payoff terminal y mark-to-market, evaluadores F1 (Long/Short Call/Put) y F2 (Covered Call, Cash-Secured Put, Protective Put, Collar), Monte Carlo y probabilidad de beneficio, siete cores de análisis con confluencia, API REST v1/v2, interfaz con tres modos (screener, detalle de activo, recomendador), persistencia dual PostgreSQL/Supabase y MongoDB, catálogos y proveedores configurables, instalador de bases de datos, arranque local con un comando |
+| **Implementada** | Pricing Black-Scholes-Merton europeo, griegas (Delta, Gamma, Theta, Vega, Rho), volatilidad implícita, árbol binomial CRR, escenarios de payoff terminal y mark-to-market, evaluadores F1 (Long/Short Call/Put) y F2 (Covered Call, Cash-Secured Put, Protective Put, Collar), Monte Carlo y probabilidad de beneficio, siete cores de análisis con confluencia y umbrales configurables, API REST v1/v2, interfaz con tres modos (screener, detalle de activo, recomendador), preparación de órdenes CC/CSP PAPER desde los tres modos con validación de la intención y preflight de solo lectura en el servidor, persistencia dual PostgreSQL/Supabase y MongoDB, catálogos y proveedores configurables, instalador de bases de datos, arranque local con un comando |
 | **Requiere configuración externa** | Datos de mercado reales (Alpaca, Yahoo Finance, Finnhub, Tradier, SEC EDGAR, FRED, Alpha Vantage, FMP, Webull), IA explicativa (Gemini), cuentas de broker PAPER (Alpaca, Webull, IBKR) y custodia de sus credenciales |
 | **Parcialmente integrada** | Ciclo de vida de opciones (asignación/expiración y costo base efectivo), libro de caja y posiciones: las rutas existen y la lógica está probada, pero usan un repositorio **en memoria** (se pierde al reiniciar) y sus tablas no forman parte del instalador. Los módulos `ledger` y `fills`, con adaptadores PostgreSQL y MongoDB, existen y están probados, pero no se conectan al router por defecto |
-| **Limitaciones conocidas** | B1: el nivel de opciones de una cuenta nueva es 0 hasta recibir la respuesta del broker. B2: el gestor de persistencia traduce algunos estados de orden a valores que el CHECK de PostgreSQL rechaza (en PostgreSQL solo se guardan `FILLED` y `REJECTED`; los demás quedan en MongoDB). Los evaluadores usan un modelo europeo, mientras que las opciones sobre acciones de EE. UU. son de ejercicio americano |
+| **Limitaciones conocidas** | B1: el nivel de opciones de una cuenta nueva es 0 hasta recibir la respuesta del broker. B2: el gestor de persistencia traduce algunos estados de orden a valores que el CHECK de PostgreSQL rechaza (en PostgreSQL solo se guardan `FILLED` y `REJECTED`; los demás quedan en MongoDB). Los evaluadores usan un modelo europeo, mientras que las opciones sobre acciones de EE. UU. son de ejercicio americano. El preflight de órdenes de opciones tiene lectores para Alpaca, Webull e IBKR (los dos últimos sin nivel de opciones verificado); existen [riesgos conocidos al habilitar la transmisión](docs/guia-brokers-ibkr-webull.md#riesgos-conocidos); el calendario bursátil NYSE cubre 2026–2027; los umbrales modificados en la interfaz duran hasta recargar la página |
 | **No implementada** | Operación en cuentas reales (solo PAPER), transmisión de órdenes habilitada por defecto, y la comprobación en el *pooler* de Supabase en modo sesión y en el editor SQL del panel |
 
 ## Tecnologías
@@ -87,13 +87,13 @@ Con ese `.env` de ejemplo el API arranca en `CONTRACT_ONLY` (sin integraciones n
 
 ## Documentación
 
-[Instalación](INSTALLATION.md) · [Arquitectura](docs/arquitectura.md) · [API REST](docs/api-rest.md) · [Estrategias y cores](docs/estrategias-y-cores.md) · [Frontend](docs/frontend.md) · [Persistencia](docs/persistencia.md) · [Configuración](docs/configuracion.md) · [Scripts directos de bases](database/direct/README.md) · [Pruebas y despliegue](docs/pruebas-y-despliegue.md) · [Contratos HTTP](docs/api/README.md).
+[Instalación](INSTALLATION.md) · [Arquitectura](docs/arquitectura.md) · [API REST](docs/api-rest.md) · [Estrategias y cores](docs/estrategias-y-cores.md) · [Frontend](docs/frontend.md) · [Persistencia](docs/persistencia.md) · [Configuración](docs/configuracion.md) · [Guía de brokers](docs/guia-brokers-ibkr-webull.md) · [Scripts directos de bases](database/direct/README.md) · [Pruebas y despliegue](docs/pruebas-y-despliegue.md) · [Contratos HTTP](docs/api/README.md).
 
 ## Limitaciones relevantes
 
 - La instalación de las bases (instalador y scripts directos) se probó con PostgreSQL, MongoDB y PostgREST **locales**; ambos caminos también se comprobaron sobre un proyecto gratuito de Supabase y un clúster gratuito de MongoDB Atlas reales (no verificados: el *pooler* de Supabase en modo sesión y el editor SQL del panel).
 - El arranque con `npm run dev` está verificado en Windows y Linux; **macOS no está verificado**.
 - Una respuesta `UP` de `/api/v1/health` solo indica que el proceso responde: no acredita persistencia, proveedores, brokers ni funcionalidad integral.
-- Solo se admiten cuentas PAPER. La transmisión de órdenes está deshabilitada salvo configuración expresa y no debe habilitarse con credenciales reales.
+- Solo se admiten cuentas PAPER. La transmisión de órdenes está deshabilitada salvo configuración expresa y no debe habilitarse con credenciales reales. Las intenciones de orden CC/CSP exigen además habilitar el broker por entorno del proceso ([guía de brokers](docs/guia-brokers-ibkr-webull.md)); el flujo se ha probado con dobles de prueba, no contra el broker como parte de esta entrega.
 - Limitaciones B1 y B2 descritas arriba; el ledger, las posiciones y el ciclo de vida usan almacenamiento en memoria.
 - No guarde credenciales en archivos versionados: `.env` está ignorado por Git y los `.env.example` solo contienen valores vacíos o ficticios.

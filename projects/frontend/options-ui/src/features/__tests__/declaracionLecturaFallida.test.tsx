@@ -21,7 +21,7 @@ const NOW = '2026-11-20T00:00:00.000Z';
 let hook: ReturnType<typeof useAccountAnalysisInputs>;
 function Probe() {
   hook = useAccountAnalysisInputs({ now: () => NOW });
-  return <>{hook.renderControls('CASH_SECURED_PUT')}{hook.renderOwnStatus({ strategy: 'CASH_SECURED_PUT', symbol: 'MSFT' })}</>;
+  return <>{hook.renderControls('CASH_SECURED_PUT')}</>;
 }
 afterEach(() => { cleanup(); readClassified.mockClear(); state.reply = { ok: false, kind: 'SESSION_MISSING_OR_EXPIRED', status: 401 }; });
 

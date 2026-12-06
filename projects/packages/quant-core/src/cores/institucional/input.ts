@@ -8,6 +8,7 @@ import {
   PositiveNumberSchema,
   UtcInstantSchema,
 } from '@sixseven/contracts';
+import { isEarlyClose, isMarketHoliday } from './marketCalendar.js';
 
 // Compose the public C00 Zod schemas; quant-core has no direct zod dependency.
 const TextSchema = CoreEvidenceSchema.shape.metric.trim().min(1);
@@ -194,11 +195,15 @@ function valueAt(value: unknown, path: readonly PropertyKey[]): unknown {
 
 const CLOSE_FORMAT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' });
 
-/** Cierre regular (16:00 America/New_York) de una fecha de mercado, como instante UTC. Sin calendario: ignora cierres anticipados. */
+/**
+ * Cierre de una fecha de mercado, como instante UTC: 16:00 America/New_York, o 13:00 en los cierres anticipados del
+ * calendario NYSE (`marketCalendar.ts`). Fuera de la cobertura del calendario rige el horario regular.
+ */
 export function marketCloseOf(date: string): number {
-  for (const utcHour of [20, 21]) {
+  const closeHour = isEarlyClose(date) ? 13 : 16;
+  for (const utcHour of [17, 18, 20, 21]) {
     const candidate = Date.parse(`${date}T${utcHour}:00:00.000Z`);
-    if (Number(CLOSE_FORMAT.format(new Date(candidate))) === 16) return candidate;
+    if (Number(CLOSE_FORMAT.format(new Date(candidate))) === closeHour) return candidate;
   }
   return Date.parse(`${date}T21:00:00.000Z`);
 }
@@ -222,12 +227,15 @@ function weekdayOf(date: string): number {
   return new Date(Date.parse(`${date}T12:00:00.000Z`)).getUTCDay();
 }
 
-/** Fecha de mercado anterior saltando sábados y domingos. SIN calendario de festivos (INS-13-C). */
+/** Día sin sesión: fin de semana o festivo del calendario NYSE. */
+const isNonSessionDay = (date: string): boolean => [0, 6].includes(weekdayOf(date)) || isMarketHoliday(date);
+
+/** Fecha de mercado anterior saltando fines de semana y festivos del calendario (INS-13-C). */
 function previousWeekday(date: string): string {
   let instant = Date.parse(`${date}T12:00:00.000Z`);
   do {
     instant -= 86_400_000;
-  } while ([0, 6].includes(new Date(instant).getUTCDay()));
+  } while (isNonSessionDay(new Date(instant).toISOString().slice(0, 10)));
   return new Date(instant).toISOString().slice(0, 10);
 }
 
@@ -247,13 +255,13 @@ export interface ReferenceSession {
  * - Día hábil, corte en o después del cierre → esa misma sesión, ya cerrada.
  * - Día hábil, corte anterior a la apertura → la sesión hábil anterior, cerrada.
  *
- * SIN CALENDARIO de festivos ni cierres anticipados: un festivo entre semana se trata como día hábil, lo que puede
- * señalar como sesión de referencia un día sin sesión. La limitación se declara en el resultado (INS-13-C).
+ * Con el calendario NYSE (`marketCalendar.ts`, 2026–2027) un festivo entre semana no es sesión y un cierre anticipado cierra
+ * a las 13:00 ET. Fuera de esa cobertura rige el horario regular y la limitación se declara en el resultado (INS-13-C).
  */
 export function referenceSessionOf(asOf: string): ReferenceSession {
   const marketDate = marketDateOf(asOf);
   const instant = Date.parse(asOf);
-  if ([0, 6].includes(weekdayOf(marketDate))) return { date: previousWeekday(marketDate), isOpen: false };
+  if (isNonSessionDay(marketDate)) return { date: previousWeekday(marketDate), isOpen: false };
   if (instant >= marketCloseOf(marketDate)) return { date: marketDate, isOpen: false };
   if (instant >= marketOpenOf(marketDate)) return { date: marketDate, isOpen: true };
   return { date: previousWeekday(marketDate), isOpen: false };

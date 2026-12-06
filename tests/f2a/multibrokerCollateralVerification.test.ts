@@ -965,7 +965,7 @@ describe('Verificación de colateral y saldo con los 3 brokers (ALPACA, WEBULL, 
       // Al enviar con datastore POSTGRES_SUPABASE, la cuenta con procedencia ausente NO se acepta a ciegas
       await expect(
         exec.submitOrder(intent.id, { apiKey: 'k', secretKey: 's' }, { datastore: 'POSTGRES_SUPABASE' })
-      ).rejects.toThrow('La cuenta de broker no pertenece al almacén de la sesión actual.');
+      ).rejects.toThrow(/no pudo revalidarse contra el almacén de la sesión: su saldo no está verificado con el broker.*Sincronizar Saldo en Vivo/);
 
       expect(mockLookup).toHaveBeenCalledWith('acc-unknown-ds', { datastore: 'POSTGRES_SUPABASE', ownerId: 'user-shared-r4' });
       expect(mockAdapter.submitOrder).not.toHaveBeenCalled();

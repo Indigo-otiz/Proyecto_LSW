@@ -61,7 +61,7 @@ describe('M1UX-01 · pasos y conservación de ajustes', () => {
     expect(headings.slice(0, 3)).toEqual(['1Configura la búsqueda', '2Busca', '3Analiza candidatos· 0 de 0 evaluables']);
     expect(screen.queryByLabelText('Rendimiento mínimo')).toBeNull(); // filtro opcional retirado
     for (const label of ['Estrategia', 'Universo', 'Confluencia mínima', 'Mostrar', 'Ordenar por']) expect(screen.getByLabelText(label)).toBeTruthy();
-    expect(screen.getByLabelText('Supuestos del análisis')).toBeTruthy();
+    expect(screen.queryByLabelText('Supuestos del análisis')).toBeNull();
     expect(screen.getByTestId('cores-enabled-count').textContent).toBe(`${CORE_IDS.length} de ${CORE_IDS.length} habilitados · editar pesos`);
     // #171: selector con universos líquidos, defensivos y tech
     expect(Array.from((screen.getByLabelText('Universo') as HTMLSelectElement).options).map((o) => o.value)).toEqual(['__LIQUID__', '__DIVIDEND__', '__TECH__']);

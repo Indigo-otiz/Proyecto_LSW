@@ -9,6 +9,7 @@ import { OrderIntentController } from '../../projects/rest-api/options_api/src/c
 import { createOrderIntentRouter } from '../../projects/rest-api/options_api/src/routes/f2a/orderIntentRoutes.js';
 import { createTransmissionGate } from '../../projects/rest-api/options_api/src/routes/v2/transmissionGate.js';
 import { issueAccessToken } from '../../projects/rest-api/options_api/src/security/accessToken.js';
+import { pipelineTestOptionsPolicy } from './support/optionsPolicyDouble.js';
 
 // DOBLES (L0–L1): adaptador, repositorio en memoria y custodia simulados. Ningún broker real, ninguna base remota.
 // Esto NO es certificación de broker: la transmisión real sigue cerrada (P-1) y exige autorización L4/L5 aparte.
@@ -18,7 +19,7 @@ const ACC_B = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22';
 const bearer = (email: string) => ({ Authorization: `Bearer ${issueAccessToken(email, KEY)}` });
 
 const intentBody = (accountId: string, clientOrderId: string, extra: object = {}) => ({
-  clientOrderId, accountId, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL261120P00220000',
+  clientOrderId, accountId, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'AAPL', optionSymbol: 'AAPL301220P00220000',
   orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 22000, limitPriceCents: 350, orderType: 'LIMIT', ...extra,
 });
 
@@ -40,7 +41,7 @@ async function build(gateOpen: boolean) {
     const owner = { [ACC_A]: 'a@x.com', [ACC_B]: 'b@x.com' }[p.accountId];
     return owner === p.email ? { ok: true as const, credentials: { apiKey: `KEY_${owner}`, secretKey: 'SEC' } } : { ok: false as const, reason: 'ACCOUNT_NOT_OWNED' as const };
   });
-  const controller = new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials });
+  const controller = new OrderIntentController(new OrderIntentService(repo, repo, repo), exec, undefined, { signingKey: KEY, resolveCredentials }, pipelineTestOptionsPolicy());
   const app = express();
   app.use(express.json());
   app.use(createTransmissionGate(() => gateOpen)); // en la composición real está cerrada (`bootstrapV2`)
@@ -102,7 +103,7 @@ describe('tubería: crear → revisar → confirmar → transmitir → consultar
 
     const review = await request(app).post(`/orders/intents/${id}/confirm`).set(bearer('a@x.com')).send({});
     expect(review.status).toBe(200); // revisar/confirmar: resumen y token, todavía sin transmitir
-    expect(review.body.data.summary).toMatchObject({ optionSymbol: 'AAPL261120P00220000', contractsCount: 1, limitPriceCents: 350, requiredCollateralCents: 2_200_000 });
+    expect(review.body.data.summary).toMatchObject({ optionSymbol: 'AAPL301220P00220000', contractsCount: 1, limitPriceCents: 350, requiredCollateralCents: 2_200_000 });
     expect(port.submitOrder).not.toHaveBeenCalled();
 
     const sent = await request(app).post(`/orders/intents/${id}/submit`).set(bearer('a@x.com')).send({ confirmationToken: review.body.data.confirmationToken });
