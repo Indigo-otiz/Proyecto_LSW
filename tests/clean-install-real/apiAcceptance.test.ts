@@ -188,18 +188,16 @@ describe.skipIf(!enabled)('acreditación de contribuciones con el API de persist
     await expect(pgc.query(`INSERT INTO f2a_order_intents (client_order_id, account_id, owner_ref, broker, strategy_type, symbol, option_symbol, order_action, contracts_count, strike_cents, status) VALUES ('acred-jrn-malo',$1,'a','ALPACA','CASH_SECURED_PUT','SPY','S','SELL_TO_OPEN',1,1,'DRAFT')`, [pgAccount])).rejects.toThrow(/f2a_order_intents_status_check|check constraint/i);
   });
 
-  it('[diario-ordenes] T-13 (D-2, escritor del DDM; limitación B2 documentada): el DDM persiste en MongoDB los siete estados y en PostgreSQL solo los que su traducción deja dentro del CHECK', async () => {
-    // B2: el DDM congelado traduce CREATED→DRAFT y ACCEPTED→PENDING_BROKER (y reduce otros a DRAFT); el CHECK aprobado de siete estados los rechaza en PostgreSQL.
-    // Es una limitación del código congelado, no un PASS: si el DDM o el CHECK cambian, esta comprobación falla y exige una decisión.
+  it('[diario-ordenes] T-13 (D-2, escritor del DDM; #207): el DDM persiste los siete estados canónicos en MongoDB y en PostgreSQL', async () => {
+    // Desde #207 el DDM envía a PostgreSQL el estado canónico tal cual (un valor fuera de los siete se guarda como UNKNOWN); el CHECK aprobado de siete estados lo admite.
     const bothStores = [MGS, PGS].sort();
-    const expectedStores: Record<string, string[]> = { CREATED: [MGS], SUBMITTED: [MGS], ACCEPTED: [MGS], UNKNOWN: [MGS], CANCELLED: [MGS], FILLED: bothStores, REJECTED: bothStores };
     for (const [i, status] of OrderIntentStatusSchema.options.entries()) {
       const cid = `acred-ddm-${status.toLowerCase()}-${i}`;
       const res = await m().saveOrderIntent({ id: crypto.randomUUID(), clientOrderId: cid, accountId: pgAccount, ownerRef: 'acreditacion', broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'SPY', optionSymbol: 'SPY261218P00500000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 50000, limitPriceCents: 120, orderType: 'LIMIT', requiredCollateralCents: 5000000, requiredShares: 0, status });
-      expect([...res.stores].sort(), status).toEqual(expectedStores[status]);
+      expect([...res.stores].sort(), status).toEqual(bothStores);
       expect((await mdb.collection('orderIntents').findOne({ clientOrderId: cid }))!.status, status).toBe(status);
       const inPg = (await pgc.query(`SELECT status FROM f2a_order_intents WHERE client_order_id=$1`, [cid])).rows;
-      expect(inPg.length, status).toBe(expectedStores[status].includes(PGS) ? 1 : 0);
+      expect(inPg.length, status).toBe(1); expect(inPg[0].status, status).toBe(status);
     }
     expect((await m().listOrderIntents(pgAccount)).length).toBeGreaterThanOrEqual(7);
   });

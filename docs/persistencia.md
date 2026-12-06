@@ -39,7 +39,7 @@ Proveedores y preferencias iniciales **por motor** (las diferencias son datos ob
 
 Las semillas no contienen usuarios, cuentas, órdenes, credenciales ni claves. Las credenciales de proveedores se guardan por la API (`POST /api/v2/market/providers/:code/credentials`), no en las semillas. Un proveedor habilitado no está operativo sin su credencial y su adaptador; que figure una asociación (por ejemplo `ALPHA_VANTAGE` para `BARS`) no implica que exista un adaptador de ese tipo de datos.
 
-## Estados de orden y limitación B2
+## Estados de orden
 
 El CHECK de `f2a_order_intents.status` acepta siete estados: `CREATED`, `SUBMITTED`, `ACCEPTED`, `UNKNOWN`, `FILLED`, `REJECTED`, `CANCELLED`. El **diario de órdenes** escribe esos siete estados en ambos almacenes. El **gestor de persistencia** envía a PostgreSQL el estado tal cual cuando es uno de esos siete (cualquier otro valor se guarda como `UNKNOWN`), de modo que el listado persistido refleja el estado real de cada orden. El listado de una sesión verificada lee solo el almacén seleccionado y solo las órdenes de su dueño (`owner_ref` en PostgreSQL, `ownerRef` en MongoDB); si el almacén no responde, el listado lo indica con `persistence: "UNAVAILABLE"` y no devuelve un vacío silencioso. Ni el instalador ni los scripts directos cambian: el esquema ya contiene esas columnas y los siete estados.
 

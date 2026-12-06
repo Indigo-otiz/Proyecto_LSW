@@ -1,5 +1,5 @@
 // Consumidores congelados (sin editarlos) contra bases instaladas por el instalador: PostgREST con service_role/anon, journal y DDM.
-// Solo datos sinteticos en bases efimeras; no hay llamadas a brokers ni a proveedores. B2 se documenta como limitacion conocida.
+// Solo datos sinteticos en bases efimeras; no hay llamadas a brokers ni a proveedores. Los siete estados canonicos de orden se persisten en ambos motores (#207); un estado fuera del CHECK sigue rechazandose.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MongoClient } from 'mongodb';
@@ -53,7 +53,7 @@ describe.skipIf(!enabled)('consumidores congelados sobre la instalacion', () => 
     });
   });
 
-  describe('estructura de ordenes (F-5, opcion A) y limitacion B2', () => {
+  describe('estructura de ordenes (F-5, opcion A) y estados persistidos', () => {
     it('acepta SPOT_STOCK con BUY y strike cero, option_symbol por defecto y estado por defecto CREATED', async () => {
       const r = await rest('f2a_order_intents', 'service_role', { method: 'POST', body: JSON.stringify({ client_order_id: `spot-${rand()}`, account_id: accountId, owner_ref: OWNER_A, broker: 'ALPACA', strategy_type: 'SPOT_STOCK', symbol: 'SPY', order_action: 'BUY', contracts_count: 1, strike_cents: 0 }) });
       expect(r.status).toBe(201); const row = (await r.json())[0];
@@ -71,13 +71,13 @@ describe.skipIf(!enabled)('consumidores congelados sobre la instalacion', () => 
       }
       expect((await j.getById(scope, intent.id))!.intent.status).toBe('FILLED');
     });
-    it('B2 (limitacion congelada, no regresion): DDM traduce CREATED a DRAFT y el CHECK observado de siete estados lo rechaza; solo queda el registro en MongoDB', async () => {
+    it('DDM persiste los siete estados canonicos en PostgreSQL y MongoDB; el CHECK sigue rechazando un estado invalido', async () => {
       const base = { id: randomUUID(), accountId, ownerRef: OWNER_A, broker: 'ALPACA', strategyType: 'CASH_SECURED_PUT', symbol: 'SPY', optionSymbol: 'SPY261218P00400000', orderAction: 'SELL_TO_OPEN', contractsCount: 1, strikeCents: 40000, limitPriceCents: 150, orderType: 'LIMIT', requiredCollateralCents: 4000000, requiredShares: 0 };
-      const created = await m().saveOrderIntent({ ...base, clientOrderId: `b2-${rand()}`, status: 'CREATED' });
-      expect(created).toEqual({ durable: true, stores: [MGS] });
-      // Control: un estado que DDM no traduce (FILLED) si cabe en ambos almacenes; la diferencia es de DDM, no del instalador.
-      const filled = await m().saveOrderIntent({ ...base, id: randomUUID(), clientOrderId: `b2f-${rand()}`, status: 'FILLED' });
-      expect(filled.stores.sort()).toEqual([MGS, PGS].sort());
+      for (const status of ['CREATED', 'SUBMITTED', 'ACCEPTED', 'UNKNOWN', 'FILLED', 'REJECTED', 'CANCELLED']) {
+        const saved = await m().saveOrderIntent({ ...base, id: randomUUID(), clientOrderId: `st-${status.toLowerCase()}-${rand()}`, status });
+        expect(saved.durable, status).toBe(true); expect([...saved.stores].sort(), status).toEqual([MGS, PGS].sort());
+      }
+      // Control: un estado fuera de los siete lo rechaza el CHECK al insertar directamente.
       const direct = await rest('f2a_order_intents', 'service_role', { method: 'POST', body: JSON.stringify({ client_order_id: `d-${rand()}`, account_id: accountId, owner_ref: OWNER_A, broker: 'ALPACA', strategy_type: 'COVERED_CALL', symbol: 'SPY', order_action: 'SELL_TO_OPEN', contracts_count: 1, strike_cents: 1, status: 'DRAFT' }) });
       expect(direct.status).toBe(400); expect((await direct.json()).code).toBe('23514');
     });

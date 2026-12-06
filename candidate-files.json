@@ -1,7 +1,7 @@
 {
  "format": 1,
  "fileCount": 1059,
- "fingerprint": "2bc711091d5c375943f4fd213f2aea58e2779064b66c3f1a97496b5866a7e359",
+ "fingerprint": "73fb3d5129fb0d64c13fb7cb6db204adb1be76e744b68b926fbbdcf65b41af99",
  "files": [
   {
    "path": ".editorconfig",
@@ -41,9 +41,9 @@
   {
    "path": "README.md",
    "mode": "100644",
-   "size": 11666,
-   "sha256": "b488a7dae24f246f6afde2e7e2f5269af75035b4f083ecc306be231a7244b431",
-   "origin": "git-blob:76e2426d83d5019382c6aadab1353dace501cc92"
+   "size": 11466,
+   "sha256": "fdcf6e56c975ff01b4a8a4bf04c222c0f46ded58912cc1c7c244d7f7e396d052",
+   "origin": "git-blob:e60afc0b7333f58e063bcdc40d3e22827640263d"
   },
   {
    "path": "database/direct/README.md",
@@ -223,9 +223,9 @@
   {
    "path": "docs/persistencia.md",
    "mode": "100644",
-   "size": 6263,
-   "sha256": "d672d93fcbaa130380d4f4f9a1df6d94ebfd2a0bb468149241959952277814a8",
-   "origin": "git-blob:c948e4a6e4e82f272e789cc59334edbbfb881353"
+   "size": 6246,
+   "sha256": "8e0ba284e1f0da87c6680a1169a9c8bdedd2f60625de8f6e5e5d9634f2acd467",
+   "origin": "git-blob:e5be4d65626a2bbfb16638d8046bd48fcf25b633"
   },
   {
    "path": "docs/pruebas-y-despliegue.md",
@@ -5039,9 +5039,9 @@
   {
    "path": "tests/clean-install-real/apiAcceptance.test.ts",
    "mode": "100644",
-   "size": 20042,
-   "sha256": "264dff68f1211c38464dee7db6675b21160712b41822fc9b623831562cbf5193",
-   "origin": "git-blob:2521317b140cf0e4f23aedeba7ffc28c8cf8d146"
+   "size": 19654,
+   "sha256": "a5acc4561b21f4f8f8e9324cf2d2ea65aa870ac1bf9d8745d738c7abbaa17a7a",
+   "origin": "git-blob:5fe91a53c957ef247f76b4a5e5784c76edfb365f"
   },
   {
    "path": "tests/clean-install-real/catalogHorizontal.local.test.ts",
@@ -5074,9 +5074,9 @@
   {
    "path": "tests/database/consumers.local.test.ts",
    "mode": "100644",
-   "size": 11401,
-   "sha256": "1620bc49a317b9c758f9349f39082c238800189edc5f498f09ec25ffa52c1c1a",
-   "origin": "git-blob:897c12604f32945d0e87324a5d409d70aafe0793"
+   "size": 11423,
+   "sha256": "fa4dd23724e4ccfa6c4c62cf27d5746319901c057678ae6939bae4d99d6f21cf",
+   "origin": "git-blob:b41cf872b61d9dfec0a12a4d69350b7d90d7d449"
   },
   {
    "path": "tests/database/direct-equivalence.mjs",
