@@ -1,19 +1,17 @@
-# Worker Python de IBKR (puente privado, stdio)
+# Conector de IBKR (Python)
 
-Proceso de un solo uso que habla TWS/IB Gateway vía `ib_async`. Nunca escucha en un puerto; se invoca desde `PythonIbkrReadTransport` por `stdin`/`stdout`.
+Programa auxiliar que comunica SIXSEVEN con **Trader Workstation (TWS)** o **IB Gateway** mediante la librería `ib_async`. La aplicación lo ejecuta cuando lo necesita; no abre puertos ni se inicia a mano.
 
-## Entorno local para el worker
+## Instalación
 
-El transporte lanza procesos Python reales. Para que se detecte el ejecutable correcto en vez de resolver un `python3`/alias ambiguo del sistema (p. ej. el alias de Microsoft Store en Windows, que no es un intérprete real), provisionar un entorno virtual en:
-
-```
-projects/auxiliary/ibkr-python/.venv
-```
+Requiere Python 3.10 o posterior. Desde la raíz del repositorio, cree el entorno virtual en esta carpeta:
 
 ```
 python -m venv projects/auxiliary/ibkr-python/.venv
-projects/auxiliary/ibkr-python/.venv/Scripts/pip install -r projects/auxiliary/ibkr-python/requirements.txt   # Windows
-projects/auxiliary/ibkr-python/.venv/bin/pip install -r projects/auxiliary/ibkr-python/requirements.txt       # macOS/Linux
+projects/auxiliary/ibkr-python/.venv/Scripts/python -m pip install -r projects/auxiliary/ibkr-python/requirements.txt   # Windows
+projects/auxiliary/ibkr-python/.venv/bin/python -m pip install -r projects/auxiliary/ibkr-python/requirements.txt       # Linux
 ```
 
-`PythonIbkrReadTransport` usa esa ruta absoluta cuando existe (ver `existsSync(VENV)` en `pythonWorkerTransport.ts`), evitando la resolución ambigua. Sin el `.venv` provisionado, el transporte puede fallar por una limitación de entorno, no por un defecto del código. El worker solo se usa con una cuenta PAPER y un TWS/IB Gateway local configurado ([configuración](../../../docs/configuracion.md)).
+Si el entorno existe, la aplicación usa su intérprete; si no, usa `python` (Windows) o `python3`. En Windows conviene crear el entorno: el alias de Microsoft Store no es un intérprete de Python.
+
+Solo trabaja con cuentas PAPER. La configuración de TWS y de la cuenta está en la [guía de brokers](../../../docs/guia-brokers-ibkr-webull.md#ibkr-interactive-brokers).

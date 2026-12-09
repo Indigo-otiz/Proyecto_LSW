@@ -43,8 +43,10 @@ Este documento es **autocontenido**: puede leerse junto a los dos scripts aunque
 4. Ejecute **todo** el archivo de una vez: pegue el contenido de la copia en el editor SQL y pulse *Run*, o con `psql` (la cadena viene de una variable de su terminal):
 
    ```bash
-   psql "$SIXSEVEN_PG_URL" -v ON_ERROR_STOP=1 -f sixseven-postgres.mi-proyecto.sql
+   psql "$INSTALL_PG_URL" -v ON_ERROR_STOP=1 -f sixseven-postgres.mi-proyecto.sql
    ```
+
+   Ejecútelo desde la carpeta donde está la copia. En PowerShell, defina antes `$env:INSTALL_PG_URL = '<su cadena>'` y escriba `$env:INSTALL_PG_URL` en lugar de `"$INSTALL_PG_URL"`.
 
    Con Supabase y `sslmode=verify-full`, `psql` necesita el certificado raíz del proyecto (*Project Settings* → *Database* → *SSL Configuration* → *Download certificate*) mediante `sslrootcert=/ruta/al/certificado.crt` en la cadena o la variable `PGSSLROOTCERT`. La variable `NODE_EXTRA_CA_CERTS` es solo de Node.js (el instalador y la aplicación), no de `psql`.
 
@@ -62,19 +64,21 @@ Una segunda ejecución sobre la misma base se rechaza («El destino ya tiene un 
 
 ## 5. MongoDB: `sixseven-mongodb.js`
 
-1. Elija el nombre de su base nueva (ejemplo: `mi_base_sixseven`; es sustituible) y úselo igual en todo: este script, la variable `MONGODB_DATABASE` de la aplicación, la ruta de las cadenas de conexión y los permisos de las cuentas. No hace falta crear la base ni sus colecciones antes: el script las crea.
+1. Elija el nombre de su base nueva (ejemplo: `mi_base`; es sustituible) y úselo igual en todo: este script, la variable `MONGODB_DATABASE` de la aplicación, la ruta de las cadenas de conexión y los permisos de las cuentas. No hace falta crear la base ni sus colecciones antes: el script las crea.
 2. En su **copia** del script, edite las dos constantes del principio: `DATABASE_NAME` con el nombre de su base y `CONFIRMACION` con `CONFIRMO_INSTALAR_SIXSEVEN_@@VERSION@@_EN_` seguido del mismo nombre. Si no coinciden, se rechaza sin escribir.
 3. Conéctese y ejecute la copia; la cadena de conexión viene de una variable de su terminal:
 
    ```bash
-   mongosh "$SIXSEVEN_MONGO_URI" --file sixseven-mongodb.mi-base.js
+   mongosh "$INSTALL_MONGO_URI" --file sixseven-mongodb.mi-base.js
    ```
+
+   En PowerShell, defina antes `$env:INSTALL_MONGO_URI = '<su cadena>'` y escriba `$env:INSTALL_MONGO_URI` en lugar de `"$INSTALL_MONGO_URI"`.
 
 4. Debe imprimir `SIXSEVEN @@VERSION@@: instalacion COMPLETE en la base <su base> (8 colecciones de aplicacion).`
 5. Comprobación opcional con `mongosh`:
 
    ```javascript
-   use mi_base_sixseven   // el nombre que eligió
+   use mi_base   // el nombre que eligió
    db.sixseven_schema_migrations.find({}, { phase: 1 })   // una fila con phase: 'COMPLETE'
    db.catalogs.countDocuments({})                          // 7
    db.users.countDocuments({})                             // 0
@@ -88,7 +92,7 @@ Con el repositorio y `npm ci` puede comprobar cualquiera de las dos bases con `n
 
 ## 7. Siguiente paso
 
-Con ambas bases preparadas, configure `F2A_PERSISTENCE` en el `.env` de la aplicación y ejecute `npm run dev` como indica `INSTALLATION.md` (sección «Configuración común de la aplicación»).
+Con ambas bases preparadas, configure `F2A_PERSISTENCE` en el `.env` de la aplicación y ejecute `npm run dev` como indica `INSTALLATION.md` (paso 5, «Configurar el archivo .env»).
 
 ## 8. Mantenimiento de estos archivos
 

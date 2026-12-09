@@ -75,7 +75,7 @@ Pruebas: `npm test -- tests/scenarioSweepContracts.test.ts tests/quant-core/swee
 
 ## Evaluadores Single Leg F1
 
-`evaluateSingleLegStrategy(input: SingleLegRequest): StrategyResult | DomainFailure` evalúa LONG_CALL, SHORT_CALL, LONG_PUT y SHORT_PUT con exactamente una opción y sin posición de subyacente. La capacidad `singleLegStrategies` declara IMPLEMENTED en main. F2 conserva su API y catálogo de main. [Contratos](../contracts/README.md#contratos-de-estrategias-single-leg-f1) y [consumidor completo](../../../tests/typeConsumer.ts).
+`evaluateSingleLegStrategy(input: SingleLegRequest): StrategyResult | DomainFailure` evalúa LONG_CALL, SHORT_CALL, LONG_PUT y SHORT_PUT con exactamente una opción y sin posición de subyacente. La capacidad `singleLegStrategies` declara IMPLEMENTED. F2 conserva su API y catálogo de main. [Contratos](../contracts/README.md#contratos-de-estrategias-single-leg-f1) y [consumidor completo](../../../tests/typeConsumer.ts).
 
 ```ts
 import { SingleLegRequestSchema } from '@sixseven/contracts/strategies';
@@ -104,7 +104,7 @@ Pruebas: `npm test -- tests/quant-core/singleLeg tests/singleLegContracts.test.t
 
 ## Escenarios europeos MARK_TO_MARKET
 
-La función `evaluateEuropeanMarkToMarketScenarios(input: EuropeanMarkToMarketRequest): EuropeanMarkToMarketScenarioResult[] | DomainFailure` se publica desde raíz. `QUANT_CORE_CAPABILITIES.europeanMarkToMarketScenarios='IMPLEMENTED'`; pnl genérico/binomial siguen NOT_IMPLEMENTED y los evaluadores F1/F2 se documentan en sus secciones. Sin soporte terminal ni endpoints nuevos. [Consumidor ESM completo](../../../tests/typeConsumer.ts).
+La función `evaluateEuropeanMarkToMarketScenarios(input: EuropeanMarkToMarketRequest): EuropeanMarkToMarketScenarioResult[] | DomainFailure` se publica desde raíz. `QUANT_CORE_CAPABILITIES.europeanMarkToMarketScenarios='IMPLEMENTED'`; el P&L genérico sigue NOT_IMPLEMENTED y los evaluadores F1/F2 se documentan en sus secciones. Sin soporte terminal ni endpoints nuevos. [Consumidor ESM completo](../../../tests/typeConsumer.ts).
 
 ```ts
 import { EuropeanMarkToMarketRequestSchema } from '@sixseven/contracts/strategies';
@@ -366,7 +366,7 @@ Las bandas se justifican por la precisión double/CDF, descuentos y cancelación
 
 ## Payoff y P&L terminal de escenarios explícitos
 
-API pública: `evaluateExpiryPayoffScenarios(input: ExpiryPayoffRequest): ExpiryScenarioResult[] | DomainFailure`. El descriptor `expiryPayoffScenarios` declara IMPLEMENTED; `pnl` general y Binomial siguen NOT_IMPLEMENTED. Esta capacidad consume exclusivamente los contratos estables de Foundation: no llama BSM, Greeks, IV, Market Data o Mark-to-Market. Readiness conserva STRUCTURAL_ONLY y NOT_ASSESSED; las capacidades estratégicas se documentan por separado.
+API pública: `evaluateExpiryPayoffScenarios(input: ExpiryPayoffRequest): ExpiryScenarioResult[] | DomainFailure`. El descriptor `expiryPayoffScenarios` declara IMPLEMENTED; `pnl` general sigue NOT_IMPLEMENTED. Esta capacidad consume exclusivamente los contratos estables de Foundation: no llama BSM, Greeks, IV, Market Data o Mark-to-Market. Readiness conserva STRUCTURAL_ONLY y NOT_ASSESSED; las capacidades estratégicas se documentan por separado.
 
 ```ts
 import { available, unavailable } from '@sixseven/contracts/common';
@@ -422,7 +422,7 @@ No se reconstruyen primas/costos originales desde flujos de salida, porque esa i
 
 ## Evaluadores F2 de composiciones con subyacente
 
-`evaluateUnderlyingComboStrategy(input: UnderlyingComboRequest): StrategyResult | DomainFailure` evalúa Covered Call, Cash-Secured Put, Protective Put y Collar con option legs EUROPEAN. `QUANT_CORE_CAPABILITIES.underlyingComboStrategies='IMPLEMENTED'`; pnl genérico y binomial siguen NOT_IMPLEMENTED y F1 se documenta en su sección. No hay endpoints, Greeks, IV, Market Data ni soporte AMERICAN. [Consumidor ESM](../../../tests/typeConsumer.ts).
+`evaluateUnderlyingComboStrategy(input: UnderlyingComboRequest): StrategyResult | DomainFailure` evalúa Covered Call, Cash-Secured Put, Protective Put y Collar con option legs EUROPEAN. `QUANT_CORE_CAPABILITIES.underlyingComboStrategies='IMPLEMENTED'`; el P&L genérico sigue NOT_IMPLEMENTED y F1 se documenta en su sección. No hay endpoints, Greeks, IV, Market Data ni soporte AMERICAN. [Consumidor ESM](../../../tests/typeConsumer.ts).
 
 - **Entrada:** `UnderlyingComboRequest` (PnlRequest restringido a los cuatro kinds F2) más `fundingContext`. Escenarios `EXPIRY_PAYOFF` y `MARK_TO_MARKET` pueden mezclarse; `quantity` es positiva, el lado se declara aparte y el `multiplier` es explícito (nunca se asume 100).
 - **Delegación:** los escenarios terminales se evalúan con `evaluateExpiryPayoffScenarios` y los previos al vencimiento con `evaluateEuropeanMarkToMarketScenarios`; F2 solo proyecta su `summary` a `ScenarioResult`, en el orden del consumidor, sin recalcular fórmulas. Un `DomainFailure` delegado se propaga como fallo global.

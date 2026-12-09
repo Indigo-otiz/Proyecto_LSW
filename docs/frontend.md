@@ -12,12 +12,15 @@ Otros comandos: `npm run build:ui` (compilación de producción, `projects/front
 
 | Pantalla | Contenido |
 |---|---|
-| Acceso | Registro e inicio de sesión (recursos aprobados en [docs/ux/login-approved](ux/login-approved/INTEGRACION.md)) y selección del almacén de datos |
-| Análisis | Los tres modos: **Modo 1** buscar oportunidades (estrategia CC/CSP, universo, ranking Top 5/10, cores y pesos), **Modo 2** detalle de un activo (velas, cadena de contratos, diagnóstico por core, noticias recientes, asistente de análisis, simulación histórica) y **Modo 3** recomendador según la cuenta. Los tres permiten preparar una orden CC/CSP |
-| Cadena | Cadena de opciones por vencimiento |
-| Lista de seguimiento | Activos y cotizaciones |
-| Órdenes y cartera | Intenciones de orden PAPER y resumen de cuenta |
+| Acceso | **Crear cuenta** e **Iniciar sesión**, con elección del almacén de datos y de la cuenta de broker; también permite analizar sin cuenta ([recursos del diseño](ux/login-approved/INTEGRACION.md)) |
+| Mi cuenta | Identidad, almacén de la sesión y cuenta de broker activa |
+| Mis listas | Activos en seguimiento y cotizaciones |
+| Cadena de Opciones | Contratos por vencimiento |
+| Estrategias | Tres modos: **1 · Buscar oportunidades** (universo, ranking Top 5/10, cores y pesos), **2 · Analizar un activo** (velas, cadena, diagnóstico por core, noticias, asistente y simulación histórica) y **3 · Comparar estrategias** (según las acciones o el efectivo de la cuenta). Los tres permiten preparar una orden CC/CSP |
+| Mis órdenes y Mi cartera | Órdenes PAPER y resumen de la cuenta |
 | Conexiones | Alta y verificación de cuentas de broker y de proveedores |
+
+Las cuentas de demostración que ofrece la interfaz son datos simulados con fines educativos, no operaciones reales.
 
 Las funciones que dependen de datos de mercado, IA o brokers muestran su estado de configuración (no configurado, no disponible) cuando no hay credenciales. La interfaz no transmite órdenes por sí sola: el envío lo decide el servidor y está deshabilitado por defecto.
 
@@ -30,7 +33,7 @@ Las funciones que dependen de datos de mercado, IA o brokers muestran su estado 
 
 ## Órdenes CC/CSP desde los modos
 
-«Preparar orden» (Modos 1 y 2) y la continuación desde la vista previa (Modo 3) llevan a la misma mesa de órdenes con el contrato, strike, vencimiento y prima elegidos. Sin contrato vigente con prima de la cadena no se puede preparar, y la mesa no completa precios, strikes ni vencimientos por omisión. Antes de transmitir, la persona revisa el resultado del preflight, acepta expresamente la obligación de asignación y confirma dentro del plazo del token. El resultado distingue orden recibida, rechazada, no enviada y no confirmada; en las dos situaciones con orden posible en el broker se puede consultar su estado. Al revisar una orden se verifica primero el saldo de la cuenta elegida (en IBKR, con el canal elegido). Cambiar contratos, precio o cuenta después de prepararla **no** invalida la confirmación: cancele y vuelva a prepararla ([riesgos conocidos](guia-brokers-ibkr-webull.md#riesgos-conocidos)). En Cartera, la sincronización de saldo de una cuenta IBKR usa el canal TWS y muestra la causa si la verificación falla. Flujo y códigos en [API REST](api-rest.md#flujo-de-una-orden-cccsp).
+«Preparar orden» (modos 1 y 2) y la vista previa del modo 3 llevan a la misma mesa de órdenes con el contrato, strike, vencimiento y prima elegidos. Sin contrato vigente con prima de la cadena no se puede preparar, y la mesa no completa precios, strikes ni vencimientos por omisión. Antes de transmitir, la persona revisa el resultado del preflight, acepta expresamente la obligación de asignación y confirma dentro del plazo del token. El resultado distingue orden recibida, rechazada, no enviada y no confirmada; en las dos situaciones con orden posible en el broker se puede consultar su estado. Al revisar una orden se verifica primero el saldo de la cuenta elegida (en IBKR, con el canal elegido). Cambiar contratos, precio o cuenta después de prepararla **no** invalida la confirmación: cancele y vuelva a prepararla ([riesgos conocidos](guia-brokers-ibkr-webull.md#riesgos-conocidos)). En Cartera, la sincronización de saldo de una cuenta IBKR usa el canal TWS y muestra la causa si la verificación falla. Flujo y códigos en [API REST](api-rest.md#flujo-de-una-orden-cccsp).
 
 ## PWA
 

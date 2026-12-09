@@ -29,8 +29,8 @@ El archivo [`render.yaml`](../render.yaml) describe un despliegue de ejemplo con
 |---|---|---|
 | `sixseven-options-api` | Node | Compila con `npm run build:api` y `npm run check:render-contract`; arranca `node projects/rest-api/options_api/dist/index.js`; salud en `/api/v1/health`; perfil `F2A_PERSISTENCE` |
 | `sixseven-options-ui` | Sitio estático | Compila con `npm run build:ui`; publica `projects/frontend/options-ui/dist`; usa `VITE_API_URL` |
-| `sixseven-ibkr-gateway` | Docker | Gateway auxiliar de IBKR (`docker/ibkr`); solo PAPER |
+| `sixseven-ibkr-gateway` | Docker | Definición del Client Portal Gateway de IBKR (`docker/ibkr`). El despliegue en Render **no es operativo** para conectar cuentas; use TWS ([guía de brokers](guia-brokers-ibkr-webull.md#ibkr-interactive-brokers)) |
 
 Las variables marcadas `sync: false` (`SUPABASE_URL`, `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `MONGODB_URI`, credenciales de Alpaca y `GEMINI_API_KEY`) deben cargarse en el panel de la plataforma; nunca en el repositorio. Las bases deben prepararse **antes** con el instalador ([INSTALLATION.md](../INSTALLATION.md)); el despliegue no instala estructuras.
 
-**Estado:** este despliegue no ha sido verificado en una plataforma remota como parte de esta documentación. Es una definición de referencia; su operación requiere cuentas, credenciales y bases configuradas por quien despliega.
+**Estado:** es una definición de referencia **no verificada** en la plataforma remota. Requiere cuentas, credenciales y bases propias de quien despliega.

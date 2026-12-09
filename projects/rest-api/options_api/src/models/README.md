@@ -1,11 +1,7 @@
 # Modelos y puertos contractuales
 
-Schemas públicos reutilizados desde @sixseven/contracts/persistence. Relational: IdentityReference, StrategyDefinition y UserConfiguration → Supabase futuro. Documentary: AnalysisDraft, MarketSnapshot y AnalysisResult → MongoDB futuro. No hay ODM, SDK, SQL, consulta, escritura ni migración.
+Los esquemas públicos se toman de `@sixseven/contracts/persistence`. Describen la forma de los datos: **relacionales** (IdentityReference, StrategyDefinition, UserConfiguration) y **documentales** (AnalysisDraft, MarketSnapshot, AnalysisResult). Estos contratos preceden a la persistencia actual: se redactaron para un «Supabase futuro» y un «MongoDB futuro», sin ODM, SQL ni consultas, y suponen no existencia remota. Las tablas y colecciones que la aplicación usa hoy se describen en [persistencia](../../../../../docs/persistencia.md).
 
-UUID/schemaVersion/revision y referencias id/version expresan forma/correlación, no existencia remota. ownerScope y expectedRevision son precondiciones, no autenticación/concurrencia implementadas. El mapper futuro de Supabase traducirá camelCase a snake_case; MongoDB podrá usar UUID de aplicación como _id.
+UUID, schemaVersion, revision y las referencias id/version expresan forma y correlación. ownerScope y expectedRevision son precondiciones, no un mecanismo de autenticación o concurrencia.
 
-Draft EDITABLE admite legs incompletas con identificadores estables. Históricos declaran IMMUTABLE, sin puerto de PATCH de negocio. Copias de inputs/configuración son historia versionada, no segundo maestro editable.
-
-Puertos por recurso usan PageRequest/PageResult y BatchRequest/BatchResult comunes, sin HTTP. Fallos tipados NOT_FOUND/REFERENCE_NOT_FOUND/REVISION_CONFLICT/PERSISTENCE_UNAVAILABLE/WRITE_FAILED no se convierten en éxito por fallback. TEST_DOUBLE únicamente verifica compatibilidad, nunca evidencia de conexión o persistencia.
-
-OperationFlowContract representa pasos/correlación y estados posibles; no ejecuta recovery, retry, transacción distribuida, sincronización o reconciliación. Conexiones actuales DISABLED/NOT_CONFIGURED, sin isOpen verdadero. CONNECTED queda reservado a verificación real en una versión posterior.
+Un borrador editable admite posiciones incompletas con identificadores estables; los históricos son inmutables. Los puertos usan PageRequest/PageResult y BatchRequest/BatchResult, sin HTTP. Los fallos tipados (NOT_FOUND, REVISION_CONFLICT, PERSISTENCE_UNAVAILABLE, WRITE_FAILED…) no se convierten en éxito. Las implementaciones TEST_DOUBLE solo comprueban compatibilidad: no prueban conexión ni persistencia. OperationFlowContract representa pasos y estados; no ejecuta reintentos, transacciones distribuidas, sincronización o reconciliación.

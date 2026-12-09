@@ -13,13 +13,13 @@ Cobertura implementada:
 - Selección PostgreSQL/MongoDB: propagación del almacén y separación mediante puertos sintéticos explícitos, sin acreditar persistencia real ni aislamiento de órdenes.
 - Datos de prueba rotulados SINTÉTICOS / SIMULADOS; ninguna orden ni credencial real.
 
-Correcciones de #99/#103 (feeds sin vencimiento, recuperación de cores sin contrato, diagnóstico de transporte) integradas en `main`: ahora se verifican como regresiones estrictas `[REGRESION #103 ...]`, sin reproducciones del comportamiento anterior. PAPER/LIVE, RLS remoto, journal aislado y migraciones quedan fuera.
+Los casos marcados `[REGRESION #103 ...]` comprueban que no reaparezcan errores ya corregidos. No se prueban órdenes PAPER o reales, permisos remotos ni migraciones.
 
-**Fuera de alcance de esta batería:** los saldos, cuentas y cash sintéticos y el correctivo P0 de primer acceso sin cuenta ni saldo inventado (#109) **no están acreditados aquí**; solo lo estaría una prueba específica, y no existe. Un PASS de esta batería no dice nada sobre ellos.
+**Fuera de alcance:** los saldos y cuentas sintéticos no acreditan el primer acceso sin cuenta ni saldo.
 
-**Limitaciones conocidas de la cobertura de cadena `UNAVAILABLE`** (conservan el comportamiento productivo actual; no se cambia producción):
-- `chainCoverage.status='UNAVAILABLE'` **no** equivale a `chainUnavailable`. `chainStateOf` solo reconoce `COMPLETE` e `INCOMPLETE` en `chainCoverage`; cualquier otro estado (incluido `'UNAVAILABLE'`) se presenta como `UNKNOWN`, y entonces no se activa el fail-closed de `selectionFailsClosedOnUnavailableChain`. Solo el campo `chainUnavailable` (el que rellena `marketLoader`) declara la cadena como no disponible. La prueba `CONTRASTE` fija la diferencia con cadena vacía y cobertura `INCOMPLETE`; el caso `chainCoverage.status='UNAVAILABLE'` se observó en una sonda no versionada y no tiene prueba propia.
-- Las pruebas de `chainUnavailable` usan `reasonCode: 'RATE_LIMITED'`. El otro origen de `chainUnavailable` en `marketLoader` (`SPOT_UNAVAILABLE`, sin cotización, la cadena no se consulta) **no tiene cobertura explícita**: por lectura de código asigna el mismo campo y recorre la misma ruta, pero no se probó con el cargador real. Se deja como limitación; se cubriría con una prueba adicional si #103 o el cargador cambian.
+**Limitaciones conocidas de la cobertura de cadena `UNAVAILABLE`**:
+- `chainCoverage.status='UNAVAILABLE'` **no** equivale a `chainUnavailable`. `chainStateOf` solo reconoce `COMPLETE` e `INCOMPLETE` en `chainCoverage`; cualquier otro estado (incluido `'UNAVAILABLE'`) se presenta como `UNKNOWN`, y entonces no se activa el fail-closed de `selectionFailsClosedOnUnavailableChain`. Solo el campo `chainUnavailable` (el que rellena `marketLoader`) declara la cadena como no disponible. La prueba `CONTRASTE` fija la diferencia con cadena vacía y cobertura `INCOMPLETE`; el caso `chainCoverage.status='UNAVAILABLE'` no tiene prueba propia.
+- Las pruebas de `chainUnavailable` usan `reasonCode: 'RATE_LIMITED'`. El otro origen de `chainUnavailable` en `marketLoader` (`SPOT_UNAVAILABLE`, sin cotización, la cadena no se consulta) **no tiene cobertura explícita**: por lectura de código asigna el mismo campo y recorre la misma ruta, pero no se probó con el cargador real. Se deja como limitación.
 
 ## Ejecutar
 
@@ -46,9 +46,7 @@ Reportes derivados: `.cache/demo-v2/results.json`, `summary.md`, un JSON Vitest 
 ## Interpretar
 
 - **PASS de test ≠ core financiero PASS.** Los evaluadores reales pueden emitir FAIL o UNAVAILABLE: eso es correcto si faltan datos o no se cumplen las reglas. No se reemplazan sus resultados por votos favorables.
-- `[REGRESION #103 ...]` verifica un comportamiento ya corregido e integrado en `main` (H1/H2 feeds sin vencimiento, H3 diagnósticos de transporte, H5 activo sin contrato); su PASS acredita la regresión estricta, no un voto financiero. Un caso `[LIMITACION ACTUAL ...]`, si se añadiera, reproduciría un problema real aún no corregido y su PASS no acreditaría solución. Actualmente no quedan SKIP vinculados a #103; los únicos SKIP esperados son los casos de almacenes opt-in cuando no se usa `demo-v2-local.sh`.
+- Un caso `[REGRESION #103 ...]` en PASS acredita la regresión, no un voto financiero. Los únicos SKIP esperados son los casos con bases reales cuando no se usa `demo-v2-local.sh`.
 - Los fixtures llevan el manifiesto `DEMO` y el reporte lleva el aviso **DATOS SINTETICOS / PROVEEDORES SIMULADOS / NO OPERAR**. El campo `candles.source='ALPACA'` reutilizado del helper indica el perfil de formato requerido por el adaptador, no una conexión Alpaca real. No se atribuye a producción una etiqueta que el test haya añadido.
 - HTTP/cores usa servidor Express en puerto efímero real y ApiClient real, con puertos de proveedor/persistencia simulados. UI usa React/JSDOM, gráfico y transporte simulados; no es prueba Chromium. La fase opt-in sí usa PostgreSQL/PostgREST y MongoDB reales sobre un extracto de esquema versionado, sin acreditar Supabase/RLS remoto.
 - Cubre 127 subconjuntos de cores (7 individuales, 21 pares y todas las demás combinaciones), 9 selecciones por cada modo (7 individuales, un par y los siete), cero cores en cada modo, ausencia de contrato y errores. Reutiliza `coresIndependence`, `marketDataIntegration`, `connectionsMarket`, `feedProviderResolver`, `syntheticPipeline`, `defaultStartup`, `marketProvidersLocal` y `catalogsPostgresLocal`.
-
-Los resultados publicados en la PR distinguen cada capa y SHA. El alcance se limita a esta carpeta y los dos scripts de demo; sin cambios a B/C/D, specs, configuración, dependencias ni política de negocio.

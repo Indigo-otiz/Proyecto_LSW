@@ -32,7 +32,7 @@ Un valor distinto del exigido por el perfil hace fallar el arranque nombrando el
 | **Necesarias para funciones específicas** | `SESSION_SIGNING_KEY` (firma de sesiones; sin ella, modo local no verificado; obligatoria con `ORDER_JOURNAL_MODE=isolated`), `CREDENTIAL_ENCRYPTION_KEY` (cifrado de credenciales de broker; sin ella no se guardan), `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_MS` (IA explicativa), `FINNHUB_API_KEY`, `TRADIER_API_TOKEN` (datos generales de los cores), `WEBULL_APP_KEY`, `WEBULL_APP_SECRET`, `WEBULL_TRADING_ACCOUNT_ID`, `IBKR_*` (gateway, puerto TWS, cuenta PAPER), `SEC_EDGAR_DESIGNATED_CONTACT` |
 | **Opcionales** | `NODE_ENV`, `PORT`, `HOST`, `LOG_LEVEL`, `JSON_PAYLOAD_MAX_BYTES`, `ALPACA_HTTP_TIMEOUT_MS`, `ALPACA_HTTP_MAX_RESPONSE_BYTES`, `WEBULL_HTTP_*`, `SUPABASE_DB_POOL_MAX`, `DB_CONNECT_TIMEOUT_MS`, `DB_TRANSACTION_MAX_RETRIES`, `AUTH_SESSION_TTL_SECONDS`, `AUTH_COOKIE_ORIGIN`, `AUTH_TRUST_PROXY_LOOPBACK`, `ORDER_JOURNAL_MODE`, `*_ENVIRONMENT` |
 | **Exclusivas del instalador** | No van en el `.env` (los nombres son sugeridos y los elige usted): las nombra usted con `--url-env`/`--uri-env`/`--app-url-env`/`--app-uri-env` (sugeridas: `INSTALL_PG_URL`, `INSTALL_MONGO_URI`, `VERIFY_PG_URL`, `VERIFY_MONGO_URI`) |
-| **De Node.js (no del API)** | `NODE_EXTRA_CA_CERTS` (ruta de un certificado raíz adicional): necesaria con Supabase remoto y `sslmode=verify-full`; se define en la terminal que ejecuta el instalador y `npm run dev`, no en el `.env` ([INSTALLATION.md](../INSTALLATION.md), P2). `psql` y otros clientes usan `sslrootcert`/`PGSSLROOTCERT` |
+| **De Node.js (no del API)** | `NODE_EXTRA_CA_CERTS` (ruta de un certificado raíz adicional): necesaria con Supabase remoto y `sslmode=verify-full`; se define en la terminal que ejecuta el instalador y `npm run dev`, no en el `.env` ([instalación](../INSTALLATION.md#3-preparar-supabase-y-mongodb-atlas)). `psql` y otros clientes usan `sslrootcert`/`PGSSLROOTCERT` |
 | **Exclusivas de pruebas** | `REAL_*`, `JOURNAL_*`, `INSTALLER_*`, `CATALOG_TEST_*`, `DCC_*`, `CI_*_IMAGE` y similares de los scripts de verificación; no se incluyen en ningún `.env.example` |
 
 `SESSION_SIGNING_KEY` y `CREDENTIAL_ENCRYPTION_KEY` deben ser cadenas aleatorias largas y secretas, distintas entre sí y por entorno. Las credenciales de proveedores de datos de mercado y de brokers (cuentas) se registran desde la aplicación y se guardan en las bases (las de broker, cifradas); en `F2A_PERSISTENCE` el API no usa las claves de Alpaca del entorno para esas credenciales.
@@ -40,13 +40,13 @@ Un valor distinto del exigido por el perfil hace fallar el arranque nombrando el
 ## Advertencias
 
 - **Transmisión de órdenes:** solo se admiten destinos PAPER/sandbox. Está deshabilitada por defecto; `ENABLE_ORDER_TRANSMISSION=true` o `TRANSMISSION_GATE_OPEN=true` (en el proceso o en `options_api/.env`) abren la compuerta general. Defínalas solo con cuentas PAPER.
-- **Compuerta general y órdenes de opciones:** abrir la compuerta general no basta para transmitir CC/CSP por las intenciones de orden (`/api/v2/orders/intents`): el broker debe estar en `LOCAL_OPTIONS_BROKERS`. La compuerta abierta sí deja pasar las rutas heredadas, que no aplican confirmación, preflight ni lista de brokers. Véanse los [riesgos conocidos](guia-brokers-ibkr-webull.md#riesgos-conocidos).
-- **Credenciales:** no las pegue en el chat, en capturas ni en archivos versionados; el `.env` debe tener permisos restringidos.
+- **Opciones:** abrir la compuerta no basta para enviar CC/CSP; además el broker debe estar habilitado (sección siguiente). Antes lea los [riesgos conocidos](guia-brokers-ibkr-webull.md#riesgos-conocidos).
+- **Credenciales:** no las pegue en chats, en capturas ni en archivos versionados; el `.env` debe tener permisos restringidos.
 - **`HOST`:** sin `.env` vale `0.0.0.0` (escucha en todas las interfaces); el ejemplo fija `127.0.0.1`. `npm run dev` avisa si el valor efectivo no es loopback y no lo cambia.
 
 ## Brokers habilitados para opciones
 
-`LOCAL_OPTIONS_BROKERS` (por ejemplo `ALPACA,WEBULL,IBKR`) se lee **solo del entorno del proceso**; escrita en `.env` se ignora. Vacía por omisión (con `npm start`): ningún broker, tampoco Alpaca, transmite CC/CSP por intenciones con la compuerta general abierta. **`npm run dev` la define para el API como `ALPACA,WEBULL,IBKR`** si usted no la define (vacía = ninguno); allí solo falta abrir la compuerta con `ENABLE_ORDER_TRANSMISSION=true`. Requisitos por broker, lanzador y tabla de combinaciones en la [guía de brokers](guia-brokers-ibkr-webull.md).
+`LOCAL_OPTIONS_BROKERS` (por ejemplo `ALPACA,WEBULL,IBKR`) se lee **solo del entorno del proceso**; escrita en `.env` se ignora. `npm run dev` la define con los tres brokers si usted no la define; con `npm start` está vacía. Las combinaciones posibles están en la [guía de brokers](guia-brokers-ibkr-webull.md#qué-habilita-cada-variable).
 
 ## Alcance acotado Alpaca PAPER
 

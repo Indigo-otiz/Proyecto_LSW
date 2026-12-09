@@ -1,7 +1,7 @@
 {
  "format": 1,
  "fileCount": 1059,
- "fingerprint": "73fb3d5129fb0d64c13fb7cb6db204adb1be76e744b68b926fbbdcf65b41af99",
+ "fingerprint": "30e20b687df6bf540f4811dacf83da06c13c4b2302060cd6f16db3eaafb69b08",
  "files": [
   {
    "path": ".editorconfig",
@@ -34,23 +34,23 @@
   {
    "path": "INSTALLATION.md",
    "mode": "100644",
-   "size": 41351,
-   "sha256": "d7d84d8f02ceba39324a7542e7444bcf66563f2140e0eb026f7da58b6e4c3796",
-   "origin": "git-blob:81e336897c4ac88e344c51ff970f69afbe3dd4e8"
+   "size": 22351,
+   "sha256": "a6c9064f46640c82aee6500d894d5736a0218ee4efe3dc2bdb58d0754e525f35",
+   "origin": "git-blob:efd9333da3dfd30e200a47866b7375e838f8200e"
   },
   {
    "path": "README.md",
    "mode": "100644",
-   "size": 11466,
-   "sha256": "fdcf6e56c975ff01b4a8a4bf04c222c0f46ded58912cc1c7c244d7f7e396d052",
-   "origin": "git-blob:e60afc0b7333f58e063bcdc40d3e22827640263d"
+   "size": 9057,
+   "sha256": "28064b755089f8020d4b9027add97b92d5304b7a74a02008b24a655a1c5f0baa",
+   "origin": "git-blob:7665724e476b07d809631d71dbd3d75ac646997f"
   },
   {
    "path": "database/direct/README.md",
    "mode": "100644",
-   "size": 8905,
-   "sha256": "29ad976e3c19974e45996d08d6e2fa4bc893abb2e56f18fb868c8047f192cf74",
-   "origin": "git-blob:0d174062ccbd7bb340db95c6bbca041bca3f165b"
+   "size": 9200,
+   "sha256": "e9a3eb43b3cd0984db182bbce4c52d55663ad142ff6e8687e5db03b64f0ca1c4",
+   "origin": "git-blob:ac91cb9f89568021bdf9f984907cc3a29a60b569"
   },
   {
    "path": "database/direct/SHA256SUMS.txt",
@@ -153,9 +153,9 @@
   {
    "path": "docs/api-rest.md",
    "mode": "100644",
-   "size": 8351,
-   "sha256": "e9d409b73dcabaa2c595dd1a446e0e899af62f12fa15d5d6bcc27407e2eee3fc",
-   "origin": "git-blob:5f8488c095def7114bd8b1340ae8a39d327b1536"
+   "size": 8254,
+   "sha256": "03f35cd9a03245e22b906772a84969cef6f0cc08d81802bc024e351b7562a180",
+   "origin": "git-blob:99433d8e2be06f10c915f84e666166f84b559ddd"
   },
   {
    "path": "docs/api/README.md",
@@ -195,9 +195,9 @@
   {
    "path": "docs/configuracion.md",
    "mode": "100644",
-   "size": 10521,
-   "sha256": "ced4d7ee092d69e8682fb48298a6186de14c5c89b1bbe6f3e1a8f2b3b7a75e0a",
-   "origin": "git-blob:1ae41a72255a5573c76072cd572fe5cabdba4b93"
+   "size": 10128,
+   "sha256": "363d18dd5c78c59653974b8cc74bdad1ce2d55c3b2cec2ba16424115d9b77fc9",
+   "origin": "git-blob:753c09d69a637b0a5dd803c92caf4c4e260b9a5f"
   },
   {
    "path": "docs/estrategias-y-cores.md",
@@ -209,37 +209,37 @@
   {
    "path": "docs/frontend.md",
    "mode": "100644",
-   "size": 4503,
-   "sha256": "3669b1ce5626726e4d5e7a4bd315a51b719a9758b2731e0d0d553c649e2e3e6a",
-   "origin": "git-blob:9ecc53466d83cc6353b12f97dc22a836ee8012ac"
+   "size": 4709,
+   "sha256": "d8efa0caa6f29944b54637eb2db8d2dac817919e9d014cf8a1893aad352183b2",
+   "origin": "git-blob:57ef67f8e43003727d0a491898b0a6aa28d40150"
   },
   {
    "path": "docs/guia-brokers-ibkr-webull.md",
    "mode": "100644",
-   "size": 9740,
-   "sha256": "5c569c1eae6d31c5de2383a06cacbaa9a3a71b4fa2fe7d19dd060931c7ea4624",
-   "origin": "git-blob:e4e814162bed796ab76db83365c9b46ef51f0062"
+   "size": 12258,
+   "sha256": "34cf61538cda1295a3a52f603b041f87c52cd56b535395949fd92de8afac109d",
+   "origin": "git-blob:e1195963a14d43904dfb15494c955c1e3226f161"
   },
   {
    "path": "docs/persistencia.md",
    "mode": "100644",
-   "size": 6246,
-   "sha256": "8e0ba284e1f0da87c6680a1169a9c8bdedd2f60625de8f6e5e5d9634f2acd467",
-   "origin": "git-blob:e5be4d65626a2bbfb16638d8046bd48fcf25b633"
+   "size": 5644,
+   "sha256": "d5d9b973dc5ed0cd00cfd9b681409d8347a1b59722441a4f7ea61f011d8e9955",
+   "origin": "git-blob:df2e1929ec8494ee4e4772e9985f13beff579095"
   },
   {
    "path": "docs/pruebas-y-despliegue.md",
    "mode": "100644",
-   "size": 2901,
-   "sha256": "52f9368a32681c32aebc9abc792b72179c9035e001a0ca4b177fbcbed19f52a2",
-   "origin": "git-blob:f26f0f666b7f8e2566c049c25a19966dbf9ec606"
+   "size": 2985,
+   "sha256": "88d57a8922700e057347d7240f1a2fce60166edce9707338f595b62228f06da9",
+   "origin": "git-blob:1d1c1f18824225a1815dadaea9aa0f258628f6ac"
   },
   {
    "path": "docs/ux/login-approved/INTEGRACION.md",
    "mode": "100644",
-   "size": 4151,
-   "sha256": "2484b60c4be8879ff4e58a4dc83a1af94b659e5c271c2eec1db7aba9a5cd9dae",
-   "origin": "git-blob:a1700903de2e510b205ce8423799ec96b61622f5"
+   "size": 863,
+   "sha256": "4f880c53d28994de6fd6ac157e1bc7335516845fdd1492b952874ad7350fddf0",
+   "origin": "git-blob:c8ad305e237643cfea3731690c1d0d1192bcb264"
   },
   {
    "path": "docs/ux/login-approved/preview.html",
@@ -272,9 +272,9 @@
   {
    "path": "projects/auxiliary/ibkr-python/README.md",
    "mode": "100644",
-   "size": 1255,
-   "sha256": "48a1a88d090a084bb568b246e8b9f8b9c8ce3f1225b9e7808a71f1f0e5cf1320",
-   "origin": "git-blob:8b178b62ec407c76464464e502f9733f9d256c1e"
+   "size": 1052,
+   "sha256": "d4f3069fec470a02649d8fe7b2aafd28453086a52d44d6fe783f2a44ae5e1a99",
+   "origin": "git-blob:a11538b3e47176587713025d71b947cf1e42fb9b"
   },
   {
    "path": "projects/auxiliary/ibkr-python/requirements.txt",
@@ -1518,9 +1518,9 @@
   {
    "path": "projects/packages/contracts/README.md",
    "mode": "100644",
-   "size": 28432,
-   "sha256": "81ef43c074d581ccc6742d081bb2d69524998b7a95ce4f66e86b9a1bb61ff33d",
-   "origin": "git-blob:48e7092873012a54e7880bc41d81f17eca802421"
+   "size": 28343,
+   "sha256": "7640691d4cc537b1eca856669d191fcdb55765e75306019bb4bb5d5a562cf46d",
+   "origin": "git-blob:5f620b2b99eb98ad5a59367507c26acfcc67ec91"
   },
   {
    "path": "projects/packages/contracts/package.json",
@@ -2155,9 +2155,9 @@
   {
    "path": "projects/packages/quant-core/README.md",
    "mode": "100644",
-   "size": 53798,
-   "sha256": "e7bbee21b3abc800a8a72f934f2ed583150485d1cf9bf047c2eee34bb4c4e7cb",
-   "origin": "git-blob:89e0473e040358ecb48a3ae4b345de54567440c4"
+   "size": 53762,
+   "sha256": "51baf6c52f0b35a9625b0cc0c2a7bfc2aa83f29b5e286362382522a8c94bdcf7",
+   "origin": "git-blob:8b79a27f61436d9fe1ed45bede7e261864a7e23b"
   },
   {
    "path": "projects/packages/quant-core/package.json",
@@ -2568,9 +2568,9 @@
   {
    "path": "projects/packages/quant-core/src/cores/monteCarlo/README.md",
    "mode": "100644",
-   "size": 10438,
-   "sha256": "0ab177485fe7bfe602c049f2889aa3203667685a8f6e3452d5daf8cf8b36dffb",
-   "origin": "git-blob:1b10ea5310244634331e01bc11129f78a408beba"
+   "size": 8514,
+   "sha256": "6071902759b7dafbae9c0006c111f1d5567a50ded1679789f3a5f4c680d3da70",
+   "origin": "git-blob:334751d3bbe06688f14da38dec79041136da7568"
   },
   {
    "path": "projects/packages/quant-core/src/cores/monteCarlo/acceptance.test.mts",
@@ -2883,9 +2883,9 @@
   {
    "path": "projects/packages/quant-core/src/cores/observations/README.md",
    "mode": "100644",
-   "size": 5267,
-   "sha256": "9d092b436dc89890f643cabc0557f4766fea0d307e6639b7504fab8967533766",
-   "origin": "git-blob:5e63b728807c828188f22afa8b063dfd539116ca"
+   "size": 5312,
+   "sha256": "b4ff6ce53c5aec4283b981a81ff6fb839390014d4c8ea5e839eea8382e082036",
+   "origin": "git-blob:01814647d6efe4b82bab793d2fbfbfd61e2945fc"
   },
   {
    "path": "projects/packages/quant-core/src/cores/observations/index.ts",
@@ -3366,9 +3366,9 @@
   {
    "path": "projects/rest-api/options_api/README.md",
    "mode": "100644",
-   "size": 5277,
-   "sha256": "48d4567e54678af98531656125c08647b213244203161d8144cabac284072175",
-   "origin": "git-blob:cd1cc44419bf47dce9d0ed249c5d2d43f4f728b4"
+   "size": 1478,
+   "sha256": "7dcf564e422116e46e2a448f2c95c0d30154e6c79fe360ee7e45230a1c99e0f7",
+   "origin": "git-blob:de4b9a4b5b3df9a99249dbf1ea240322314ddf05"
   },
   {
    "path": "projects/rest-api/options_api/package.json",
@@ -3387,9 +3387,9 @@
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/README.md",
    "mode": "100644",
-   "size": 9765,
-   "sha256": "b078e9b6c84fc81de1db01c978b03e8645880e71f2825258f5c8831786f0da83",
-   "origin": "git-blob:a2fe5da39dff5c2976bfaa286bbdfabd750fa4cf"
+   "size": 9680,
+   "sha256": "9683b2c690afb1a5f0817e4b9bda297f33df65c23bc489edf31a3e53d8fbacde",
+   "origin": "git-blob:1928bd9595d0a22e350719930e2b78dab49e0652"
   },
   {
    "path": "projects/rest-api/options_api/src/adapters/brokers/alpaca.ts",
@@ -3569,9 +3569,9 @@
   {
    "path": "projects/rest-api/options_api/src/config/README.md",
    "mode": "100644",
-   "size": 6351,
-   "sha256": "19078f0d3420d53b4a1f1f1af7d833eccd487b906cea68072b83f662c5e22027",
-   "origin": "git-blob:f4d26eb7c757054ca410dd757840f73f65063ff1"
+   "size": 5812,
+   "sha256": "17f60dbec8384a1136ed65fe8bad8f6c4d1ed21bb56957ab0a70eaaa66c5c2dc",
+   "origin": "git-blob:99d4a217216b3ad00eee2b1e484216c368bf7659"
   },
   {
    "path": "projects/rest-api/options_api/src/config/appConfig.ts",
@@ -3968,9 +3968,9 @@
   {
    "path": "projects/rest-api/options_api/src/models/README.md",
    "mode": "100644",
-   "size": 1501,
-   "sha256": "f153aea60669137c0ca62ac3ce0e4ca55310c5d784cadec9e334c86e5a574b45",
-   "origin": "git-blob:d6bde71216c80bedbfbe4569917e31440184a743"
+   "size": 1322,
+   "sha256": "8790dbd8fc41037cf8f731a167ec092fb094c51e59e1f464ee24e27075910f71",
+   "origin": "git-blob:24cf5020d97ce3aea30f984881eb1d9c28eb5cc7"
   },
   {
    "path": "projects/rest-api/options_api/src/models/analysisResult.ts",
@@ -4682,9 +4682,9 @@
   {
    "path": "scripts/direct-scripts/template-readme.md",
    "mode": "100644",
-   "size": 8842,
-   "sha256": "5a1a4d3056328c52b30cea7bd5870c4d3848ab19abbeb1fc4dcf1e3f1ee21f14",
-   "origin": "git-blob:43beda3d627d0a1807e7c0b4fb3fd4660a8c9876"
+   "size": 9137,
+   "sha256": "5cf7a7f0923a36464da20f1a268fef783154f65e9e6e14e28a6b8b5891e10c6d",
+   "origin": "git-blob:e5027c93bdb4c9384beb08e2c128eeff95f9dad1"
   },
   {
    "path": "scripts/evidence-paths.mjs",
@@ -5214,9 +5214,9 @@
   {
    "path": "tests/e2e/demo/README.md",
    "mode": "100644",
-   "size": 7825,
-   "sha256": "d8d981ce3ba8c1b4500f94e721b708cbc5080781f300aa4ac95cf1b79d3e172b",
-   "origin": "git-blob:d57b1ccefeb0034ab9be1f1481d6d022b8bf9656"
+   "size": 6757,
+   "sha256": "3bc74c23989ae60cf4a19fb4f708b1014a4b0bc1cdff20e86c7ad3fcd0a8b408",
+   "origin": "git-blob:f7ebf9082261d1819c73a3898c4a0b636fd8ac34"
   },
   {
    "path": "tests/e2e/demo/coreMatrix.test.ts",

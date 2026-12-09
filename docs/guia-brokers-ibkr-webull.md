@@ -1,6 +1,71 @@
-# Guía: acciones, CSP y CC en Alpaca, Webull e IBKR (PAPER)
+# Guía de brokers: Alpaca, Webull e IBKR (PAPER)
 
-Cómo habilitar y operar órdenes de práctica con los tres brokers. Todo es PAPER o sandbox: no se opera dinero real. La transmisión viene deshabilitada. Antes de habilitarla lea [Riesgos conocidos](#riesgos-conocidos).
+Cómo conectar una cuenta de práctica y, si lo desea, habilitar el envío de órdenes de acciones, Covered Call y Cash-Secured Put. Todo funciona con cuentas simuladas (PAPER o *sandbox*): no se opera dinero real. El envío viene **deshabilitado**; antes de habilitarlo lea los [riesgos conocidos](#riesgos-conocidos).
+
+1. [Preparación](#preparación-común)
+2. [Conectar su broker](#requisitos-por-broker): Alpaca, Webull o IBKR
+3. [Habilitar el envío de órdenes](#arrancar-con-transmisión-habilitada) (opcional)
+
+## Preparación común
+
+1. Complete la [guía de instalación](../INSTALLATION.md), incluidas `SESSION_SIGNING_KEY` y `CREDENTIAL_ENCRYPTION_KEY`.
+2. Arranque la aplicación, cree su usuario y registre sus cuentas en **Conexiones**.
+
+## Requisitos por broker
+
+### Alpaca PAPER
+
+- Claves de una cuenta PAPER (*API Key ID* y *Secret*), registradas en **Conexiones** como «Alpaca Securities (Paper REST)».
+- Para opciones, nivel 1 o superior informado por el broker.
+
+### Webull (*sandbox* de OpenAPI)
+
+- *App Key* y *App Secret* del *sandbox*, registradas en **Conexiones** como «Webull Financial (Paper OpenAPI)».
+- La IP pública desde la que ejecuta la aplicación debe estar autorizada en su aplicación de Webull; si no, el broker responde `IP_NOT_ALLOWED`.
+- Si Webull devuelve varias subcuentas y no indica ninguna, se usa la única de tipo `INDIVIDUAL_MARGIN`; si hay varias, defina `WEBULL_TRADING_ACCOUNT_ID`. Déjela vacía o igual a la cuenta vinculada: las posiciones y órdenes se leen de la cuenta indicada en esa variable.
+- El nivel de opciones no se obtiene por la API y la verificación previa lo declara no verificado. El contrato se comprueba con la previsualización de Webull al enviar.
+
+### IBKR (Interactive Brokers)
+
+Interactive Brokers ofrece varios programas de conexión. No son equivalentes:
+
+| Opción | Qué es | Uso en SIXSEVEN |
+|---|---|---|
+| **Trader Workstation (TWS)** local | Aplicación de escritorio, conexión por *socket* | **Procedimiento principal**: saldo, cartera, verificación previa, análisis y órdenes |
+| **IB Gateway** local por *socket* | Versión ligera de TWS, con la misma conexión por *socket* | Igual que TWS, cambiando el puerto |
+| **Client Portal Gateway** local | Programa distinto, con API REST | Canal alternativo y limitado: sin lectura de cartera ni verificación previa de CC/CSP |
+| **Client Portal Gateway** en infraestructura propia (por ejemplo, un VPS) | El mismo programa en un servidor suyo | Posibilidad **no validada**; esta guía no documenta su instalación |
+
+#### Configurar TWS
+
+1. Instale [Trader Workstation](https://www.interactivebrokers.com/en/trading/tws.php) e inicie sesión en modo **Paper**. Su número de cuenta empieza por `DU`.
+2. En TWS abra *File → Global Configuration → API → Settings*: active **Enable ActiveX and Socket Clients** y compruebe que el puerto sea **7497**. Si va a enviar órdenes, desmarque **Read-Only API**.
+3. Instale Python 3.10 o posterior y, desde la raíz del proyecto, cree el entorno del conector (`projects/auxiliary/ibkr-python`, [detalles](../projects/auxiliary/ibkr-python/README.md)):
+
+   Windows:
+
+   ```
+   python -m venv projects/auxiliary/ibkr-python/.venv
+   projects/auxiliary/ibkr-python/.venv/Scripts/python -m pip install -r projects/auxiliary/ibkr-python/requirements.txt
+   ```
+
+   Linux:
+
+   ```
+   python3 -m venv projects/auxiliary/ibkr-python/.venv
+   projects/auxiliary/ibkr-python/.venv/bin/python -m pip install -r projects/auxiliary/ibkr-python/requirements.txt
+   ```
+
+4. Deje TWS abierto y arranque la aplicación.
+5. En **Conexiones** elija «Interactive Brokers (TWS Desktop Socket - Puerto 7497)» y escriba su cuenta `DU…`. No necesita claves ni contraseña de IBKR.
+
+Si TWS está en otro equipo o puerto, defina `IBKR_TWS_HOST` o `IBKR_TWS_PORT` en el `.env` (por omisión `127.0.0.1` y `7497`); si otro programa usa el mismo identificador de cliente, cambie `IBKR_CLIENT_ID`. Para **IB Gateway** en modo Paper, el puerto habitual es `4002`. El nivel de opciones no se obtiene por esta conexión.
+
+#### Client Portal Gateway (alternativa limitada)
+
+Requiere Java. En Windows, `scripts\iniciar-ibkr-gateway.bat` lo descarga y lo inicia en el puerto 5000; inicie sesión en la página que abre. En **Conexiones** elija «Interactive Brokers (Client Portal Gateway - Puerto 5000)». La aplicación usa la dirección de `IBKR_GATEWAY_URL`; sin ella o sin una dirección escrita en el formulario, el canal no funciona.
+
+El archivo [`render.yaml`](../render.yaml) define también ese programa como servicio en Render, pero **ese despliegue no es una alternativa operativa** para conectar una cuenta: use TWS en su equipo. Si experimenta con un servidor propio, use solo cuentas PAPER y no deje el Gateway accesible a terceros.
 
 ## Qué habilita cada variable
 
@@ -71,41 +136,9 @@ npm run dev -w @sixseven/options-ui
 
 El lanzador solo comprueba que Alpaca esté en PAPER cuando `ALPACA_ENABLED=true`. La interfaz de desarrollo responde en `http://localhost:5173`.
 
-## Requisitos por broker
+## Verificación previa y análisis
 
-### Alpaca PAPER
-
-- Llaves de una cuenta PAPER, registradas desde **Conexiones**.
-- Nivel de opciones 1 o superior, informado por el broker.
-- Para CC/CSP también necesita `LOCAL_OPTIONS_BROKERS` (que `npm run dev` ya define) o el alcance acotado.
-
-### Webull (sandbox de OpenAPI)
-
-- App Key y App Secret del sandbox, registradas desde **Conexiones**.
-- La IP pública desde la que ejecuta el API debe estar autorizada en su aplicación de Webull; si no, el broker responde `IP_NOT_ALLOWED`.
-- Si Webull devuelve varias subcuentas y la cuenta no está indicada, se usa la única `INDIVIDUAL_MARGIN`; si hay varias, defina `WEBULL_TRADING_ACCOUNT_ID`. Déjela vacía o igual a la cuenta vinculada: las posiciones y órdenes se leen de la cuenta de esa variable.
-- El nivel de opciones no se obtiene por la API: el preflight lo declara no verificado. El contrato se comprueba con la previsualización de Webull en el momento del envío.
-
-### IBKR (TWS o IB Gateway por socket)
-
-- TWS o IB Gateway abierto en **PAPER**, con la API de socket habilitada (puerto 7497 en TWS PAPER).
-- Windows: el API reenvía al worker las variables de lanzamiento del sistema (`PATH`, `SYSTEMROOT`, `TEMP`, `USERPROFILE`, etc.) y nunca claves de la aplicación; así arranca el `python` del entorno virtual o el de Windows.
-- El worker Python de `projects/auxiliary/ibkr-python` y su entorno virtual en esa misma carpeta. Desde la raíz:
-
-```
-python -m venv projects/auxiliary/ibkr-python/.venv
-projects/auxiliary/ibkr-python/.venv/Scripts/python -m pip install -r projects/auxiliary/ibkr-python/requirements.txt
-```
-
-  En Linux la ruta del intérprete es `.venv/bin/python`. Más detalle en el [README del worker](../projects/auxiliary/ibkr-python/README.md).
-
-- En **Conexiones** elija el canal TWS e indique su cuenta `DU…`. El canal Gateway REST no admite la lectura de cartera ni el preflight de CC/CSP.
-- Si no usa los valores predeterminados, defina `IBKR_TWS_HOST`, `IBKR_TWS_PORT` o `IBKR_CLIENT_ID`. `IBKR_PAPER_ACCOUNT_ID` solo se usa cuando la cuenta no viene indicada.
-- El nivel de opciones no se obtiene por la API: el preflight lo declara no verificado.
-
-## Preflight y análisis
-
-El preflight de CC/CSP lee cuenta, efectivo, posiciones y órdenes abiertas del broker. Las órdenes abiertas **simples y en USD** reservan capacidad: las ventas de opciones (colateral o acciones comprometidas) y las compras de acciones a límite (efectivo restante por el límite). Una orden abierta a mercado, combinada o que no se reconozca, una posición no reconocida, una moneda distinta de USD, una opción que no sea de 100 acciones, o un contrato sin divisa o multiplicador informados dejan la capacidad como no verificable y la orden no avanza. IBKR y Webull traducen sus órdenes abiertas a esa misma forma. La **Estrategia propia** usa esas mismas lecturas para el análisis con cuentas de Webull e IBKR.
+Antes de confirmar una CC o CSP la aplicación hace una verificación previa (*preflight*) de solo lectura: lee cuenta, efectivo, posiciones y órdenes abiertas del broker. Las órdenes abiertas **simples y en USD** reservan capacidad: las ventas de opciones (colateral o acciones comprometidas) y las compras de acciones a límite (efectivo restante por el límite). Una orden abierta a mercado, combinada o que no se reconozca, una posición no reconocida, una moneda distinta de USD, una opción que no sea de 100 acciones, o un contrato sin divisa o multiplicador informados dejan la capacidad como no verificable y la orden no avanza. IBKR y Webull traducen sus órdenes abiertas a esa misma forma. La **Estrategia propia** usa esas mismas lecturas para el análisis con cuentas de Webull e IBKR.
 
 ## Listado de órdenes
 
@@ -128,9 +161,9 @@ No habilite la transmisión con credenciales que no sean PAPER ni exponga el API
 |---|---|
 | `TRANSMISSION_DISABLED` | Compuerta cerrada |
 | `BROKER_NOT_ENABLED_FOR_OPTIONS` | El broker no está en `LOCAL_OPTIONS_BROKERS` del proceso |
-| `CAPACITY_NOT_VERIFIABLE` | Lectura fallida, órdenes abiertas, posiciones no reconocidas o canal IBKR Gateway |
+| `CAPACITY_NOT_VERIFIABLE` | Lectura fallida, órdenes abiertas o posiciones que no se pueden cuantificar, o canal Client Portal Gateway |
 | «La cuenta de broker no pudo revalidarse contra el almacén de la sesión» | Cuenta sin verificar: sincronice el saldo en Cartera o vuelva a revisar la orden |
 | `CONFIGURATION_INCOMPLETE` (IBKR) | Falta la cuenta vinculada o el canal TWS |
 | `IP_NOT_ALLOWED` (Webull) | IP pública no autorizada |
 
-La validación incluida en esta entrega usa dobles de prueba: no acredita el funcionamiento contra los brokers reales.
+Las pruebas automáticas usan simulaciones de los brokers: no demuestran el funcionamiento contra los brokers reales.

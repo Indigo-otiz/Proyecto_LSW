@@ -1,6 +1,6 @@
 # Persistencia
 
-La aplicación usa **dos almacenes independientes** que el usuario elige por sesión: PostgreSQL (Supabase, accedido a través de PostgREST con la clave `service_role`, más una conexión directa para operaciones transaccionales) y MongoDB (Atlas). Ninguno replica al otro: cada petición se atiende en el almacén indicado con la cabecera `X-Datastore-Mode` (`POSTGRES_SUPABASE` o `MONGODB`). Con `F2A_PERSISTENCE` ambos deben estar configurados ([configuración](configuracion.md)). Las estructuras las crea el instalador de `database/` y `scripts/database/` o, de forma equivalente, los scripts directos de `database/direct/` ([INSTALLATION.md](../INSTALLATION.md), [scripts directos](../database/direct/README.md)); ambos se generan del mismo paquete canónico y producen las mismas estructuras, permisos y semillas. Los nombres de proyectos, clústeres, cuentas y de la base de MongoDB son del operador; las tablas, colecciones, índices, validadores y el registro de instalación son los que exige el producto.
+La aplicación usa **dos almacenes independientes** que el usuario elige por sesión: PostgreSQL (Supabase, accedido a través de PostgREST con la clave `service_role`, más una conexión directa para operaciones transaccionales) y MongoDB (Atlas). Ninguno replica al otro: cada petición se atiende en el almacén indicado con la cabecera `X-Datastore-Mode` (`POSTGRES_SUPABASE` o `MONGODB`). Con `F2A_PERSISTENCE` ambos deben estar configurados ([configuración](configuracion.md)). Las estructuras las crea el instalador o, de forma equivalente, los [scripts directos](../database/direct/README.md) (ver la [instalación](../INSTALLATION.md)).
 
 ## Qué se persiste
 
@@ -41,14 +41,14 @@ Las semillas no contienen usuarios, cuentas, órdenes, credenciales ni claves. L
 
 ## Estados de orden
 
-El CHECK de `f2a_order_intents.status` acepta siete estados: `CREATED`, `SUBMITTED`, `ACCEPTED`, `UNKNOWN`, `FILLED`, `REJECTED`, `CANCELLED`. El **diario de órdenes** escribe esos siete estados en ambos almacenes. El **gestor de persistencia** envía a PostgreSQL el estado tal cual cuando es uno de esos siete (cualquier otro valor se guarda como `UNKNOWN`), de modo que el listado persistido refleja el estado real de cada orden. El listado de una sesión verificada lee solo el almacén seleccionado y solo las órdenes de su dueño (`owner_ref` en PostgreSQL, `ownerRef` en MongoDB); si el almacén no responde, el listado lo indica con `persistence: "UNAVAILABLE"` y no devuelve un vacío silencioso. Ni el instalador ni los scripts directos cambian: el esquema ya contiene esas columnas y los siete estados.
+El CHECK de `f2a_order_intents.status` acepta siete estados: `CREATED`, `SUBMITTED`, `ACCEPTED`, `UNKNOWN`, `FILLED`, `REJECTED`, `CANCELLED`. El **diario de órdenes** escribe esos siete estados en ambos almacenes. El **gestor de persistencia** envía a PostgreSQL el estado tal cual cuando es uno de esos siete (cualquier otro valor se guarda como `UNKNOWN`), de modo que el listado persistido refleja el estado real de cada orden. El listado de una sesión verificada lee solo el almacén seleccionado y solo las órdenes de su dueño (`owner_ref` en PostgreSQL, `ownerRef` en MongoDB); si el almacén no responde, el listado lo indica con `persistence: "UNAVAILABLE"` y no devuelve un vacío silencioso.
 
-El flujo de órdenes CC/CSP PAPER no añade estados, campos, tablas ni colecciones. Antes de transmitir se exige un registro durable del estado `SUBMITTED`: con el diario de órdenes (`ORDER_JOURNAL_MODE=isolated`) se escribe en el almacén de la sesión; por el gestor de persistencia (modo por omisión) se guarda en el almacén de la sesión (PostgreSQL o MongoDB), y si ese almacén no lo confirma la orden **no se envía**.
+Antes de transmitir se exige un registro durable del estado `SUBMITTED`: con el diario de órdenes (`ORDER_JOURNAL_MODE=isolated`) se escribe en el almacén de la sesión; por el gestor de persistencia (modo por omisión) se guarda en el almacén de la sesión (PostgreSQL o MongoDB), y si ese almacén no lo confirma la orden **no se envía**.
 
 Otra limitación conocida (B1): el nivel de opciones de una cuenta se guarda como 0 hasta que el broker responde con el nivel real al dar de alta la cuenta con credenciales.
 
 ## Operación
 
-- `db:verify` y `db:status` comprueban estructura, semillas y planos de seguridad; los cambios del operador no son errores. El plano de PostgREST consulta privilegios en el catálogo; las peticiones HTTP reales se describen en INSTALLATION.md (C3).
+- `db:verify` y `db:status` comprueban estructura, semillas y planos de seguridad; los cambios del operador no son errores. El plano de PostgREST consulta privilegios en el catálogo; no hace peticiones HTTP.
 - El instalador y los scripts directos no resiembran, no reparan, no migran ni revierten. Para reinstalar use una base nueva.
 - No existe respaldo integrado: use las herramientas de su plataforma.

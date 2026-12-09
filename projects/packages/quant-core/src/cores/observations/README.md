@@ -84,6 +84,7 @@ trend admite NEUTRAL, SLIGHTLY_BULLISH u OTHER determinado. Canal, niveles, PASS
 o voto de otro core no son una tendencia. Método identificado no autentica
 aprobación; los fixtures TEST solo prueban el contrato explícito vigente.
 
-No se adopta clasificador ni correspondencia EMA/ADX. D-CC queda diferida:
-CC productivo sigue UNAVAILABLE por tendencia mientras no exista esa fuente.
-La brecha CSP «tendencia no bajista profunda» se registra sin implementar.
+No hay clasificador automático de tendencia ni correspondencia con EMA/ADX: sin una
+observación de tendencia explícita, la regla correspondiente de Covered Call queda
+UNAVAILABLE. La condición de Cash-Secured Put «tendencia no bajista profunda» no está
+implementada.
