@@ -334,7 +334,29 @@ docker exec proyecto-ens-mongo mongosh --quiet -u root -p <clave-root> --authent
 
 - Instale con `postgres://postgres:<clave-admin>@127.0.0.1:56470/api_ens` y `mongodb://root:<clave-root>@127.0.0.1:57170/?authSource=admin&directConnection=true`, con `--database inst_ens` y **sin** `--allow-remote`.
 - Cree `usuario_app` en ambos motores como en el paso 3. En MongoDB: `db.getSiblingDB("inst_ens").createUser({user:"usuario_app",pwd:"<clave>",roles:[{role:"readWrite",db:"inst_ens"}]})`, con la cadena `…/inst_ens?authSource=inst_ens&directConnection=true`.
-- La aplicación necesita además PostgREST: inícielo **después** de instalar, apuntando a `api_ens` con el rol `authenticator`, `PGRST_DB_SCHEMAS=public`, `PGRST_DB_ANON_ROLE=anon` y un `PGRST_JWT_SECRET` de al menos 32 caracteres. En el `.env`, `SUPABASE_URL=http://127.0.0.1:<puerto>` y como clave de servicio un JWT HS256 con `{"role":"service_role"}` firmado con ese secreto.
+- La aplicación necesita además PostgREST. Inícielo **después** de instalar:
+
+  1. Genere el secreto de PostgREST y la clave de servicio firmada con él:
+
+     ```bash
+     node -e "const c=require('node:crypto'),b=o=>Buffer.from(JSON.stringify(o)).toString('base64url');const s=c.randomBytes(32).toString('hex'),h=b({alg:'HS256',typ:'JWT'})+'.'+b({role:'service_role'});console.log('PGRST_JWT_SECRET='+s);console.log('SUPABASE_SERVICE_ROLE_KEY='+h+'.'+c.createHmac('sha256',s).update(h).digest('base64url'))"
+     ```
+
+  2. Arranque el contenedor con la clave de `authenticator` y el secreto que acaba de generar:
+
+     ```bash
+     docker run -d --name proyecto-ens-rest --network proyecto-ens -p 127.0.0.1:56471:3000 -e PGRST_DB_URI="postgres://authenticator:<clave-authenticator>@proyecto-ens-pg:5432/api_ens" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET=<secreto-generado> postgrest/postgrest:v12.2.3
+     ```
+
+  3. En el `.env` del paso 5 use estos valores (la clave de servicio es la línea `SUPABASE_SERVICE_ROLE_KEY` generada):
+
+     ```dotenv
+     SUPABASE_URL=http://127.0.0.1:56471
+     SUPABASE_DB_URL=postgres://usuario_app:<clave>@127.0.0.1:56470/api_ens
+     SUPABASE_SERVICE_ROLE_KEY=<clave de servicio generada>
+     MONGODB_URI=mongodb://usuario_app:<clave>@127.0.0.1:57170/inst_ens?authSource=inst_ens&directConnection=true
+     MONGODB_DATABASE=inst_ens
+     ```
 
 ## Recursos complementarios
 

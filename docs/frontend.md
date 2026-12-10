@@ -12,7 +12,7 @@ Otros comandos: `npm run build:ui` (compilación de producción, `projects/front
 
 | Pantalla | Contenido |
 |---|---|
-| Acceso | **Crear cuenta** e **Iniciar sesión**, con elección del almacén de datos y de la cuenta de broker; también permite analizar sin cuenta ([recursos del diseño](ux/login-approved/INTEGRACION.md)) |
+| Acceso | **Crear cuenta** e **Iniciar sesión**, con elección del almacén de datos y de la cuenta de broker; también permite analizar sin cuenta ([documento histórico del diseño](ux/login-approved/INTEGRACION.md)) |
 | Mi cuenta | Identidad, almacén de la sesión y cuenta de broker activa |
 | Mis listas | Activos en seguimiento y cotizaciones |
 | Cadena de Opciones | Contratos por vencimiento |
@@ -23,6 +23,8 @@ Otros comandos: `npm run build:ui` (compilación de producción, `projects/front
 Las cuentas de demostración que ofrece la interfaz son datos simulados con fines educativos, no operaciones reales.
 
 Las funciones que dependen de datos de mercado, IA o brokers muestran su estado de configuración (no configurado, no disponible) cuando no hay credenciales. La interfaz no transmite órdenes por sí sola: el envío lo decide el servidor y está deshabilitado por defecto.
+
+El [documento del diseño de acceso](ux/login-approved/INTEGRACION.md) es un artefacto histórico y se conserva sin cambios: describe la etapa previa a la implementación y menciona carpetas que no forman parte de la entrega. El componente en uso está en `projects/frontend/options-ui/src/components/auth/approved/`.
 
 ## Análisis
 

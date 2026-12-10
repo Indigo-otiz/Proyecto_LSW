@@ -1,7 +1,7 @@
 {
  "format": 1,
  "fileCount": 1059,
- "fingerprint": "30e20b687df6bf540f4811dacf83da06c13c4b2302060cd6f16db3eaafb69b08",
+ "fingerprint": "c60b5f20078235d4636fa91a8df0de7e31a6dbdd992fa479044d708e63d9bd19",
  "files": [
   {
    "path": ".editorconfig",
@@ -34,9 +34,9 @@
   {
    "path": "INSTALLATION.md",
    "mode": "100644",
-   "size": 22351,
-   "sha256": "a6c9064f46640c82aee6500d894d5736a0218ee4efe3dc2bdb58d0754e525f35",
-   "origin": "git-blob:efd9333da3dfd30e200a47866b7375e838f8200e"
+   "size": 23385,
+   "sha256": "8845ac173c56299c64a8e63e0819a2969b33258bc8e6bbf2541b7e30c06bbb18",
+   "origin": "git-blob:3e5a6c3552d2003fb8f6424a43f2abd9ed2b0bae"
   },
   {
    "path": "README.md",
@@ -209,9 +209,9 @@
   {
    "path": "docs/frontend.md",
    "mode": "100644",
-   "size": 4709,
-   "sha256": "d8efa0caa6f29944b54637eb2db8d2dac817919e9d014cf8a1893aad352183b2",
-   "origin": "git-blob:57ef67f8e43003727d0a491898b0a6aa28d40150"
+   "size": 5040,
+   "sha256": "ba0ca844687916125f565bfc0c363d7ed2f76a5479f1f33947511cbe4e5863ce",
+   "origin": "git-blob:564d3e55ab093f992a6f0c6e002c77c8cdada428"
   },
   {
    "path": "docs/guia-brokers-ibkr-webull.md",
@@ -237,9 +237,9 @@
   {
    "path": "docs/ux/login-approved/INTEGRACION.md",
    "mode": "100644",
-   "size": 863,
-   "sha256": "4f880c53d28994de6fd6ac157e1bc7335516845fdd1492b952874ad7350fddf0",
-   "origin": "git-blob:c8ad305e237643cfea3731690c1d0d1192bcb264"
+   "size": 4151,
+   "sha256": "2484b60c4be8879ff4e58a4dc83a1af94b659e5c271c2eec1db7aba9a5cd9dae",
+   "origin": "git-blob:a1700903de2e510b205ce8423799ec96b61622f5"
   },
   {
    "path": "docs/ux/login-approved/preview.html",
